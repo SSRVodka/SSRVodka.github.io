@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191a18" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2" />
+    <title>SSRVodka</title>
+    <meta
+      name="description"
+      content="SSRVodka’s homepage. Student developer exploring operating systems and embodied AI."
+    />
+    <link rel="canonical" href="https://sjtuxhw.top/" />
+    <link rel="icon" href="avatar.png" />
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <symbol id="open" viewBox="0 0 16 16">
+          <path fill="none" stroke="currentColor" stroke-width="1.5" d="M3 13 13 3 M3 3h10v10" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <header>
+        <img width="60" height="60" alt="" src="avatar.png" />
+        <div>
+          <h1>SSRVodka</h1>
+          <span>Student developer</span>
+        </div>
+        <nav aria-label="Personal links">
+          <a href="https://blog.sjtuxhw.top/"
+            >Blog<svg aria-hidden="true"><use href="#open" /></svg
+          ></a>
+          <a href="https://github.com/SSRVodka"
+            >GitHub<svg aria-hidden="true"><use href="#open" /></svg
+          ></a>
+        </nav>
+      </header>
+      <section class="intro" aria-label="Introduction">
+        <p>
+          I study operating systems and embodied AI. Lately I’ve been wondering what an OS designed
+          for AI agents would look like.
+        </p>
+      </section>
+      <section class="desk" aria-label="Projects">
+        <picture
+          ><source media="(prefers-color-scheme: dark)" srcset="night.webp" />
+          <img class="study" src="desk.webp" width="1600" height="1000" alt=""
+        /></picture>
+        <svg class="details" viewBox="0 0 1000 625" aria-hidden="true">
+          <defs>
+            <radialGradient id="phosphor">
+              <stop stop-color="#96ffb4" stop-opacity=".15" />
+              <stop offset="1" stop-color="#89efaf" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient
+              id="steam"
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="447"
+              x2="0"
+              y2="373"
+            >
+              <stop stop-color="#fff9e8" stop-opacity=".08" />
+              <stop offset=".48" stop-color="#fff9e8" stop-opacity=".84" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <path id="twinkle" d="M0-8v6h-6v4h6v6h4v-6h6v-4H4v-6z" />
+          </defs>
+          <!-- Project the little companion onto the CRT using the camera's basis. -->
+          <g transform="matrix(.942 .21 0 .962 464.81 278.01)" fill="#aff0b6">
+            <ellipse rx="89" ry="70" fill="url(#phosphor)" />
+            <g class="pixels">
+              <use href="#twinkle" x="-59" y="1" />
+              <use href="#twinkle" x="42" y="-23" />
+              <path d="M-59 -27h4v4h-4zM4 -44h4v4h-4zM53 12h4v4h-4zM-43 32h4v4h-4z" />
+            </g>
+            <g transform="translate(-36 -35) scale(4)">
+              <path d="M1 0h2v1h1v1h1v1h5V2h1V1h1V0h2v6h1v4h-1v1h-1v1H2v-1H1v-1H0V6h1z" />
+              <path d="M2 12h11v5h1v1H1v-1h1z" />
+              <path class="tail" d="M13 16h3v-1h1v-3h1v-1h2v2h-1v3h-1v1h-1v1h-4z" />
+              <path class="eyes" d="M3 6h2v3H3zm7 0h2v3h-2z" fill="#162a22" />
+              <path d="M7 8h1v1H7zm-1 1h1v1H6zm2 0h1v1H8zM4 16h1v2H4zm6 0h1v2h-1z" fill="#162a22" />
+            </g>
+          </g>
+          <g
+            class="steam"
+            fill="none"
+            stroke-width="3.1"
+            stroke-linecap="round"
+            stroke="url(#steam)"
+          >
+            <path d="M698 449c13-22-27-30-4-55q8-12-3-24" />
+            <path d="M713 442c10-14-16-23-2-40q9-12 0-26" opacity=".62" />
+          </g>
+        </svg>
+        <!-- Project anchors are percentages of the desk, centered on x,y. -->
+        <ul role="list">
+          <li style="--x: 52%; --y: 39%; --w: 31%; --h: 58%" class="computer">
+            <a href="https://github.com/SSRVodka/Live2Desktop">
+              <span
+                >Live2Desktop<svg aria-hidden="true"><use href="#open" /></svg
+              ></span>
+            </a>
+          </li>
+          <li style="--x: 23.5%; --y: 58%; --w: 19%; --h: 21%" class="books">
+            <a href="https://github.com/SSRVodka/human_attention">
+              <span
+                >Human Attention<svg aria-hidden="true"><use href="#open" /></svg
+              ></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

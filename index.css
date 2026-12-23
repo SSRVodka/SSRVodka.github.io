@@ -1,0 +1,416 @@
+@font-face {
+  font-family: Tight;
+  src: url(type.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url(lora.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  --paper: #f8f7f2;
+  --ink: #272720;
+  --secondary: #66665e;
+  --accent: #8e3f32;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+p {
+  margin: 0;
+}
+body {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 17px/1.55 Tight,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.002em;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #edd3c6;
+  color: #2c1d18;
+}
+main {
+  width: min(100% - 48px, 586px);
+  padding-block: clamp(52px, 9svh, 120px);
+}
+header,
+nav,
+nav a {
+  display: flex;
+  align-items: center;
+}
+header {
+  gap: 17px;
+}
+header img {
+  border-radius: 11px;
+  background: #1e1d1b;
+}
+h1 {
+  font:
+    400 29px/1.19 Lora,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin-left: -0.04em;
+}
+header span {
+  font-size: 15px;
+  color: var(--secondary);
+  line-height: 1;
+  letter-spacing: 0.008em;
+}
+nav {
+  margin-left: auto;
+  gap: 25px;
+  font-size: 16px;
+  font-weight: 510;
+}
+nav a {
+  gap: 5px;
+  min-height: 44px;
+}
+nav a:first-child {
+  color: var(--accent);
+  font-weight: 595;
+}
+nav svg {
+  width: 14px;
+  height: 14px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  outline-offset: 5px;
+}
+.intro {
+  margin: 2.1em 0 0;
+}
+.intro p {
+  font-size: 1.03em;
+  line-height: 1.6;
+  letter-spacing: 0.002em;
+  text-wrap: pretty;
+}
+a:hover,
+a:focus-visible {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav svg {
+    transition: transform 0.2s;
+  }
+  nav a:is(:focus-visible, :hover) svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (max-width: 560px) {
+  body {
+    font-size: 16px;
+  }
+  main {
+    padding-block: 42px;
+  }
+  header img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+  }
+  header {
+    gap: 12px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  header span {
+    font-size: 13px;
+  }
+  nav {
+    gap: 17px;
+    font-size: 15px;
+  }
+  nav svg {
+    width: 11px;
+  }
+  .intro {
+    margin-block: 1.85em 0;
+  }
+  .intro p {
+    font-size: 1.03em;
+  }
+}
+
+@media (max-width: 374px) {
+  main {
+    width: calc(100% - 36px);
+    padding-block: 30px;
+  }
+  header {
+    gap: 9px;
+  }
+  header img {
+    width: 42px;
+    height: 42px;
+  }
+  header span {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+  nav a {
+    gap: 3px;
+  }
+  nav svg {
+    width: 10px;
+  }
+}
+@media (max-width: 339px) {
+  nav {
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-end;
+  }
+  nav a {
+    min-height: 24px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #191a18;
+    --ink: #e9e4d9;
+    --secondary: #b7b5ab;
+
+    --accent: #e9a18e;
+  }
+  header img {
+    background: #0d0d0c;
+  }
+}
+.desk {
+  --bleed: min(12%, max(20px, 50vw - 302px));
+  position: relative;
+  isolation: isolate;
+  margin: 0.5em calc(-1 * var(--bleed)) 0;
+  user-select: none;
+}
+.study,
+.details {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.details,
+.desk ul {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+}
+.desk ul {
+  list-style: none;
+}
+.desk li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w, 14%);
+  height: var(--h, 22%);
+  transform: translate(-50%, -50%);
+}
+.desk a {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.desk span {
+  position: absolute;
+  left: var(--label-x, 50%);
+  bottom: var(--label-y, 100%);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: clamp(12px, 2.18vw, 14px);
+  line-height: 1.35;
+  font-weight: 470;
+  white-space: nowrap;
+  padding-block: 10px;
+  color: var(--secondary);
+}
+.desk span svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+.desk a:is(:hover, :focus-visible) span {
+  color: var(--accent);
+}
+.desk a:focus-visible {
+  outline: 2px dashed var(--accent);
+}
+.desk .books {
+  --label-y: 132%;
+}
+.desk .computer {
+  --label-x: 114%;
+  --label-y: 94%;
+}
+.desk span:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: clamp(12px, 3vw, 22px);
+  width: 1px;
+  background: currentColor;
+  opacity: 0.67;
+}
+.desk .computer span:after {
+  top: 77%;
+  left: 0;
+  transform-origin: top;
+  transform: rotate(55deg);
+  height: clamp(14px, 4vw, 37px);
+}
+@media (max-width: 560px) {
+  .desk {
+    margin-top: 1.35em;
+  }
+  .desk .books {
+    --label-x: 40%;
+  }
+  .desk .computer {
+    --label-y: 95%;
+    --label-x: 110%;
+  }
+  .desk .books span:after {
+    left: 56%;
+  }
+}
+@media (max-width: 374px) {
+  .desk {
+    --bleed: 16px;
+  }
+  .desk .books {
+    --label-x: 34%;
+  }
+  .desk .books span:after {
+    left: 61%;
+  }
+  .desk span {
+    gap: 0.23em;
+  }
+}
+@media (max-width: 339px) {
+  .desk .books span {
+    max-width: 6em;
+    white-space: normal;
+    text-align: right;
+    line-height: 1.15;
+    padding-block: 5px;
+    bottom: 122%;
+  }
+  .desk .books span:after {
+    height: 9px;
+    left: 66%;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .desk:not(:hover, :focus-within) span {
+    opacity: 0;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .details > g:first-of-type {
+    filter: drop-shadow(0 0 7px #93ffac8c);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk span {
+    transition:
+      color 0.2s,
+      opacity 0.2s;
+  }
+  .eyes {
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .desk:has(.computer a:is(:hover, :focus-visible)) .eyes {
+    animation: blink 1.4s;
+  }
+  .desk:has(.computer a:is(:hover, :focus-visible)) .pixels {
+    animation: twinkle 1.2s;
+  }
+  .desk:is(:hover, :focus-within) .steam path {
+    animation: wisp 2.3s ease-in-out;
+  }
+  .desk:is(:hover, :focus-within) .steam path + path {
+    animation-delay: 0.3s;
+  }
+  @keyframes blink {
+    0%,
+    18%,
+    29%,
+    100% {
+      transform: scaleY(1);
+    }
+    23% {
+      transform: scaleY(0.16);
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    40%,
+    100% {
+      opacity: 1;
+    }
+    21% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes wisp {
+    0%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+    49% {
+      opacity: 0;
+      transform: translate(4px, -12px);
+    }
+    50% {
+      opacity: 0;
+      transform: translate(-3px, 5px);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .desk span {
+    opacity: 1 !important;
+    background: Canvas;
+    color: LinkText;
+  }
+  .details {
+    forced-color-adjust: none;
+  }
+}
