@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="用 GCC 编译 C/C++ 程序，借助 CMake 组织构建并用 GDB 调试"><meta property="article:published_time" content="2026-08-03T08:29:46.034Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/getting-started-with-gcc-cmake-and-gdb/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Getting Started with GCC, CMake and GDB · SSRVodka's Blog"><meta property="og:description" content="用 GCC 编译 C/C++ 程序，借助 CMake 组织构建并用 GDB 调试"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/getting-started-with-gcc-cmake-and-gdb/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Getting Started with GCC, CMake and GDB","headline":"Getting Started with GCC, CMake and GDB","description":"用 GCC 编译 C/C++ 程序，借助 CMake 组织构建并用 GDB 调试","url":"https://blog.sjtuxhw.top/knowledge/tools/getting-started-with-gcc-cmake-and-gdb/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.034Z"}</script><title>Getting Started with GCC, CMake and GDB · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.034Z">Aug 3, 2026</time></div><h1>Getting Started with GCC, CMake and GDB</h1><p class="page-intro">用 GCC 编译 C/C++ 程序，借助 CMake 组织构建并用 GDB 调试</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/CMake/">CMake</a></li><li><a href="/tags/GCC/">GCC</a></li><li><a href="/tags/GDB/">GDB</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/CMake</p><ol><li><a href="/knowledge/tools/advanced-cmake/">Advanced CMake</a></li><li><a href="/knowledge/tools/getting-started-with-gcc-cmake-and-gdb/" aria-current="page">Getting Started with GCC, CMake and GDB</a></li><li><a href="/knowledge/tools/makefile-quick-start/">Makefile Quick Start</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FCMake">CMake</a> / Getting Started with GCC, CMake and GDB</nav><div class="prose"><p><i>written by SJTU_XHW</i></p>
+<p><i>Reference: <a href="https://zhuanlan.zhihu.com/p/534439206">https://zhuanlan.zhihu.com/p/534439206</a></i></p>
+<p>[TOC]</p>
+<h2 id="基础cc的源文件编译过程">基础：C/C++的源文件编译过程</h2>
+<p>想要代码在操作系统上运行，需要进行以下编译步骤，从高级语言转机器语言。我们以 gcc/g++ 为例：</p>
+<ol>
+<li>预编译（<code>*.c/cpp &#x26; *.h -> *.i</code> ）：<strong>对应 gcc/g++ 命令：<code>gcc -E [xxx] -o [output.i]</code></strong>
+<ul>
+<li>展开所有宏定义 <code>#define</code>（字符替换）；</li>
+<li>处理所有条件预编译命令（<code>#ifdef</code>、<code>#ifndef</code>、<code>#endif</code> 等）；</li>
+<li>处理 <code>#include</code>，具体操作是将指向的文件直接插入到文件的这一行（严格遵循上一步的条件）；</li>
+<li>删除所有注释；</li>
+<li>添加行号、文件标识，以便调试/编译出错时及时指出；</li>
+<li>保留 <code>#pragma</code> 指令，以供编译器使用；</li>
+</ul>
+</li>
+<li>编译（<code>*.i -> *.s</code> ，即高级语言转汇编语言）：<strong>对应 gcc/g++ 命令：<code>gcc -S [xxx] -o [output.s] </code></strong>
+<ul>
+<li>词法分析、语法分析、语义分析（前端）；</li>
+<li>生成中间代码、优化，生成目标代码（解释型语言无需做此步，生成中间代码后直接对语义执行）；</li>
+</ul>
+</li>
+<li>汇编（<code>*.s -> *.o/obj</code>，即汇编语言转机器语言）：<strong>对应 gcc/g++ 命令：<code>gcc -c [xxx] -o [output.o/obj]</code></strong>
+<ul>
+<li>类 Unix 系统下生成 <code>*.o</code>，Windows系统下生成 <code>*.obj</code>；</li>
+</ul>
+</li>
+<li>链接（<code>*.o -> *.out/exe</code>，链接各种需要的库和其他目标文件）：<strong>对应 gcc/g++命令：<code>gcc [xxx] -o [output]</code></strong></li>
+<li>生成调试文件（供 gdb 使用，<strong>对应 gcc/g++ 命令：<code>gcc [xxx] -g -o [output]</code></strong>）
+<ul>
+<li><code>-O</code>（默认调试等级）；</li>
+<li><code>-O1</code>（尝试减少代码体积和代码运行时间，但是并不执行会花费大量时间的优化操作）；</li>
+<li><code>-O2</code>（包含 <code>-O1</code> 的优化并增加了不需要在目标文件大小和执行速度上进行折衷的优化，会花费更多的编译时间当然也会生成性能更好的代码）；</li>
+<li><code>-O3</code>（更激进的优化策略，对符号调试不友好）；</li>
+</ul>
+</li>
+</ol>
+<h2 id="什么是-gnu相关概念">什么是 GNU？相关概念</h2>
+<ol>
+<li>GNU 是由 Richard Stallman 在 1983 年 9 月 27 日公开发起的一项计划，目标是创建一套完全自由的操作系统，对标商业化的 Unix 系统。</li>
+<li>GNU 软件可以自由地 “使用、复制、修改和发布”，所有 GNU 软件都有一份在禁止其他人添加任何限制的情况下授权所有权利给任何人的协议条款，<strong>GNU 通用公共许可证</strong> (GNU General Public License，GPL)。</li>
+<li>GNU 及其创始人：开源运动的先驱；</li>
+<li>GNU 框架下的著名实现成果：GNU/Linux、GNU/GCC、GNU/make、GNU/GDB；</li>
+</ol>
+<hr>
+<ul>
+<li>GCC（GNU Compiler Collection，GNU 编译器集合），不止支持 C/C++（cgo、fortran 等），支持从预编译到链接过程的所有源码编译过程；</li>
+<li>MinGW（Minimalist GNU for Windows），可自由使用和自由发布的 Windows 特定头文件和使用 GNU 工具集导入库的集合，允许你在 Windows 平台生成本地的 Windows 程序而不需要第三方 C Runtime，可以理解为一种 C/C++ 在 Windows 上的必要库的集合；
+<ul>
+<li>MSVC：微软开发的 VC 运行库，附在 Visual Studio 上，默认使用 <strong>MSVC 编译器</strong>；</li>
+<li>MinGW  和  MSVC  的性质、完成目标都相同，只是开发者不同，选其一即可；</li>
+</ul>
+</li>
+<li>LLVM：是管理编译构建流程的框架系统，以 C++ 编写而成，用于优化以任意程序语言编写的程序的编译时间、链接时间、运行时间以及空闲时间，对开发者保持开放，并兼容已有脚本；</li>
+<li>make 与 CMake
+<ul>
+<li><code>make</code> 出现背景：庞大项目下，一次次使用 GCC 编译无比麻烦，例如库的依赖关系链接和设定。需要采用：写一个文件指导编译过程的方法。</li>
+<li><code>make</code> 的不足：对类 Unix 系统通用（不兼容 Windows）、语法简单（功能受限）、不同编译器语法规则不同（适合 GCC，却不适合 MSVC）；</li>
+<li>改进（<code>cmake</code>）：make 必须编写对应编译器的 Makefile 来实现编译；而 CMake 则通过 <code>CMakeLists.txt</code>，结合当前系统环境、编译器构建合适的文件（可以针对 make，也可以针对 MSVC）；</li>
+</ul>
+</li>
+<li>GDB： 全称 “GNU symbolic debugger”；</li>
+</ul>
+<h2 id="cmake-使用简易指南">CMake 使用简易指南</h2>
+<h3 id="a-基本步骤">A. 基本步骤</h3>
+<ol>
+<li>写 CMake 配置文件 CMakeLists.txt 。</li>
+<li>执行命令 <code>cmake PATH</code> 或者 <code>ccmake PATH</code> 生成 Makefile（<code>ccmake</code> 和 <code>cmake</code> 的区别在于前者提供了一个交互式的界面）。其中， <code>PATH</code> 是 CMakeLists.txt 所在的目录。</li>
+<li>使用 <code>make</code> 命令进行编译。</li>
+</ol>
+<h3 id="b-cmakeliststxt语法">B. <code>CMakeLists.txt</code>语法</h3>
+<h4 id="普通用法不存在链接库">普通用法（不存在链接库）</h4>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">cmake_minimum_required</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 2.8 [FATAL_ERROR])</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 项目名称</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">project</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (projectName [</span><span style="color:#023B95;--shiki-dark:#91CBFF">LANGUAGE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> CXX])</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 查找当前目录下的所有源文件</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 并将名称保存到 DIR_SRCS 变量</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">aux_source_directory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(. DIR_SRCS)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 指定生成目标（也可以不用aux_source_directory，但是需要手动一个一个写）</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如：add_executable (projectName sourceFile1 sourceFile2 ...)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_executable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(projectName </span><span style="color:#A0111F;--shiki-dark:#FF9492">${DIR_SRCS}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+<h4 id="情况-1要编译为动态链接库的文件放在另一个目录下"><strong>情况 1：要编译为动态链接库的文件放在另一个目录下。</strong></h4>
+<ul>
+<li>
+<p>在 main 存在的目录下的 CMakeList.txt：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># CMake 最低版本号要求</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">cmake_minimum_required</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 2.8)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 项目信息</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">project</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (projectName)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 查找当前目录下的所有源文件</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 并将名称保存到 DIR_SRCS 变量</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">aux_source_directory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(. DIR_SRCS)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 添加 subDirName 子目录（提示CMake查看该子目录下的CMakeLists.txt）</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_subdirectory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(subDirName)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 指定生成目标 </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_executable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(exeName main.cc)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 添加链接库（提示CMake和后来的make，exeName需要链接dllName的链接库）</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">target_link_libraries</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(exeName dllName)</span></span></code></pre>
+</li>
+<li>
+<p>在编译链接库的目录下的 CMakeLists.txt：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 查找当前目录下的所有源文件</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 并将名称保存到 DIR_LIB_SRCS 变量</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">aux_source_directory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(. DIR_LIB_SRCS)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 生成链接库</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_library</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (dllName </span><span style="color:#A0111F;--shiki-dark:#FF9492">${DIR_LIB_SRCS}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+</li>
+</ul>
+<h4 id="情况-2要编译为动态链接库的文件放在同一个目录下"><strong>情况 2：要编译为动态链接库的文件放在同一个目录下。</strong></h4>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># CMake 最低版本号要求</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">cmake_minimum_required</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 2.8)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 项目信息</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">project</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (projectName)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_library</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (dllName dllSourceFiles)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_executable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (exeName sourceFiles)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">target_link_libraries</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (exeName dllName)</span></span></code></pre>
+<h3 id="情况-3第三方已编译的动态链接库sodll"><strong>情况 3：第三方已编译的动态链接库（<code>*.so/*.dll</code>）</strong></h3>
+<p>注：每个第三方库都必须经过如下设置</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add_library</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (libName SHARED </span><span style="color:#023B95;--shiki-dark:#91CBFF">IMPORTED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">set_target_properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	libName</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	PROPERTIES </span><span style="color:#023B95;--shiki-dark:#91CBFF">IMPORTED_LOCATION</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	${CMAKE_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/[libDIR]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">target_link_libraries</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (exeName libName)</span></span></code></pre>
+<h4 id="cmake-定制安装规则">CMake 定制安装规则：</h4>
+<p>安装位置设置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># fileName（可以是链接库名，也可以是可执行文件名）安装到/usr/local/bin</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">install</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (TARGETS fileName DESTINATION bin)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># dll.h安装到/usr/local/include</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">install</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (FILES dll.h DESTINATION include)</span></span></code></pre>
+<h2 id="gdb-使用">GDB 使用</h2>
+<p>启用调试的三种方式</p>
+<ul>
+<li>直接调试目标程序：<code>gdb ./hello_server</code></li>
+<li>附加进程 ID：<code>gdb attach pid</code>（<strong>此法在退出 GDB 前要 detach pid</strong>）</li>
+<li>调试 core dump 文件：<code>gdb filename corename</code></li>
+</ul>
+<p>常用命令：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>命令名称</th><th>命令缩写</th><th>命令说明</th></tr></thead><tbody><tr><td>run</td><td>r</td><td>运行一个待调试的程序</td></tr><tr><td>continue</td><td>c</td><td>让暂停的程序继续运行（到下一个断点）</td></tr><tr><td>next</td><td>n</td><td>运行到下一行（逐过程）</td></tr><tr><td>step</td><td>s</td><td>单步执行，遇到函数会进入（逐步）</td></tr><tr><td>until</td><td>u [num]</td><td>运行到指定行停下来</td></tr><tr><td>finish</td><td>fi</td><td>结束当前调用函数，回到上一层调用函数处（跳出）</td></tr><tr><td>return</td><td>return [val]</td><td>结束当前调用函数并返回指定值，到上一层函数调用处</td></tr><tr><td>jump</td><td>j [num]</td><td>将当前程序执行流跳转到指定行或地址（VS移动执行点）</td></tr><tr><td>print</td><td>p [var_name]</td><td>打印变量或寄存器值</td></tr><tr><td>backtrace</td><td>bt</td><td>查看当前线程的调用堆栈</td></tr><tr><td>frame</td><td>f [stackName]</td><td>切换到当前调用线程的指定堆栈</td></tr><tr><td>thread</td><td>thread</td><td>切换到指定线程</td></tr><tr><td>break</td><td>b [line/funcName]</td><td>添加断点（行数/函数入口）</td></tr><tr><td>tbreak</td><td>tb</td><td>添加临时断点（一次性断点）</td></tr><tr><td>delete</td><td>d</td><td>删除断点</td></tr><tr><td>enable</td><td>enable</td><td>启用某个断点</td></tr><tr><td>disable</td><td>disable</td><td>禁用某个断点</td></tr><tr><td>watch</td><td>watch</td><td>监视某一个变量或内存地址的值是否发生变化</td></tr><tr><td>list</td><td>l</td><td>显示源码</td></tr><tr><td>info</td><td>i</td><td>查看断点 / 线程等信息</td></tr><tr><td>ptype</td><td>ptype</td><td>查看变量类型</td></tr><tr><td>disassemble</td><td>dis</td><td>查看汇编代码</td></tr><tr><td>set args</td><td>set args</td><td>设置程序启动命令行参数</td></tr><tr><td>show args</td><td>show args</td><td>查看设置的命令行参数</td></tr></tbody></table></div></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="1cX5TB" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-48ceb1ed-37d9-46d4-b3f5-353a01a12c60&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

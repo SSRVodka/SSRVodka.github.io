@@ -1,0 +1,484 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="配置 GLFW 和 GLEW 环境，理解顶点缓冲区的使用"><meta property="article:published_time" content="2026-08-03T08:29:46.095Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/introduction-to-opengl/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Introduction to OpenGL · SSRVodka's Blog"><meta property="og:description" content="配置 GLFW 和 GLEW 环境，理解顶点缓冲区的使用"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/introduction-to-opengl/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Introduction to OpenGL","headline":"Introduction to OpenGL","description":"配置 GLFW 和 GLEW 环境，理解顶点缓冲区的使用","url":"https://blog.sjtuxhw.top/knowledge/tools/introduction-to-opengl/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.095Z"}</script><title>Introduction to OpenGL · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.095Z">Aug 3, 2026</time></div><h1>Introduction to OpenGL</h1><p class="page-intro">配置 GLFW 和 GLEW 环境，理解顶点缓冲区的使用</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/OpenGL/">OpenGL</a></li><li><a href="/tags/Graphics/">Graphics</a></li><li><a href="/tags/Programming/">Programming</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/OpenGL</p><ol><li><a href="/knowledge/tools/introduction-to-opengl/" aria-current="page">Introduction to OpenGL</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FOpenGL">OpenGL</a> / Introduction to OpenGL</nav><div class="prose"><h1 id="opengl-入门">OpenGL 入门</h1>
+<p><i>written by SJTU-XHW</i></p>
+<p><i>Reference: </i> <a href="http://bit.ly/2lt7ccM">YouTube Video</a></p>
+<p><i>本人知识浅薄，文章难免有问题或缺漏，欢迎批评指正！</i></p>
+<p>前置知识：C++ 语法、C++ 编译原理、CMake 进阶</p>
+<hr>
+<p>[TOC]</p>
+<blockquote>
+<p>⚠ <strong>提示：使用 OpenGL 意味着读者需要掌握 “不依赖 IDE 进行手动编译、链接静态/动态链接库” 的能力；</strong></p>
+</blockquote>
+<h2 id="chapter-0-introduction">Chapter 0. Introduction</h2>
+<h3 id="01-基本概念">0.1 基本概念</h3>
+<ul>
+<li>
+<p>What is “OpenGL”：一个 <strong>API 规范</strong>，只告诉函数应该如何声明、如何控制 GPU，不包含任何实现；</p>
+<blockquote>
+<p>OpenGL 的实现 <strong>依靠各个显卡生产商，写在显卡驱动程序中</strong>，因此：</p>
+<ol>
+<li>每个品牌的显卡的 OpenGL 实现代码不相同；</li>
+<li>由于厂商不会开源显卡驱动程序，所以 OpenGL 并不开源；</li>
+<li>OpenGL 是跨操作系统平台的 API 规范；</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>新老 OpenGL 的对比</p>
+<ol>
+<li>
+<p>上世纪 90 年代产生的老式 OpenGL 和显卡驱动一样，封装很严密，开发者的控制很少，被称为 “流水线式” 控制，API 规范很少；</p>
+</li>
+<li>
+<p>新式 OpenGL 使得开发者对显卡的控制力增强，最大的变化是 “着色器（shader）”，新式的 OpenGL 采用 <strong>可编程着色器</strong>；</p>
+<blockquote>
+<p>Shader 是运行在 GPU 中的一段程序，<strong>本身可以允许开发者在 GPU 上写程序、运行程序</strong>；</p>
+<p>因此 shader 在模型训练、图形建模、游戏等方面应用广泛；</p>
+<p><strong>这也是本文主要讲解的 OpenGL</strong>；</p>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>本教程使用到的库/框架：<strong>GLFW</strong>（Graphics Library Framework）</p>
+<ul>
+<li>
+<p>这是一个小型的 C 库，允许 OpenGL <strong>跨平台</strong>创建窗口、管理上下文、输入（键鼠）、计时等；</p>
+<blockquote>
+<p>相当于在 OpenGL 的基础上套了一层抽象级别高于操作系统的中间层；</p>
+</blockquote>
+</li>
+<li>
+<p>但它不是 OpenGL 的实现，没法离开显卡驱动独立渲染图形；也不是图形加载库、不是 UI 库；</p>
+</li>
+<li>
+<p>如果您不是个人开发者，还可以使用更大型的库：<strong>SDL</strong>；</p>
+</li>
+<li>
+<p>如果您不纠结于跨平台的特性，只想为 Windows 设计，建议学习使用 Windows 原生库 <strong>DirectX/Direct3D</strong> 或者其他更强适配 Windows 的库；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="02-环境配置">0.2 环境配置</h3>
+<h4 id="老式-glfw-使用以一个小-demo-为例">老式 GLFW 使用：以一个小 Demo 为例</h4>
+<blockquote>
+<p>想要理解下面在干什么，需要一些 C++/CMake 基础，建议先查看 本站 “CMake 进阶” 文章；</p>
+</blockquote>
+<ol>
+<li>
+<p>使用前环境准备：</p>
+<ul>
+<li>
+<p>Windows 10+ 操作系统（这里 <strong>只能从 Windows 开始，想要学习跨平台的方案请跳过这一节</strong>）；</p>
+</li>
+<li>
+<p>任意一款代码编辑器（不是 IDE）；</p>
+</li>
+<li>
+<p><code>CMake v3.27.0</code>；</p>
+</li>
+<li>
+<p><code>minGW-win32</code> 套件 <code>7.3.0</code> 版本；</p>
+</li>
+<li>
+<p><code>glfw.org</code> 官网提供的 <code>glfw</code> 源码 <code>3.3.8</code> 版本（用于手动编译适配的静态链接库）；</p>
+</li>
+</ul>
+</li>
+<li>
+<p>手动编译获取 GLFW 静态链接库：</p>
+<p>Windows Powershell / CMD 切入源码项目根目录下，运行 <code>cmake -B build -G "MinGW Makefiles"</code>；再切入 <code>build</code> 文件夹中，运行 <code>mingw32-make</code> 等待编译完成；</p>
+<p>最后在 <code>build/src/</code> 下找到 <code>libglfw3.a</code> 就是匹配当前操作系统、当前构建工具下的 glfw 静态链接库文件；</p>
+</li>
+<li>
+<p>简单构建编译并运行一个 Demo：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> Demo</span></span>
+<span class="line"><span>  |</span></span>
+<span class="line"><span>  |--- CMakeLists.txt</span></span>
+<span class="line"><span>  |--- dep/</span></span>
+<span class="line"><span>  |		|</span></span>
+<span class="line"><span>  |		|--- include/</span></span>
+<span class="line"><span>  |		|		|</span></span>
+<span class="line"><span>  |		|		|--- GLFW/</span></span>
+<span class="line"><span>  |		|				|</span></span>
+<span class="line"><span>  |		|				|--- glfw3.h</span></span>
+<span class="line"><span>  |		|				|--- glfw3native.h</span></span>
+<span class="line"><span>  |		|--- lib/</span></span>
+<span class="line"><span>  |				|</span></span>
+<span class="line"><span>  |				|--- libglfw3.a</span></span>
+<span class="line"><span>  |--- src/</span></span>
+<span class="line"><span>  		|</span></span>
+<span class="line"><span>  		|--- main.cpp</span></span></code></pre>
+<p>按照上面的结构创建项目，其中 <code>libglfw3.a</code> 是咱刚刚手动编译得到的静态链接库，<code>include</code> 文件夹可以整个从源码的 <code>include</code> 文件夹复制过来；</p>
+<p>在 <code>main.cpp</code> 可以尝试引入 GLFW 库：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 本文件代码为 glfw.org 的 Documentation 第一个示例代码，抄下来看看能否运行</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;GLFW/glfw3.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> main</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    GLFWwindow</span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> window;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Initialize the library */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glfwInit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">())</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Create a windowed mode window and its OpenGL context */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    window </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> glfwCreateWindow</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">640</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">480</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Hello World"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">NULL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">NULL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">window)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Make the window's context current */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glfwMakeContextCurrent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Loop until the user closes the window */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    while</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glfwWindowShouldClose</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window))</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Render here */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glClear</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_COLOR_BUFFER_BIT);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Swap front and back buffers */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwSwapBuffers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Poll for and process events */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwPollEvents</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>在 <code>CMakeLists.txt</code> 中链接静态链接库：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (learnOpenGL)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/src/ SRC)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 引入非标准库查找目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LINK_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/dep/lib/)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这里一定要引入 C++ 标准库 OpenGL，这里没有实现，但有声明，后面介绍</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FIND_PACKAGE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (OpenGL REQUIRED)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${SRC}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 向项目引入非标准头文件查找目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_INCLUDE_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	${PROJECT_NAME}</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	PUBLIC</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/dep/include/</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 在 glfw 之后，记得把 OpenGL 库（默认变量 ${OPENGL_LIBRARIES}）链接进主程序</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> glfw3 </span><span style="color:#A0111F;--shiki-dark:#FF9492">${OPENGL_LIBRARIES}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+<p>完事直接在 <code>Demo</code> 根目录下运行：<code>cmake -B build -G "MinGW Makefiles"</code>，再切入 <code>build</code> 运行 <code>mingw32-make</code> 最终得到程序 <code>learnOpenGL.exe</code>；</p>
+<p>另外也可以尝试在上面的代码中加入绘制三角形的代码：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 在 glClear 函数和 glfwSwapBuffers 函数间加入如下绘制代码（含义以后解释）：</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">glBegin</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_TRIANGLES);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">glVertex2f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">glVertex2f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.0</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">glVertex2f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">glEnd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span></code></pre>
+<p>再次编译运行，你会发现一个三角形出现在窗口中；另外，<strong>能运行说明能够正确地引入 GLFW 库</strong>；</p>
+</li>
+</ol>
+<h4 id="新式-glfw-的跨平台使用借助-glew">新式 GLFW 的跨平台使用：借助 GLEW</h4>
+<blockquote>
+<p>看完下面一段话，有助于了解 OpenGL、glfw、glew 三者的关系；</p>
+</blockquote>
+<p>有些细心的小伙伴会发现，诶，上面的例子中的 OpenGL 怎么只支持很老的函数，现代功能的函数都不支持（例如 <code>glGenBuffer()</code>）？</p>
+<p>没错，编译器自带的 OpenGL 1.1 版本并永久停更！完犊子了，这个 <code>GL</code> 库难道就没法使用更新的 GLFW 函数了吗？</p>
+<p>请大家回想一下基本概念，OpenGL 是什么？它是一个 API 规范，所以 Windows 这里的 <code>GL</code> 库<strong>只是一些函数声明</strong>，只要显卡厂商的驱动程序有 OpenGL 规范和实现，替换就方便了。</p>
+<p>有些了解操作系统的同学可能会说，这不简单？找到操作系统的显卡驱动程序、动态链接库，用反编译或者扫描工具找到里面的函数指针不就行了？</p>
+<p>且不说上面的方案的操作难度，最致命的是 <strong>这样的操作只是限定在 Windows，不具有跨平台性</strong>，这样我还不如用微软装在 Windows 上原生的 DirectX 或 Direct3D！<strong>我们使用 GLFW 的目的就是语法简单、跨平台性</strong>，所以应该想另一个方法。</p>
+<p>在你想到这个之前，早就有其他人想到并且做出来了。这就是 <strong>glue/glew/opengl extension wrangler（指的是一个东西，下面就用 “glew” 这个名字） 存在的意义</strong>。</p>
+<p><strong>glew</strong> 的作用就是 <strong>保证跨平台性的同时，为用户提供 Modern OpenGL（比 OpenGL 1.1 强很多）的函数声明，并在编译时把这些声明链接到对应操作系统的、对应显卡驱动的链接库函数上</strong>；使得调用者在开发时无视操作系统层面的限制和差异，制作跨平台的 OpenGL 现代应用。</p>
+<p>因此，接下来我们将上面在 CMakeLists.txt 中再加上 <code>glew</code>；</p>
+<blockquote>
+<p>⚠ <strong>请注意，这里只是因为这个库比较常用才以它为例，当然有其他的库有一样的功能，例如 <code>glad</code>，如想了解请自行学习</strong>；</p>
+</blockquote>
+<p>glew 也需要进行和 glfw 一样的操作：下载源码、手动编译为静态链接库；详细内容参见构建文档 <a href="https://github.com/nigels-com/glew">github - glew</a>；<strong>下面将从头至尾介绍 GLFW 联合 GLEW 的配置方法</strong>：</p>
+<ol>
+<li>
+<p>准备配置环境：</p>
+<ul>
+<li>任意平台操作系统（Windows/Linux）；</li>
+<li>合适的编译器（Windows 建议 MinGW-win32，Linux 默认 GNU 配套的）；</li>
+<li><code>glfw 3.3.8</code> 和 <code>glew 2.1.0</code> 官方源码（版本仅供参考，只是本人恰好用这个而已）；</li>
+<li>自动化构建工具 <code>CMake</code>；</li>
+</ul>
+</li>
+<li>
+<p>编译 GLFW 静态链接库（**当然，如果你能在官网）：</p>
+<ul>
+<li>
+<p>console 切入源码项目根目录，使用 CMake 生成相应 Makefile：</p>
+<p>Windows 使用 Powershell：<code>cmake -B build -G "MinGW Makefiles"</code>；</p>
+<p>Linux 使用 bash：<code>cmake -B build</code>；</p>
+</li>
+<li>
+<p>切入 build 目录，使用 make 构建：</p>
+<p>Windows：<code>mingw32-make</code>；</p>
+<p>Linux：<code>make</code>；</p>
+<blockquote>
+<p>根据官方文档，glfw 项目的 make 默认指令是 make all，目标是所有的可执行文件、动态链接库、静态链接库，这里只是取静态链接库用；为了方便起见，就用 make 构建全部项目；</p>
+</blockquote>
+</li>
+<li>
+<p>结束后在当前 build 目录下的 src 目录中找到 <code>libglfw3.a</code> ，这就是最终的静态链接库，备用；</p>
+</li>
+</ul>
+</li>
+<li>
+<p>编译 GLEW 静态链接库：</p>
+<ul>
+<li>
+<p>console 切入源码项目根目录，进入 <code>build/</code> 目录，使用 CMake：</p>
+<p>Windows：<code>cmake -G "MinGW Makefiles" ./cmake</code>；</p>
+<p>Linux：<code>cmake ./cmake</code>；</p>
+</li>
+<li>
+<p>直接使用 make 构建：</p>
+<p>Windows：<code>mingw32-make</code>；</p>
+<p>Linux：<code>make</code>；</p>
+</li>
+<li>
+<p>结束后你会在 当前目录（<code>build</code>）下看到 <code>lib</code> 目录，其中有 <code>libglewXX.a (XX 是你的编译器位数，例如32位的就是 libglew32.a)</code>，它就是最终的静态链接库，备用；</p>
+</li>
+</ul>
+</li>
+<li>
+<p>创建 Demo 项目，测试上面的两个库：</p>
+<p>创建一个项目长这个样子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> Demo</span></span>
+<span class="line"><span>  |</span></span>
+<span class="line"><span>  |--- CMakeLists.txt</span></span>
+<span class="line"><span>  |--- dep/</span></span>
+<span class="line"><span>  |		|</span></span>
+<span class="line"><span>  |		|--- include/</span></span>
+<span class="line"><span>  |		|		|</span></span>
+<span class="line"><span>  |		|		|--- GLFW/</span></span>
+<span class="line"><span>  |		|		|		|</span></span>
+<span class="line"><span>  |		|		|		|--- glfw3.h</span></span>
+<span class="line"><span>  |		|		|		|--- glfw3native.h</span></span>
+<span class="line"><span>  |		|		|</span></span>
+<span class="line"><span>  |		|		|--- GL/</span></span>
+<span class="line"><span>  |		|				|--- glew.h</span></span>
+<span class="line"><span>  |		|				|--- ...</span></span>
+<span class="line"><span>  |		|--- lib/</span></span>
+<span class="line"><span>  |				|</span></span>
+<span class="line"><span>  |				|--- libglfw3.a</span></span>
+<span class="line"><span>  |				|--- libglew32.a</span></span>
+<span class="line"><span>  |--- src/</span></span>
+<span class="line"><span>  		|</span></span>
+<span class="line"><span>  		|--- main.cpp</span></span></code></pre>
+<p>其中，<code>include</code> 目录下的 <code>GLFW</code> 和 <code>GL</code> 目录是<strong>直接从各自项目源码的 <code>include</code> 目录复制过来的</strong>；</p>
+<p><code>lib</code> 目录下的两个静态链接库就是我们刚刚编译好的两个库，复制过来就行；</p>
+<p><code>src</code> 目录下的 <code>main.cpp</code> 是测试用的源文件，不需要看懂：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;cstdio></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;GL/glew.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;GLFW/glfw3.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> main</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    GLFWwindow</span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> window;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Initialize the library */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glfwInit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">())</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Create a windowed mode window and its OpenGL context */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    window </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> glfwCreateWindow</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">640</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">480</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Hello World"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">NULL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">NULL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">window)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Make the window's context current */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glfwMakeContextCurrent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* According to the Doc for GLEW, glew should be initialzed */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* after we create a valid OpenGL rendering context. */</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    GLenum</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> err </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> glewInit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (GLEW_OK </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> err)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Problem: glewInit failed, something is seriously wrong. */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        fprintf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(stderr, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Error: </span><span style="color:#A0111F;--shiki-dark:#FF9492">%s\n</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glewGetErrorString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(err));</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    fprintf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(stdout, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Status: Using GLFW </span><span style="color:#A0111F;--shiki-dark:#FF9492">%s\n</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glGetString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_VERSION));</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    fprintf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(stdout, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Status: Using GLEW </span><span style="color:#A0111F;--shiki-dark:#FF9492">%s\n</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glewGetString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GLEW_VERSION));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Loop until the user closes the window */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    while</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glfwWindowShouldClose</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window))</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Render here */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glClear</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_COLOR_BUFFER_BIT);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glBegin</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_TRIANGLES);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glVertex2f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glVertex2f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.0</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glVertex2f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glEnd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Swap front and back buffers */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwSwapBuffers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Poll for and process events */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwPollEvents</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><strong>重要：<code>GL/glew.h</code> 需要在 <code>GLFW/glfw3.h</code> 之前引入，因为后者依赖前者</strong>；</p>
+<p>最重要的是 CMakeLists.txt 的书写，它需要将两个静态链接库链接进去：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (learnOpenGL)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/src/ SRC)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 引入非标准库查找目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LINK_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/dep/lib/)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这里一定要引入 C++ 标准库 OpenGL，这里没有实现，但有声明，后面介绍</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FIND_PACKAGE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (OpenGL REQUIRED)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${SRC}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 向项目引入非标准头文件查找目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_INCLUDE_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	${PROJECT_NAME}</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	PUBLIC</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/dep/include/</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 链接 glfw3 和 glew32 静态链接库</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> glfw3 glew32 </span><span style="color:#A0111F;--shiki-dark:#FF9492">${OPENGL_LIBRARIES}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 为什么要定义宏 GLEW_STATIC ? 下面会分析</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_COMPILE_DEFINITIONS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#023B95;--shiki-dark:#91CBFF"> PUBLIC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> GLEW_STATIC)</span></span></code></pre>
+<p>最后，构建编译这个 Demo 项目：</p>
+<p>Windows：<code>cmake -G "MinGW Makefiles" -B build</code>；</p>
+<p>Linux：<code>cmake -B build</code>；</p>
+<p>在 <code>build</code> 目录中生成的 <code>learnOpenGL.exe</code> 如果运行后，窗口出现三角形，说明配置成功！</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>说明：为什么上面的 CMakeLists.txt 中要加入宏 <code>GLEW_STATIC</code></strong></p>
+<p>你可以把上面的 <code>TARGET_COMPILE_DEFINITIONS (${PROJECT_NAME} PUBLIC GLEW_STATIC)</code> 删除，再次构建时，你会发现报错 <code>找不到函数 grewInit()</code> 等；</p>
+<p>我们看看 <code>glew</code> 项目源码，在 <code>glew.h</code> 中找到 <code>grewInit()</code> 的定义：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAABQAwCdASogAAsAPt1cpkyopSOiMAgBEBuJaQAAetDbyG/NAAD+739CWV1+3wIYGAA=" alt="" width="910" height="317" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/fc5f7dc6d8bc03e41e6e046c93cd51aefe8fe7dc4a4c911c13a593783a2506fb.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAABQAwCdASogAAsAPt1cpkyopSOiMAgBEBuJaQAAetDbyG/NAAD+739CWV1+3wIYGAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:910/317"><noscript><img src="https://cdn.sjtuxhw.top/images/fc5f7dc6d8bc03e41e6e046c93cd51aefe8fe7dc4a4c911c13a593783a2506fb.webp" alt="" width="910" height="317" loading="lazy"></noscript>
+<p>发现唯一未定义的是 <code>GLEWAPI</code> 宏，继续查找 <code>GLEWAPI</code> 宏，发现<strong>问题的根源</strong>：</p>
+<img src="data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAACwAgCdASogAA8APt1cpkyopSOiMAgBEBuJaQAAeyAA/u+hR1tcwCAA" alt="" width="731" height="338" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3ac92700e69c33dc230601da96fa24412bc33db9dcde0ce27da75eabd5dd7252.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAACwAgCdASogAA8APt1cpkyopSOiMAgBEBuJaQAAeyAA/u+hR1tcwCAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:731/338"><noscript><img src="https://cdn.sjtuxhw.top/images/3ac92700e69c33dc230601da96fa24412bc33db9dcde0ce27da75eabd5dd7252.webp" alt="" width="731" height="338" loading="lazy"></noscript>
+<p><code>glew.h</code> 未识别到 <code>GLEW_STATIC</code> 宏，导致它从 <code>dllimport</code>（动态链接库）获取宏，而我们是按<strong>静态链接库导入</strong>，因此必须在引入的文件中加入 <code>GLEW_STATIC</code> 宏；</p>
+<p>为了防止麻烦，我们才在 CMakeLists.txt 中写入了编译时宏定义。</p>
+</blockquote>
+<p>到此为止，我们能够在任意平台上使用任意更新版本的全部 <code>OpenGL</code> 函数！现在正式开始学习<strong>新式 <code>OpenGL</code></strong>；</p>
+<p>学习过程中，还需要学会自己查阅 <a href="http://docs.gl">OpenGL 官方文档</a>；</p>
+<h2 id="chapter-1-vertex-buffer-in-opengl">Chapter 1. Vertex Buffer in OpenGL</h2>
+<p>在上面的 Demo 中可以看到，想要利用新式 OpenGL（此后都称为 OpenGL）在窗口绘制图形，需要很多复杂的设置，接下来我们一步步拆解为什么这么做、怎么做。</p>
+<p>根据<strong>计算机图形学</strong>相关知识，首先，我们需要创建一个 Vertex Buffer，然后再创建一个 shader 着色器用以将图形渲染命令跑在 GPU 上；</p>
+<blockquote>
+<p>之前解释过了 shader，现在解释一下 <strong>什么是顶点缓冲区（vertex buffer）</strong>：</p>
+<p>首先它是一种数据缓冲区，那么就是一个存储二进制数据的数组；</p>
+<p>但它和普通的内存缓冲区（平时在 C++ 中创建数组 <code>char ch[10] = "Hello";</code> <strong>这就是存储在普通的内存缓冲区中</strong>）不一样，这个缓冲区<strong>不在内存 RAM 中，而位于 GPU 的 VRAM 中</strong>，而这里也是 shader 和其他程序在 GPU 上工作的地方，包括训练模型、图形渲染等工作数据都暂时保存在这里；</p>
+<p>所以整体的简单工作流程是（以绘制三角形为例）：</p>
+<img src="data:image/webp;base64,UklGRu4AAABXRUJQVlA4WAoAAAAQAAAAHwAABwAAQUxQSJwAAAANuS5E9D80chvbdu0G3sfshP03wFqYUfBSG+vnf+EoPlhKfWrDiAmIp4/gE06888obnLl2496F945vHU9dufTZffHs+Nrvjx4QNp5Lpt8iN4rM7yy2VdiC7QebYQQw2x81C0kzgpI29vD9l/t7y0DILNpZ2sHft8yBnIV2dpx1voOM4/8vgdN3GmUh43tSh/L/VyC0ww6GmbNCjgFWUDggLAAAALACAJ0BKiAACAA+3VymTKilI6IwCAEQG4lpAAB7IAD+79APIGSkWarMAAAA" alt="" width="689" height="181" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ab53ddac565154eb7f6dc98e27d4478fc54ccfcced90590b83c0a2cf0491c979.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRu4AAABXRUJQVlA4WAoAAAAQAAAAHwAABwAAQUxQSJwAAAANuS5E9D80chvbdu0G3sfshP03wFqYUfBSG+vnf+EoPlhKfWrDiAmIp4/gE06888obnLl2496F945vHU9dufTZffHs+Nrvjx4QNp5Lpt8iN4rM7yy2VdiC7QebYQQw2x81C0kzgpI29vD9l/t7y0DILNpZ2sHft8yBnIV2dpx1voOM4/8vgdN3GmUh43tSh/L/VyC0ww6GmbNCjgFWUDggLAAAALACAJ0BKiAACAA+3VymTKilI6IwCAEQG4lpAAB7IAD+79APIGSkWarMAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:689/181"><noscript><img src="https://cdn.sjtuxhw.top/images/ab53ddac565154eb7f6dc98e27d4478fc54ccfcced90590b83c0a2cf0491c979.webp" alt="" width="689" height="181" loading="lazy"></noscript>
+</blockquote>
+<p>此外，<strong>应该将 OpenGL 视为一个状态机</strong>，只要不断调整它的参数设置，就能完成各种不同的图形绘制工作；</p>
+<p>正确的设置是：选择合适的顶点缓冲区、选择合适的着色器，传入参数，然后就能绘制出规定的图形；这里 “合适的” 意味着 OpenGL 内部必然存在针对这种图形的渲染方法，例如三角形，<strong>你只需选择针对三角形的顶点缓冲区、针对三角形的着色器，然后将三个顶点的位置坐标传给着色器就行</strong>；</p>
+<p>另一个需要强调的是，在 OpenGL 中，所有实际对象（顶点缓冲、顶点数组、纹理、着色器等）都有唯一的 ID（<code>unsigned int</code>）；</p>
+<p>多说无益，上代码解释：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;cstdio></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;GL/glew.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;GLFW/glfw3.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> main</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{   </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 初始化 GLFW 库的操作，不得不做 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glfwInit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">())</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 创建窗口，这个窗口类可以连接到 OpenGL 上下文渲染区 */</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    GLFWwindow</span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> window;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    window </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> glfwCreateWindow</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">640</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">480</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Hello World"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">NULL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">NULL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 创建失败就结束 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">window)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 生成一个上下文渲染区，绑定到窗口上 */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glfwMakeContextCurrent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 在为窗口绑定渲染区之后，才可以初始化 GLEW 库 */</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    GLenum</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> err </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> glewInit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (GLEW_OK </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> err)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Problem: glewInit failed, something is seriously wrong. */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        fprintf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(stderr, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Error: </span><span style="color:#A0111F;--shiki-dark:#FF9492">%s\n</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glewGetErrorString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(err));</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    fprintf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(stdout, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Status: Using GLFW </span><span style="color:#A0111F;--shiki-dark:#FF9492">%s\n</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glGetString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_VERSION));</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    fprintf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(stdout, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Status: Using GLEW </span><span style="color:#A0111F;--shiki-dark:#FF9492">%s\n</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glewGetString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GLEW_VERSION));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 以上内容是加载库的固定写法，不用深究 ------------------------------------</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 创建 1 个 Buffer，把它的 ID 写入 bufferID 变量 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    unsigned</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> bufferID;</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glGenBuffer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x26;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">buffer);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 由于 OpenGL 是上下文相关的，因此像操作图层一样，需要先选中这个缓冲区 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 这个缓冲区是顶点缓冲区，结构是数组，用来存二维顶点，因此类型是 GL_ARRAY_BUFFER</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">       更多类型请参加官方文档对这个函数的解释 */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glBindBuffer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_ARRAY_BUFFER, buffer);</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	// 用 ID 指定</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 接下来向顶点缓冲区加入数据，第一个参数也是缓冲区类型，第二个参数是缓冲区大小</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">       第三个参数是数组指针，最后一个参数是使用方法类型 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 使用方法类型 根据官方文档的说明，是一种组合：GL_&#x3C;T1>_&#x3C;T2></span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * T1 可选 STREAM(不常用) | STATIC | DYNAMIC</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * T2 可选 DRAW | READ | COPY</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * 详细作用参考官方文档，看两遍就熟了</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    float</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> pos[</span><span style="color:#023B95;--shiki-dark:#91CBFF">6</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        -</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">         0.0</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">         0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">0.5</span><span style="color:#A0111F;--shiki-dark:#FF9492">f</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    };</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glBufferData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_ARRAY_BUFFER, </span><span style="color:#A0111F;--shiki-dark:#FF9492">sizeof</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(pos), pos, GL_STATIC_DRAW)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 渲染循环，如果是静态图形，建议定义在外面，更改的代码才放在里面 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    while</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">glfwWindowShouldClose</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window))</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Render here */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glClear</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_COLOR_BUFFER_BIT);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // 这就是之前提到的 “draw call” 绘画调用：</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // 从顶点缓冲区绘制，从下标 0 开始，共 3 个顶点</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glDrawArrays</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(GL_TRIANGLES, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Swap front and back buffers */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwSwapBuffers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(window);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* Poll for and process events */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">        glfwPollEvents</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    glfwTerminate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="ZQbEK6" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-51a22ce5-affc-486b-9752-052943cfb154&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

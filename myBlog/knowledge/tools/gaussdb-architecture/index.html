@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="GaussDB 的查询处理、行存储页面与多版本并发控制"><meta property="article:published_time" content="2026-08-03T08:29:46.168Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/gaussdb-architecture/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="GaussDB Architecture · SSRVodka's Blog"><meta property="og:description" content="GaussDB 的查询处理、行存储页面与多版本并发控制"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/gaussdb-architecture/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"GaussDB Architecture","headline":"GaussDB Architecture","description":"GaussDB 的查询处理、行存储页面与多版本并发控制","url":"https://blog.sjtuxhw.top/knowledge/tools/gaussdb-architecture/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.168Z"}</script><title>GaussDB Architecture · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.168Z">Aug 3, 2026</time></div><h1>GaussDB Architecture</h1><p class="page-intro">GaussDB 的查询处理、行存储页面与多版本并发控制</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Database/">Database</a></li><li><a href="/tags/SQL/">SQL</a></li><li><a href="/tags/GaussDB/">GaussDB</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/SQL/GaussDB</p><ol><li><a href="/knowledge/tools/gaussdb-architecture/" aria-current="page">GaussDB Architecture</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FSQL">SQL</a> / <a href="/knowledge/#category-tools%2FSQL%2FGaussDB">GaussDB</a> / GaussDB Architecture</nav><div class="prose"><h1 id="1-architecture">1. Architecture</h1>
+<p>整体技术架构如下：</p>
+<img src="data:image/webp;base64,UklGRjIBAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSMYAAAANuS5E9D80kmLbdm0lkcECKvCvATU5BxPzCpi12+yaAo6A//sREzAB778Dv8BXP9264xN7r/N/oH44Hhmut4YMN+i7sVUO4MZ2HomLbKMaatdRSuIpiLHFfCha5FAR/IPxb/UgtFCQjLwBtNmI1wk7AQ2XjCGxLRWtLNdGwKw8mhsnUjAgIMPZTpvLUOmS15TjODp+Jm5ZgrYDDRtI2wcvIAqmuAGXXAc0DCAQyQHo1CZcpkTlCI5EjAs2Gy0OEmaOBQtMGAJWUDggRgAAADADAJ0BKiAADgA+3VqmTLElI6IwCAIgG4ljAJ0ALQe/piAA/u6WO7K/xJVqP3Jb+CQMgPt5liaWRUCQg5cGtPZrCDwAAAA=" alt="" width="1731" height="766" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/caeaec032611edfc0f2cca45347b80294cfc3fe79036613dd9e70995d7a9571e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjIBAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSMYAAAANuS5E9D80kmLbdm0lkcECKvCvATU5BxPzCpi12+yaAo6A//sREzAB778Dv8BXP9264xN7r/N/oH44Hhmut4YMN+i7sVUO4MZ2HomLbKMaatdRSuIpiLHFfCha5FAR/IPxb/UgtFCQjLwBtNmI1wk7AQ2XjCGxLRWtLNdGwKw8mhsnUjAgIMPZTpvLUOmS15TjODp+Jm5ZgrYDDRtI2wcvIAqmuAGXXAc0DCAQyQHo1CZcpkTlCI5EjAs2Gy0OEmaOBQtMGAJWUDggRgAAADADAJ0BKiAADgA+3VqmTLElI6IwCAIgG4ljAJ0ALQe/piAA/u6WO7K/xJVqP3Jb+CQMgPt5liaWRUCQg5cGtPZrCDwAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1731/766"><noscript><img src="https://cdn.sjtuxhw.top/images/caeaec032611edfc0f2cca45347b80294cfc3fe79036613dd9e70995d7a9571e.webp" alt="" width="1731" height="766" loading="lazy"></noscript>
+<ul>
+<li>
+<p>分布式事务管理：2 Phase Commit；</p>
+</li>
+<li>
+<p>分布式优化器；</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRi4BAABXRUJQVlA4WAoAAAAQAAAAGwAAHwAAQUxQSOIAAAABuTJE9D80kmLbdm2F6F9whnN+kDAQMOv3X6029WVETMAEfP3ZR5883h/v9dMP33z3/+3Nc38ZRkvy/M3IkkjHsJkzLQ9Zpm1tWc4iOWc2hCDRLuaeawkzY8iTEeN271irYG/uwRoSbG0hWHPmYpLeZ4zR0lwrD2NYru1IKWPWaLkmaplGzDXXPJnBLLpspOU612XrQMjYjob1Lx7IuZts9kYrMsOWtswQjTYbWg2WIczmjAjLdW1GRJ65mDFqtbCMrDFh0ZxraM551el4+TKxrBc1DSavuUZesbWG9QpoWF4IVlA4ICYAAADQAgCdASocACAAPt1qrlEopiQiqAgBEBuJaQAAPaOgAP7yoQAAAA==" alt="" width="856" height="969" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8b62c5400023295202a7212e7d6fde1550ec01e97d8d0065b2d728690d13a0fd.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRi4BAABXRUJQVlA4WAoAAAAQAAAAGwAAHwAAQUxQSOIAAAABuTJE9D80kmLbdm2F6F9whnN+kDAQMOv3X6029WVETMAEfP3ZR5883h/v9dMP33z3/+3Nc38ZRkvy/M3IkkjHsJkzLQ9Zpm1tWc4iOWc2hCDRLuaeawkzY8iTEeN271irYG/uwRoSbG0hWHPmYpLeZ4zR0lwrD2NYru1IKWPWaLkmaplGzDXXPJnBLLpspOU612XrQMjYjob1Lx7IuZts9kYrMsOWtswQjTYbWg2WIczmjAjLdW1GRJ65mDFqtbCMrDFh0ZxraM551el4+TKxrBc1DSavuUZesbWG9QpoWF4IVlA4ICYAAADQAgCdASocACAAPt1qrlEopiQiqAgBEBuJaQAAPaOgAP7yoQAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:856/969"><noscript><img src="https://cdn.sjtuxhw.top/images/8b62c5400023295202a7212e7d6fde1550ec01e97d8d0065b2d728690d13a0fd.webp" alt="" width="856" height="969" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRnYBAABXRUJQVlA4WAoAAAAQAAAAHwAAEAAAQUxQSPkAAAANuYzof2jouLbt2oqEBxESeU9f6DXN8h4aMa9ImdqYbGuSlrBZuTBiAibg4QdeqZeGTqAXTmp12yOMoxnuuyaT95qUIe8a2zO3CAmJEOSsvUf0D2lZy3vTdKwFzrtMioKXTkkUNBuDPOeSjLEBUGXBySHhoguIcSrnO6za98HngNn5WsQ01M4u3/H7sR37tzGe8QQMRdHasrZFBeAje1gMzOa2KLxD1DyVk0M4C0rryDiQfx8BI9GGgGA5eux81BCQdyMZMa3v418fUjbfUzYYCOsscxZsq2DQGAOiIh7flO+tvjNw7AG0fG+l4//te6eJm1NMxXxnWRUAVlA4IFYAAABQBACdASogABEAPt1epkyopSOiMAgBEBuJaQAAUm5giCpZfM82Pi/qJxgAAP7EtMsU3QZuU8ticNsX6JuVymPBQUZuk8ZPZxho42XtctlHHI+YCAAAAA==" alt="" width="1527" height="816" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0b800545a003b25ca8da903a270b76f1acd9a61af748df010721aab187c78c5f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnYBAABXRUJQVlA4WAoAAAAQAAAAHwAAEAAAQUxQSPkAAAANuYzof2jouLbt2oqEBxESeU9f6DXN8h4aMa9ImdqYbGuSlrBZuTBiAibg4QdeqZeGTqAXTmp12yOMoxnuuyaT95qUIe8a2zO3CAmJEOSsvUf0D2lZy3vTdKwFzrtMioKXTkkUNBuDPOeSjLEBUGXBySHhoguIcSrnO6za98HngNn5WsQ01M4u3/H7sR37tzGe8QQMRdHasrZFBeAje1gMzOa2KLxD1DyVk0M4C0rryDiQfx8BI9GGgGA5eux81BCQdyMZMa3v418fUjbfUzYYCOsscxZsq2DQGAOiIh7flO+tvjNw7AG0fG+l4//te6eJm1NMxXxnWRUAVlA4IFYAAABQBACdASogABEAPt1epkyopSOiMAgBEBuJaQAAUm5giCpZfM82Pi/qJxgAAP7EtMsU3QZuU8ticNsX6JuVymPBQUZuk8ZPZxho42XtctlHHI+YCAAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1527/816"><noscript><img src="https://cdn.sjtuxhw.top/images/0b800545a003b25ca8da903a270b76f1acd9a61af748df010721aab187c78c5f.webp" alt="" width="1527" height="816" loading="lazy"></noscript></div>
+</li>
+<li>
+<p>分布式共享存储：存算分类。将离散的磁盘/网卡，甚至内存（RDMA）合在一起向外提供服务；</p>
+</li>
+</ul>
+<img src="data:image/webp;base64,UklGRhoBAABXRUJQVlA4WAoAAAAQAAAAHwAAEgAAQUxQSIwAAAABuTJE9D80EBpJciTd3T9/wN73GgR5AFJDIAE8gAcQMQET8PTNu1VXPnrwx3StovXi2RMMzNhoEhgnNTeYzY7PcBTgJGO7+VvGdjN/cQltMDNhARgbExCCfwRow/gVSNh+AkI08ofIAAFiakhALQQJmoBAJIF8j7HxYxS/NsIfgrs/JRsDM+782hYhAVZQOCBoAAAAcAQAnQEqIAATAD7dXKZMqKUjojAIARAbiWYAp0KkgE5QRBYZEJ9N5kch8tAA9VP6vEtem0UfT/xll6FMiUKTPPN9Ue8TpMussWtytMUT7lY9EiQLnrrNo4Gratu4AacGS1oeHK9GAAA=" alt="" width="1449" height="850" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/bac69c4ded955945948e8a21bee59a398a84b1da56fcff7b316c89e77d3e23bc.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRhoBAABXRUJQVlA4WAoAAAAQAAAAHwAAEgAAQUxQSIwAAAABuTJE9D80EBpJciTd3T9/wN73GgR5AFJDIAE8gAcQMQET8PTNu1VXPnrwx3StovXi2RMMzNhoEhgnNTeYzY7PcBTgJGO7+VvGdjN/cQltMDNhARgbExCCfwRow/gVSNh+AkI08ofIAAFiakhALQQJmoBAJIF8j7HxYxS/NsIfgrs/JRsDM+782hYhAVZQOCBoAAAAcAQAnQEqIAATAD7dXKZMqKUjojAIARAbiWYAp0KkgE5QRBYZEJ9N5kch8tAA9VP6vEtem0UfT/xll6FMiUKTPPN9Ue8TpMussWtytMUT7lY9EiQLnrrNo4Gratu4AacGS1oeHK9GAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1449/850"><noscript><img src="https://cdn.sjtuxhw.top/images/bac69c4ded955945948e8a21bee59a398a84b1da56fcff7b316c89e77d3e23bc.webp" alt="" width="1449" height="850" loading="lazy"></noscript>
+<ul>
+<li>
+<p>分布式近数据计算：将计算算子集中到近数据的计算节点中再计算。</p>
+</li>
+<li>
+<p>多地多活容灾：两城三中心模式；</p>
+<img src="data:image/webp;base64,UklGRkABAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSL0AAAAJuYzof2jktrbt2orD9l+t90XMI1KmNunbmqRPt4GfR0zABLz62iuPvvrokw/uT9546x/32+0+L++98/+bz25/b1/0sgdXo1IhJliFmDFEDAKBLAEkSCDApAQBChBBKpCNCFX6FRf8YxGuNhPrM+lMCFLR/LLWAfda5syBVcuZgb3W5ozuddGcId2opvQ3U+6uzRCIHabo2t8MrCsxAOKZmWn9pZl0FXJElppCFYZKZBUDcKYDiMAQiKj8ugIAVlA4IFwAAABwBACdASogAA0APt1ap0yopSOiMAgBEBuJZACdMoMrZEmWWbus1SwLjHkcAADKY5HZ70KLkJstZvIJb1qjVxzFwyWldalF4MHCDduKIapW1afSa7qmqZKuPgAAAA==" alt="" width="1773" height="741" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/75647a88e9ed6d7bdbe186dd1bd0ce47fd769ee60480847b329b8dfdbb751231.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkABAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSL0AAAAJuYzof2jktrbt2orD9l+t90XMI1KmNunbmqRPt4GfR0zABLz62iuPvvrokw/uT9546x/32+0+L++98/+bz25/b1/0sgdXo1IhJliFmDFEDAKBLAEkSCDApAQBChBBKpCNCFX6FRf8YxGuNhPrM+lMCFLR/LLWAfda5syBVcuZgb3W5ozuddGcId2opvQ3U+6uzRCIHabo2t8MrCsxAOKZmWn9pZl0FXJElppCFYZKZBUDcKYDiMAQiKj8ugIAVlA4IFwAAABwBACdASogAA0APt1ap0yopSOiMAgBEBuJZACdMoMrZEmWWbus1SwLjHkcAADKY5HZ70KLkJstZvIJb1qjVxzFwyWldalF4MHCDduKIapW1afSa7qmqZKuPgAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1773/741"><noscript><img src="https://cdn.sjtuxhw.top/images/75647a88e9ed6d7bdbe186dd1bd0ce47fd769ee60480847b329b8dfdbb751231.webp" alt="" width="1773" height="741" loading="lazy"></noscript>
+</li>
+<li>
+<p>云原生架构：</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABwAwCdASogAA4APt1cp00opSOiMAgBEBuJaQAAetGtoO9oMAAA/vCs7b2iawh2suE8GsEIAAA=" alt="" width="1176" height="502" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/63fdf55f809767fb96f84c2cbf613784ddf9c1140d5d5e9d6fea8405fa3cd05f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABwAwCdASogAA4APt1cp00opSOiMAgBEBuJaQAAetGtoO9oMAAA/vCs7b2iawh2suE8GsEIAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1176/502"><noscript><img src="https://cdn.sjtuxhw.top/images/63fdf55f809767fb96f84c2cbf613784ddf9c1140d5d5e9d6fea8405fa3cd05f.webp" alt="" width="1176" height="502" loading="lazy"></noscript>
+<p>分布式计算存储分离架构、存储节点日志按需回放、数据预分片、哈希桶聚簇存储、映射表并行迁移、全局回放点计算、自调节查询下发、读写负载均衡……</p>
+</li>
+<li>
+<p>分布式并行执行：</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASogAA8ALqVut1ujKKioiICkSxgFp0Id+/7EBb1UAP7q8i9tV0iJ1He1HH6C6IMDvnpvoeMV2vkAAA==" alt="" width="1039" height="493" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/1a21649889479cfaa62dab651f0b24eae69f7f9732fe2705c10f510592a7d76e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASogAA8ALqVut1ujKKioiICkSxgFp0Id+/7EBb1UAP7q8i9tV0iJ1He1HH6C6IMDvnpvoeMV2vkAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1039/493"><noscript><img src="https://cdn.sjtuxhw.top/images/1a21649889479cfaa62dab651f0b24eae69f7f9732fe2705c10f510592a7d76e.webp" alt="" width="1039" height="493" loading="lazy"></noscript>
+</li>
+<li>
+<p>ABO 优化器（AI-based Optimizer）：</p>
+</li>
+<li>
+<p>多租户的实现方法：</p>
+<ul>
+<li>第一种方法：single table，保存独立字段 <code>oid</code>（owner id），区分数据是谁的，查询修改时直接隔离；
+<ul>
+<li>优点：把自己特有的列转为了行来存储。无论租户个性化何种列都能轻松存储；</li>
+<li>缺点：表更大了，事务的管理也会比较复杂，并发量高，访问性能就会下降；</li>
+</ul>
+</li>
+<li>第二种方法：same area multiple tables。第一张表比如我存 <code>abcd + oid</code>，第二张表存 <code>oid</code>+ 主键（关联到第一张表）+ 扩展 key + 扩展 value。</li>
+<li>第三种方法：same DB different tables。每个租户使用一个数据中的不同表；</li>
+<li>第四种方法：每个租户使用不同的数据库，彻底隔离（缺点：最浪费资源的方法，而且不容易更新）。</li>
+</ul>
+<p>站在数据库的角度来看：</p>
+<ol>
+<li>schema 如果有一些可以共享，那么我这个数据库就好管理，我既可以支持你有这个共同的东西，也可以支持你个性化东西；</li>
+<li>硬件的资源要隔离开，某一个租户挂了不会影响其他人；</li>
+</ol>
+<p>最终方案：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAgCdASogAA0APt1apkyopSOiMAgBEBuJaQAAfj4AAP7w0InpjOZeLzEnqZZMAAA=" alt="" width="1169" height="490" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/72c1e06922e0a4d0d0a5014ad6a95e51b29532fce13a343779e568dc3cede753.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAgCdASogAA0APt1apkyopSOiMAgBEBuJaQAAfj4AAP7w0InpjOZeLzEnqZZMAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1169/490"><noscript><img src="https://cdn.sjtuxhw.top/images/72c1e06922e0a4d0d0a5014ad6a95e51b29532fce13a343779e568dc3cede753.webp" alt="" width="1169" height="490" loading="lazy"></noscript>
+</li>
+<li>
+<p>HTAP 支持：Gauss DB 需要实现 HTAP 来同时对 OLAP 和 OLTP 进行优化。</p>
+</li>
+</ul>
+<h1 id="2-query-process">2. Query Process</h1>
+<img src="data:image/webp;base64,UklGRugAAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSJIAAAAFuQpE9D80kCNJkqTsLqC/wDfMTC22EgQChM2/LQRAjIgJmIDPH85PV7zgZvEuDnu1eLL+l/wJxUkZx4IqAgSRMRdQjiNzECDmXhHZQBAxN2FADpKtPKikQAMzoD0URMYRZZuI4l5Fc0NENBJE5OB35XEVzVFA0Y5szUFCcSwLkGkEQYAoS+6Mk052VVEbGHVSAFZQOCAwAAAA8AIAnQEqIAASAD7dYqtPKKWkIigKqRAbiWkAADrIpQAA/u+QSrgg+JvX09xDNAAA" alt="" width="996" height="565" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/610ce255bb5874bfe207677944360db2c66a8e06cfb6812d4a20a598d0ee297a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRugAAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSJIAAAAFuQpE9D80kCNJkqTsLqC/wDfMTC22EgQChM2/LQRAjIgJmIDPH85PV7zgZvEuDnu1eLL+l/wJxUkZx4IqAgSRMRdQjiNzECDmXhHZQBAxN2FADpKtPKikQAMzoD0URMYRZZuI4l5Fc0NENBJE5OB35XEVzVFA0Y5szUFCcSwLkGkEQYAoS+6Mk052VVEbGHVSAFZQOCAwAAAA8AIAnQEqIAASAD7dYqtPKKWkIigKqRAbiWkAADrIpQAA/u+QSrgg+JvX09xDNAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:996/565"><noscript><img src="https://cdn.sjtuxhw.top/images/610ce255bb5874bfe207677944360db2c66a8e06cfb6812d4a20a598d0ee297a.webp" alt="" width="996" height="565" loading="lazy"></noscript>
+<p>查询优化：</p>
+<ul>
+<li>基于规则的查询优化（RBO）：根据预定义的启发式规则对 SQL 语句进行优化；</li>
+<li>基于代价的查询优化（CBO）：利用统计信息，通过基础和代价估计对 SQL 语句对应的候选物理计划进行代价估算，并从候选计划中选择代价最低的物理计划作为最终的执行计划；</li>
+<li>基于人工智能的查询优化（ABO）：
+<ul>
+<li>收集执行计划的特征统计信息，借助人工智能模型估计基数和代价，并选择高效的执行计划；</li>
+<li>智能基数估计和代价估计；</li>
+<li>智能计划选择和生成；</li>
+</ul>
+</li>
+</ul>
+<p>查询重写：</p>
+<img src="data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACQAwCdASogABIAPt1cqU6opKOiMBgIARAbiWkAADpwWEbhlzkAAP7w89LqpK3fim89FYLxd+3sQtWXPsF/e4on0dOqB5QAAAA=" alt="" width="1573" height="898" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/72806f964972033561cf223d20f2a2a1c6382dabc6931ee76c6de01770fa1692.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACQAwCdASogABIAPt1cqU6opKOiMBgIARAbiWkAADpwWEbhlzkAAP7w89LqpK3fim89FYLxd+3sQtWXPsF/e4on0dOqB5QAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1573/898"><noscript><img src="https://cdn.sjtuxhw.top/images/72806f964972033561cf223d20f2a2a1c6382dabc6931ee76c6de01770fa1692.webp" alt="" width="1573" height="898" loading="lazy"></noscript>
+<blockquote>
+<p>谓词下推举例：例如 <code>T1</code> 表和 <code>T2</code> 表分布在两个数据结点中。现在要对 <code>T1</code> 和 <code>T2</code> 做连接，并且用 <code>WHERE</code> + 谓词的筛选。那么我们何时应该推到 DN（数据结点）上、何时留在 CN（协调结点）上，</p>
+</blockquote>
+<p>代价估计：</p>
+<ul>
+<li>总代价 = IO 代价 + CPU 代价 + 通信代价：
+<ul>
+<li>处理页面产生 IO 代价；</li>
+<li>处理元组（表达式计算）产生 CPU 代价；</li>
+<li>分布式数据库在不同节点传输数据产生通信代价；</li>
+</ul>
+</li>
+<li>统计信息：
+<ul>
+<li>统计信息描述了用户表中数据的分布特征，为后续行数估算、代价估算提供数据基础；</li>
+<li>Table-Level 表级别统计信息：tuples 总元组数、page 总页面数；</li>
+<li>Column-Level 列级别统计信息：Distinct 值、NullRatio、MCV（Most Common Value）、直方图；</li>
+<li>扩展统计信息：Multi-Column Statistics 多列统计信息、View-Statistics 视图统计信息；</li>
+</ul>
+</li>
+</ul>
+<p>计划生成（Query Plan Generation）：</p>
+<ul>
+<li>物理计划选择；</li>
+<li>自底向上模式（bottom-up）：拆解逻辑计划，确定每个表的物理扫描算子，和物理连接算子（以及其他算子），从而最终确定完整的物理执行；</li>
+<li>自顶向下模式（top-down）：通过采用自顶向下的方法遍历逻辑计划，结合动态规划、代价估算和分支界定技术，逐步确定每个逻辑算子对应的物理算子，获得最优的物理计划；</li>
+<li>随机搜索模式：表较多的情况下通过随机化的方法对计划进行搜索，获得次优的执行计划；</li>
+</ul>
+<blockquote>
+<p>GaussDB 主要采用**自底向上与随机搜索相结合的方式**；</p>
+</blockquote>
+<p>查询执行：</p>
+<ul>
+<li>
+<p>火山模型：</p>
+<ul>
+<li>
+<p>数据库中基本的算子：</p>
+<ul>
+<li>Scan 算子，作用是读取数据源的具体数据。例如: <code>select * from t</code> 就是读取t表中的数据。</li>
+<li>Selection 算子，作用是处理 SQL 中的谓词条件。例如：<code>select xxx from t where xx = 5</code> 里面的 where 过滤条件就是 Selection 算子处理的。</li>
+<li>Projection 算子，作用是物理执行器计算出的数据传递给外部。例如: <code>select c from t</code> 中 Projection 算子是输出 <code>c</code> 列中的数据。</li>
+<li>Join 算子，作用是计算两个表的连接后的数据。例如: <code>select xx from t1, t2 where t1.c = t2.c</code> 就是把 <code>t1, t2</code> 两个表做 Join。</li>
+</ul>
+</li>
+<li>
+<p>内容：将关系代数当中的每一个算子抽象成一个迭代器。每个迭代器都带有一个 next 方法。每次调用这个方法将会返回这个算子的产生的一行数据（或者说一个  Tuple）。程序通过在 SQL 的计算树的根节点不断地调用 next方法来获得整个查询的全部结果。比如 <code>SELECT col1 FROM  table1 WHERE col2 > 0;</code> 这条 SQL 就可以被翻译成由三个算子组成的计算树：</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABwAwCdASogABsAPt1gpUyrpiOiMBgMAXAbiWQAAQNb/Xj7gAAA/vcIZGx1wgh0oQrfwvlFeyf7lmSvgsdFHoduWJZL4QxjPDGswjbur405ULPiTBHD3BLPadAgAA==" alt="" width="1080" height="900" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/af88400529dc17bc1b7d609b7c86bd835e966c898f33e275780bdf599d5e2f41.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABwAwCdASogABsAPt1gpUyrpiOiMBgMAXAbiWQAAQNb/Xj7gAAA/vcIZGx1wgh0oQrfwvlFeyf7lmSvgsdFHoduWJZL4QxjPDGswjbur405ULPiTBHD3BLPadAgAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1080/900"><noscript><img src="https://cdn.sjtuxhw.top/images/af88400529dc17bc1b7d609b7c86bd835e966c898f33e275780bdf599d5e2f41.webp" alt="" width="1080" height="900" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABwAwCdASogABYAPt1irE8opSQmqAqpEBuJYwDKABcE1oAqAAAA/vDUV89FG2b8PUNvsp3qTHlzD5mP9ASAGOghlzF2AAAA" alt="" width="1080" height="727" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/981c3bf3def9d8801f0d9fdd379f42928b84b14d0a687b02c806e490e5eb10b5.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABwAwCdASogABYAPt1irE8opSQmqAqpEBuJYwDKABcE1oAqAAAA/vDUV89FG2b8PUNvsp3qTHlzD5mP9ASAGOghlzF2AAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1080/727"><noscript><img src="https://cdn.sjtuxhw.top/images/981c3bf3def9d8801f0d9fdd379f42928b84b14d0a687b02c806e490e5eb10b5.webp" alt="" width="1080" height="727" loading="lazy"></noscript></div>
+</li>
+</ul>
+</li>
+<li>
+<p>并行执行：</p>
+<ul>
+<li>并行计划生成：生成每一层路径时，都增加一个并行路径，最终根据代价选择最优路径；</li>
+<li>并行计划框架：
+<ul>
+<li>处理不同节点和不同线程间数据分配；</li>
+<li>对于扫描算子，增加一条并行的路径，计算并行的启动代价、数据分配代价以及算子执行代价，与串行的路径一起进行后续的路径选择；</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>为了进一步提升执行速度，GaussDB 执行引擎采用 LLVM、向量化引擎等多种技术，充分结合硬件技术高效执行；</p>
+</blockquote>
+<ul>
+<li>
+<p>向量化执行：</p>
+<ul>
+<li>一次处理一批元组，大大减小了遍历执行节点的开销；</li>
+<li>一次一批元组的数据处理方式为某些表达式计算的 SIMD（单指令多数据）化提供了机会，进而带来性能的提升；</li>
+<li>一次一批元组的处理方式天然对接列存，很方便在底层扫描节点批量装填向量化列数据；</li>
+</ul>
+</li>
+<li>
+<p>编译执行：</p>
+<ul>
+<li>编译执行技术 LLVM 库，提供代码生成所需的功能接口 LLVM API 层，封装部分 LLVM 库函数实现优化功能，供 LLVM 实现层调用 LLVM 实现层，优化 LLVM IR，实现与原有执行器中的相同更高效的功能；</li>
+</ul>
+</li>
+<li>
+<p>全局共享数据结构：</p>
+<img src="data:image/webp;base64,UklGRk4BAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSNQAAAAFuQpE9D80ciPblmuFKRDyTwwPewZDIoelAFYdm1PLfqUA9P2ICZiAz7/46K8/5odffor7k/c+uN9Y6nl+G1T3q+uZGVwEcWoa3HsP3dfruUJW0WzmInVX4f7/vK4r11NopjF3V+D1PM9T6rqy0VTicvym55qRXW8Ro4kUja6ZGWJdFwWiDIl4igZZ1wXMgTgrzgU5NQA5RpgchQQCEMHojeikAghEFCCG8w4Vx2Xln51ETESAqGDYYwcjqggRlSQfFAkcohBbFiH4btdFBCEqFTEDAFZQOCBUAAAA0AMAnQEqIAAQAD7dWqZMqKUjojAIARAbiWQAnQAiInX6RZSzetEAAP5+XEBbTvPkC/tx/2K+2In8W+IR+/kut39RioI8qsWEFdwuNyoC0udFwAAA" alt="" width="1856" height="924" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b281c0fed8dc50f2aab2ab1ec2b2089cc37130bd7a98b00b557a4c0017e0beba.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4BAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSNQAAAAFuQpE9D80ciPblmuFKRDyTwwPewZDIoelAFYdm1PLfqUA9P2ICZiAz7/46K8/5odffor7k/c+uN9Y6nl+G1T3q+uZGVwEcWoa3HsP3dfruUJW0WzmInVX4f7/vK4r11NopjF3V+D1PM9T6rqy0VTicvym55qRXW8Ro4kUja6ZGWJdFwWiDIl4igZZ1wXMgTgrzgU5NQA5RpgchQQCEMHojeikAghEFCCG8w4Vx2Xln51ETESAqGDYYwcjqggRlSQfFAkcohBbFiH4btdFBCEqFTEDAFZQOCBUAAAA0AMAnQEqIAAQAD7dWqZMqKUjojAIARAbiWQAnQAiInX6RZSzetEAAP5+XEBbTvPkC/tx/2K+2In8W+IR+/kut39RioI8qsWEFdwuNyoC0udFwAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1856/924"><noscript><img src="https://cdn.sjtuxhw.top/images/b281c0fed8dc50f2aab2ab1ec2b2089cc37130bd7a98b00b557a4c0017e0beba.webp" alt="" width="1856" height="924" loading="lazy"></noscript>
+</li>
+</ul>
+<h1 id="3-storage">3. Storage</h1>
+<img src="data:image/webp;base64,UklGRuIAAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSHgAAAABuTJE9D8scCNJUmw98N/Sp/NnnO9BSfWkX59BjJiACdi8xsra9/frEs+9cLK183/wFVHMLoGSQSMmJhnDQgIFjYBCwBVmRYS434AJCGQ4kCRg8pJx35nuAQI2YQRnFHMiKL5Ek9mgI0RxoHtn/kGg5wkI92I0xQRWUDggRAAAAPADAJ0BKiAAEAA+3VymTKilI6IwCAEQG4llAMoAId8Wtg+7djz+8IAA/up6MVO+FOWXaeFTCBu1x5G3kLKEOJK4SsAA" alt="" width="1768" height="859" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/648a352da0c6bfafe88921df1504ab80495c79d10887784c012a92cf1878d44a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRuIAAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSHgAAAABuTJE9D8scCNJUmw98N/Sp/NnnO9BSfWkX59BjJiACdi8xsra9/frEs+9cLK183/wFVHMLoGSQSMmJhnDQgIFjYBCwBVmRYS434AJCGQ4kCRg8pJx35nuAQI2YQRnFHMiKL5Ek9mgI0RxoHtn/kGg5wkI92I0xQRWUDggRAAAAPADAJ0BKiAAEAA+3VymTKilI6IwCAEQG4llAMoAId8Wtg+7djz+8IAA/up6MVO+FOWXaeFTCBu1x5G3kLKEOJK4SsAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1768/859"><noscript><img src="https://cdn.sjtuxhw.top/images/648a352da0c6bfafe88921df1504ab80495c79d10887784c012a92cf1878d44a.webp" alt="" width="1768" height="859" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRpAAAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSDoAAAABVwAUiD91L4aISIOC2nqxRdgaDA1o4GiwCp8Isqgg6b8AEf2fAFp0uI3td4oVB1nMLQU/G62XxToAVlA4IDAAAAAwAwCdASogAA4APt1apkyopSOiMAgBEBuJaQAAetGR7ZXAAP7vtD9GNYbkjNRAAAA=" alt="" width="1799" height="800" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/12184cfa92773ca08aa9ed694dab50e0a8a35e6e808d2755c7b5d6d57f9e2b88.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRpAAAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSDoAAAABVwAUiD91L4aISIOC2nqxRdgaDA1o4GiwCp8Isqgg6b8AEf2fAFp0uI3td4oVB1nMLQU/G62XxToAVlA4IDAAAAAwAwCdASogAA4APt1apkyopSOiMAgBEBuJaQAAetGR7ZXAAP7vtD9GNYbkjNRAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1799/800"><noscript><img src="https://cdn.sjtuxhw.top/images/12184cfa92773ca08aa9ed694dab50e0a8a35e6e808d2755c7b5d6d57f9e2b88.webp" alt="" width="1799" height="800" loading="lazy"></noscript>
+<h2 id="31-行存储页面结构--mvcc">3.1 行存储页面结构 &#x26; MVCC</h2>
+<img src="data:image/webp;base64,UklGRjQBAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSNAAAAANuS5E9D80kiLbdu0mi5TEfy4ocs7ZxrAegFXH41MLwAPwAURMwAQ8f/TdN1/NF/TB5bODG7fuPPg/y7VhPAKevEBYPNOoGQ4UIShoBYaGqGBrSclg+aMBlTJnaTtwUX+TAyiQzpYw4bL8MSEwZRGQ0IO/jpG4bDtGYPF3sbOdqDFoi38BVlkbCTBx0v5GQgi0YY5vbELEwhJZYsIi740Q7KQAhthCCu8IAWkBKcCOrMlHJL/bOcLyh4QQJmYD2hGsDQZHI88koDOM2NGRWTIDVlA4ID4AAADwAwCdASogABAAPt1kqU2opaQiMAgBEBuJaQABHxtxf3T0xrhLvc14AP78LVDJS6h540zW1IQlbK+LUDFgAA==" alt="" width="1892" height="963" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/956548889b2c1b928551180cd653dd2682a769353065c3ee998cc04f5becd82e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjQBAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSNAAAAANuS5E9D80kiLbdu0mi5TEfy4ocs7ZxrAegFXH41MLwAPwAURMwAQ8f/TdN1/NF/TB5bODG7fuPPg/y7VhPAKevEBYPNOoGQ4UIShoBYaGqGBrSclg+aMBlTJnaTtwUX+TAyiQzpYw4bL8MSEwZRGQ0IO/jpG4bDtGYPF3sbOdqDFoi38BVlkbCTBx0v5GQgi0YY5vbELEwhJZYsIi740Q7KQAhthCCu8IAWkBKcCOrMlHJL/bOcLyh4QQJmYD2hGsDQZHI88koDOM2NGRWTIDVlA4ID4AAADwAwCdASogABAAPt1kqU2opaQiMAgBEBuJaQABHxtxf3T0xrhLvc14AP78LVDJS6h540zW1IQlbK+LUDFgAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1892/963"><noscript><img src="https://cdn.sjtuxhw.top/images/956548889b2c1b928551180cd653dd2682a769353065c3ee998cc04f5becd82e.webp" alt="" width="1892" height="963" loading="lazy"></noscript>
+<p>我们可以利用元组中的数据结构实现 MVCC：</p>
+<img src="data:image/webp;base64,UklGRuwAAABXRUJQVlA4WAoAAAAQAAAAHwAADgAAQUxQSIUAAAAFuQpE9D8scGvbVq04/VfrzpNBRLyi9fUutICICZiAl6dY+ewFekZpw7J8JltyzbVVH/tgOHDBuRaqzd8455AAASEWN2w23fof/4JAMgAqE2jTk0djjOGJCBhIZNikzQaHChEysAhEmioy3ZADgQBkGlcioQoRCVIEhO1mQ0ARDKYJgugAAFZQOCBAAAAAUAMAnQEqIAAPAD7dPrNUqKIlo5gBEBuJaTxYAA5XipOnIgAA/u29EdL6PC3otX//73uA2qDXkfXXqUzDG7kIAA==" alt="" width="1808" height="846" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/473feb405120c5d120bb770dd8860efc91c55948a1a515cacfe0b0b5e3696b8b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRuwAAABXRUJQVlA4WAoAAAAQAAAAHwAADgAAQUxQSIUAAAAFuQpE9D8scGvbVq04/VfrzpNBRLyi9fUutICICZiAl6dY+ewFekZpw7J8JltyzbVVH/tgOHDBuRaqzd8455AAASEWN2w23fof/4JAMgAqE2jTk0djjOGJCBhIZNikzQaHChEysAhEmioy3ZADgQBkGlcioQoRCVIEhO1mQ0ARDKYJgugAAFZQOCBAAAAAUAMAnQEqIAAPAD7dPrNUqKIlo5gBEBuJaTxYAA5XipOnIgAA/u29EdL6PC3otX//73uA2qDXkfXXqUzDG7kIAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1808/846"><noscript><img src="https://cdn.sjtuxhw.top/images/473feb405120c5d120bb770dd8860efc91c55948a1a515cacfe0b0b5e3696b8b.webp" alt="" width="1808" height="846" loading="lazy"></noscript>
+<blockquote>
+<p><code>xmax = 0</code> 时数据一定有效（因为所有事务的 ID 大于 0）；</p>
+</blockquote>
+<h2 id="32-行存储追加更新">3.2 行存储追加更新</h2>
+<p>于是 GaussDB 实现追加更新的方式如下：</p>
+<ul>
+<li>
+<p><code>xid=30</code> 的事务中对该行做两次更新操作，第一次更新会发生如下变化：原有行 <code>xmax</code> 更新为 30，使得原有行失效。<code>t_ctid</code> 更新为新的 <code>ctid</code>，指向新版本的行。</p>
+<img src="data:image/webp;base64,UklGRsoAAABXRUJQVlA4WAoAAAAQAAAAHwAACAAAQUxQSG0AAAANZ0CYbbT95u95GscQEYmnwVEk264yLyzTeQXLHA3wNYCBqAkLmLnXG6Ahov8T8Hlfo0MBlYDZcRcD4MhCQWW/EQsACwtAOQ7+n48vKioO+LQbTqAEg4DpdJ6JgoMWBZXLtAMQmMsIr9s+8tMEAFZQOCA2AAAAEAMAnQEqIAAJAD7daqlOKKakIjAIARAbiWkAAHrQvpYAAP7waPR1KkGJ1M8qPKZF+CBKCyAA" alt="" width="1364" height="391" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/86d805e66c4b65dcfde0873cb112c9498e48745766637ec974caef4bb1947454.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRsoAAABXRUJQVlA4WAoAAAAQAAAAHwAACAAAQUxQSG0AAAANZ0CYbbT95u95GscQEYmnwVEk264yLyzTeQXLHA3wNYCBqAkLmLnXG6Ahov8T8Hlfo0MBlYDZcRcD4MhCQWW/EQsACwtAOQ7+n48vKioO+LQbTqAEg4DpdJ6JgoMWBZXLtAMQmMsIr9s+8tMEAFZQOCA2AAAAEAMAnQEqIAAJAD7daqlOKKakIjAIARAbiWkAAHrQvpYAAP7waPR1KkGJ1M8qPKZF+CBKCyAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1364/391"><noscript><img src="https://cdn.sjtuxhw.top/images/86d805e66c4b65dcfde0873cb112c9498e48745766637ec974caef4bb1947454.webp" alt="" width="1364" height="391" loading="lazy"></noscript>
+</li>
+<li>
+<p>第二次更新时，第二个版本也变为历史版本。通过 <code>t_ctid</code> 指向最新版本的记录；第二个版本的记录在一个事务中被删除，<code>xmin</code>、<code>xmax</code> 均为 30；第三个（最新）版本的 <code>xmin</code> 仍为 30，但事务内的第二次更新，操作序号 <code>cid</code> 从 0 增加为 1：</p>
+<img src="data:image/webp;base64,UklGRqwAAABXRUJQVlA4WAoAAAAQAAAAHwAACAAAQUxQSFYAAAAFuQpE9D8criLJdhWiFvwrAiMvB8DBTM1PxARMwOvHpFFCV0ACxn7Qm8p+IEAcGg4u/pnUxn60vQGcSP5O+eMEFAHDrwJ7uvPmIpjIT+OmDJDtZONRAFZQOCAwAAAAUAMAnQEqIAAJAC6lbrdboyioqIiApEtIAAXO1iak7QuXIAAA/t+sRGs5r9zO/AAA" alt="" width="1696" height="456" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/24c476e0fe715f82b1ae0462a986343be2d4298ac9ea4d900fc22c4cd5e551d5.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRqwAAABXRUJQVlA4WAoAAAAQAAAAHwAACAAAQUxQSFYAAAAFuQpE9D8criLJdhWiFvwrAiMvB8DBTM1PxARMwOvHpFFCV0ACxn7Qm8p+IEAcGg4u/pnUxn60vQGcSP5O+eMEFAHDrwJ7uvPmIpjIT+OmDJDtZONRAFZQOCAwAAAAUAMAnQEqIAAJAC6lbrdboyioqIiApEtIAAXO1iak7QuXIAAA/t+sRGs5r9zO/AAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1696/456"><noscript><img src="https://cdn.sjtuxhw.top/images/24c476e0fe715f82b1ae0462a986343be2d4298ac9ea4d900fc22c4cd5e551d5.webp" alt="" width="1696" height="456" loading="lazy"></noscript>
+</li>
+<li>
+<p>经过两次更新后的页面如下图所示。不同于原地更新，三次操作产生的同一行的3个版本均存储在该页面中：</p>
+<img src="data:image/webp;base64,UklGRjgBAABXRUJQVlA4WAoAAAAQAAAAHwAADgAAQUxQSL8AAAAFuQpE9D8sciNJUm2LGf/3307mf8mFkurh1KcjPSliAibgwzOsfvHdN3Vg38ywpU2810rcfwXc3+/ZXvQdI6j7+/uvKvdgtpLqJwVBlPeSYBKJzmcRqzqIJmsDUanAmZlDowlCrCon7ok1R5ZlBtnRtwjTWZbX5XUk22DQDTFwlllmFDIQyOIcIiCqrIYhEKWCAkIGGZhQ9SJqIkCEmRhxz/17KrgmCFJW4576iDUoUIQ2BNxT/ce0kdUCGCAiCgBWUDggUgAAAPADAJ0BKiAADwA+3T6zVKiiJaOYARAbiWcAzBxoWkLDvkGT/uBNnsAA/vjDpl49F8nVhJZ5z2QLCCuDS6/aBOLWnqN7qHWwnvttKJ6DP//gAAA=" alt="" width="965" height="464" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0015f113a5057a48e9c53bcc559e6a44141c8604b3e0ec3ac6dc4ac89a68ff49.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjgBAABXRUJQVlA4WAoAAAAQAAAAHwAADgAAQUxQSL8AAAAFuQpE9D8sciNJUm2LGf/3307mf8mFkurh1KcjPSliAibgwzOsfvHdN3Vg38ywpU2810rcfwXc3+/ZXvQdI6j7+/uvKvdgtpLqJwVBlPeSYBKJzmcRqzqIJmsDUanAmZlDowlCrCon7ok1R5ZlBtnRtwjTWZbX5XUk22DQDTFwlllmFDIQyOIcIiCqrIYhEKWCAkIGGZhQ9SJqIkCEmRhxz/17KrgmCFJW4576iDUoUIQ2BNxT/ce0kdUCGCAiCgBWUDggUgAAAPADAJ0BKiAADwA+3T6zVKiiJaOYARAbiWcAzBxoWkLDvkGT/uBNnsAA/vjDpl49F8nVhJZ5z2QLCCuDS6/aBOLWnqN7qHWwnvttKJ6DP//gAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:965/464"><noscript><img src="https://cdn.sjtuxhw.top/images/0015f113a5057a48e9c53bcc559e6a44141c8604b3e0ec3ac6dc4ac89a68ff49.webp" alt="" width="965" height="464" loading="lazy"></noscript>
+</li>
+</ul>
+<p>这样实现的 MVCC 同一页面中会存有同一条数据的不同版本，并且在读写这些不同版本时互不冲突，具备良好的并发性能。</p>
+<p>不过还需要补充一点。为了实现多版本的并发控制，还需要为每个事务分配事务号，并设计能够确定快照与事务之间可见关系的机制：</p>
+<ul>
+<li>
+<p>每个事务有一个单独的事务状态存储区域，记录了该事务的状态信息和提交顺序号（CSN）；</p>
+</li>
+<li>
+<p>图中每个非只读事务的事务号为 XID，在事务提交时会增加 CSN 取值；</p>
+<img src="data:image/webp;base64,UklGRsYBAABXRUJQVlA4WAoAAAAQAAAAHwAAFgAAQUxQSC0BAAANX6CobRuo5Y+4r2sDEREJPtk2JGfb2zbSD04A9wbIk45Oz7NXpQomNZAqmAKwkfScdCM5DTgVECuYTiP6H1eYNG1FNAbMheNpPnVWMpqpDvEzEubdbFgu7tRpWmYDda+9S8WYLZboRdqHbpSCtyHlmCDQ7mnuUrB0WKcAIdb2YVQhlGNZgIh+3I1fX3sddt+nDCFZL33z/nhm8Wtxd0uMsvmsP95GHH7Rr5QTNsetf3ieBkxmzoK/Tbvv/HPqtHnpKa6TWD6cIkS6j8dqCMwY0rpEw23/NAMYhHzYlMDa3HetEBF+pcNXBFC1s1FlDkiHPQPMVd8pkYDZsw7LfNvMpixGGCDEq8LT1v02YRIltRACSJiNWCdK8MEzIB4sY5qKWTJmkGeYVqpmHA0AAFZQOCByAAAAkAQAnQEqIAAXAD7RVqRMqCSjojAMAQAaCWkAAFxLP7cML6iE3P8l6vAK5iwAAP7c/0yBPzZfA3BVqcKJ68Yy4Dti9ljgrJVZw7wgLFuPcnfK8pQAxy4jwOT85ATCABW6pdMcCzmOc+CYRBC5lypAAAAA" alt="" width="742" height="534" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/05749b775aba5134d6ab7e7e34772c12ec38482a7cb76e7aa3083e0dc09ed387.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRsYBAABXRUJQVlA4WAoAAAAQAAAAHwAAFgAAQUxQSC0BAAANX6CobRuo5Y+4r2sDEREJPtk2JGfb2zbSD04A9wbIk45Oz7NXpQomNZAqmAKwkfScdCM5DTgVECuYTiP6H1eYNG1FNAbMheNpPnVWMpqpDvEzEubdbFgu7tRpWmYDda+9S8WYLZboRdqHbpSCtyHlmCDQ7mnuUrB0WKcAIdb2YVQhlGNZgIh+3I1fX3sddt+nDCFZL33z/nhm8Wtxd0uMsvmsP95GHH7Rr5QTNsetf3ieBkxmzoK/Tbvv/HPqtHnpKa6TWD6cIkS6j8dqCMwY0rpEw23/NAMYhHzYlMDa3HetEBF+pcNXBFC1s1FlDkiHPQPMVd8pkYDZsw7LfNvMpixGGCDEq8LT1v02YRIltRACSJiNWCdK8MEzIB4sY5qKWTJmkGeYVqpmHA0AAFZQOCByAAAAkAQAnQEqIAAXAD7RVqRMqCSjojAMAQAaCWkAAFxLP7cML6iE3P8l6vAK5iwAAP7c/0yBPzZfA3BVqcKJ68Yy4Dti9ljgrJVZw7wgLFuPcnfK8pQAxy4jwOT85ATCABW6pdMcCzmOc+CYRBC5lypAAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:742/534"><noscript><img src="https://cdn.sjtuxhw.top/images/05749b775aba5134d6ab7e7e34772c12ec38482a7cb76e7aa3083e0dc09ed387.webp" alt="" width="742" height="534" loading="lazy"></noscript>
+</li>
+<li>
+<p>此外需要为 CSN 记录日志（CSNLog）以及事务状态日志（CLog）：</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAwCdASogAA4APt1cqUyopSQiMAgBEBuJQAALg3BSxYz2/LTz5AAA/vAukNvyDNps4o0T8KQMgfVaBzde7/AA" alt="" width="1027" height="453" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7990d05c0013d36e559a87a44490dd9aeaf20b372163ed978911544dfc2bc215.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAwCdASogAA4APt1cqUyopSQiMAgBEBuJQAALg3BSxYz2/LTz5AAA/vAukNvyDNps4o0T8KQMgfVaBzde7/AA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1027/453"><noscript><img src="https://cdn.sjtuxhw.top/images/7990d05c0013d36e559a87a44490dd9aeaf20b372163ed978911544dfc2bc215.webp" alt="" width="1027" height="453" loading="lazy"></noscript>
+</li>
+</ul>
+<p>总结一下 GaussDB 的追加更新流程：</p>
+<img src="data:image/webp;base64,UklGRkIBAABXRUJQVlA4WAoAAAAQAAAAHwAAFwAAQUxQSPQAAAABuTJE9D80dFvblm1F9Pmn23f3CVIYCJepi3207K8fQJUfMQET8CJekorXXnnjrXf+/fn/2VeffPTe36enLz5LJNRt92aMU0cPIcaubHIqHQmjbTYbc5xydMJma8bahhOdEpvblpYZEylpD13PNJbB85ixQTA0Zj3P7Q4Wmm1Vs83z7s0QajYqdmnbrSKZ3Zs6ZTN2N6qwXaoOjLFcy9rcKLn+FhYpbDYkrf/asSYp19tMkt/yuEJou22qPUVNQtZhc0/iXixSHsZuI8yMKstynbELW5BllqxLu4wJ83AhMT851kaMdvzy3K7NSOeXZok2U3oAVlA4ICgAAADQAgCdASogABgAPt1qrVEopiQiqAgBEBuJaQAAPaOgAP7yZpZTf4AA" alt="" width="1248" height="937" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/81f37a6f9b65e9b6581674037164e2c9f4efeb6582db9aee50f90a6d3008a1ee.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIBAABXRUJQVlA4WAoAAAAQAAAAHwAAFwAAQUxQSPQAAAABuTJE9D80dFvblm1F9Pmn23f3CVIYCJepi3207K8fQJUfMQET8CJekorXXnnjrXf+/fn/2VeffPTe36enLz5LJNRt92aMU0cPIcaubHIqHQmjbTYbc5xydMJma8bahhOdEpvblpYZEylpD13PNJbB85ixQTA0Zj3P7Q4Wmm1Vs83z7s0QajYqdmnbrSKZ3Zs6ZTN2N6qwXaoOjLFcy9rcKLn+FhYpbDYkrf/asSYp19tMkt/yuEJou22qPUVNQtZhc0/iXixSHsZuI8yMKstynbELW5BllqxLu4wJ83AhMT851kaMdvzy3K7NSOeXZok2U3oAVlA4ICgAAADQAgCdASogABgAPt1qrVEopiQiqAgBEBuJaQAAPaOgAP7yZpZTf4AA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1248/937"><noscript><img src="https://cdn.sjtuxhw.top/images/81f37a6f9b65e9b6581674037164e2c9f4efeb6582db9aee50f90a6d3008a1ee.webp" alt="" width="1248" height="937" loading="lazy"></noscript>
+<blockquote>
+<p>使用追加更新的方案会导致，老版本回收困难，而且可能需要扫描所有数据来清除老版本信息。</p>
+<p>还有一种方案直接修改已写入的日志内容，不追加，而是原位更新。</p>
+<p>如果需要回滚，则利用维护的 undo segment 和回滚指针完成：</p>
+<img src="data:image/webp;base64,UklGRrgAAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSGQAAAAFuQpE9D8sbmLbdpVPMoMA/KtAS46P/8JgYFebilMhIGICJmB/i9q7I1j5byytZeEgYOIO9SEEQWbTQAiAlEFu6vwya1Fe1QEpDL0MbyWdPj9gSxrAgCOMGGsaIyDGitQBP5BqVlA4IC4AAADwAgCdASogAA0ALqVut1usqKiojICkS0gAB3g68RtrgAD+89Rhoe5P5BDsxwAA" alt="" width="1464" height="606" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/880dae553c5f29c8784b082b6d983b4223f4d2165b6f28f848cf8ef57289eaf3.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRrgAAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSGQAAAAFuQpE9D8sbmLbdpVPMoMA/KtAS46P/8JgYFebilMhIGICJmB/i9q7I1j5byytZeEgYOIO9SEEQWbTQAiAlEFu6vwya1Fe1QEpDL0MbyWdPj9gSxrAgCOMGGsaIyDGitQBP5BqVlA4IC4AAADwAgCdASogAA0ALqVut1usqKiojICkS0gAB3g68RtrgAD+89Rhoe5P5BDsxwAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1464/606"><noscript><img src="https://cdn.sjtuxhw.top/images/880dae553c5f29c8784b082b6d983b4223f4d2165b6f28f848cf8ef57289eaf3.webp" alt="" width="1464" height="606" loading="lazy"></noscript>
+<p>可以保证数据段数据的紧凑性。</p>
+</blockquote>
+<h2 id="33-行存储引擎的空闲空间管理">3.3 行存储引擎的空闲空间管理</h2>
+<p>三层大根堆的数据结构（Free Space Map）：</p>
+<img src="data:image/webp;base64,UklGRgYBAABXRUJQVlA4WAoAAAAQAAAAHwAAFAAAQUxQSLkAAAABuTJE9D8ksBPJtq1cNf+Q3/uoKRQMnIb7FTEBE/AIL/bm+er5vPnwadu7VT38sxeYIbncH5bL+TUmDBNkbTQhl3MdGswfs7YjCXYMyTIzqcTM5kxsDOlDL2JuM5E2Y1IKbttQS8eakgvbDCVbI5PIDIZwt7IwGjIa5I60BhNkmrW2KIstQ2QN7qSVWXfOnGs8C5E1u1AwzBnE2CFh3EcrmTZDosGMVmQzQ0mGGVGDzVku21hEY4wQGgBWUDggJgAAANACAJ0BKiAAFQA+3WquUSimJCKoCAEQG4lpAAA9o6AA/vKhAAAA" alt="" width="1276" height="854" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/298fc9b0e80c953c7b9b594651bf749951507d333826257ba499715de4ad19ba.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRgYBAABXRUJQVlA4WAoAAAAQAAAAHwAAFAAAQUxQSLkAAAABuTJE9D8ksBPJtq1cNf+Q3/uoKRQMnIb7FTEBE/AIL/bm+er5vPnwadu7VT38sxeYIbncH5bL+TUmDBNkbTQhl3MdGswfs7YjCXYMyTIzqcTM5kxsDOlDL2JuM5E2Y1IKbttQS8eakgvbDCVbI5PIDIZwt7IwGjIa5I60BhNkmrW2KIstQ2QN7qSVWXfOnGs8C5E1u1AwzBnE2CFh3EcrmTZDosGMVmQzQ0mGGVGDzVku21hEY4wQGgBWUDggJgAAANACAJ0BKiAAFQA+3WquUSimJCKoCAEQG4lpAAA9o6AA/vKhAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1276/854"><noscript><img src="https://cdn.sjtuxhw.top/images/298fc9b0e80c953c7b9b594651bf749951507d333826257ba499715de4ad19ba.webp" alt="" width="1276" height="854" loading="lazy"></noscript>
+<h2 id="34-行存储引擎的索引">3.4 行存储引擎的索引</h2>
+<ul>
+<li>行存储索引采用 Blink-tree 的并发优化算法；</li>
+<li>索引叶子页面存储事务信息，非叶子页面不存储事务信息；</li>
+<li>索引空闲空间管理包括空页面（被删空）的回收重用和基于访问页面时按需整理页面空间。因为插入索引数据都是有序插入到叶子页面的，按需整理页面即可。</li>
+</ul>
+<h2 id="35-行存储引擎的缓冲区">3.5 行存储引擎的缓冲区</h2>
+<img src="data:image/webp;base64,UklGRnIBAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSO8AAAANuYzof2jktrbt2orwfNEH/ZdDFd57W8S8+vHUillamPA2gIlQxARMwN3P3MQ7r7z02EOv3XDNhX//zsvn7nvkg8vbLtxxy3X/n/j17b17rhgoIlfFLY4BKzrlqwqkEZDAWEXdnK6MMahgFqdtGAO6DmLwlBEOOS0u61b9AmaVw2x6ufYtCKXAYVj9PTg4cnqWbMGddSwmtQyyeJ5owrRdl43weysHX1gJh3DaQVhEGBzQdunBVk50kPCljKEwjFNKA2yT4WBdk8I6RGjmnBCBiTkRkLlGUIAxGXO1rMMhCDsHzBnjfkMdgBhFYKbGMABWUDggXAAAAPADAJ0BKiAAEAA+3T6zVKiiJaOYARAbiWwAuwBoYHekxN4uzIG9s8AA/q9JfnItnMMxJcj2AAkG3LWvWn4Uh1cnZeDOfe3CgQP3di9Oj9A0BxyKTbKFPoE9TQAA" alt="" width="1823" height="906" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0aae000f118ef5fba1fbe61d0f8bed3eec7c6de18ebc275e97e27bf050c21ff9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnIBAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSO8AAAANuYzof2jktrbt2orwfNEH/ZdDFd57W8S8+vHUillamPA2gIlQxARMwN3P3MQ7r7z02EOv3XDNhX//zsvn7nvkg8vbLtxxy3X/n/j17b17rhgoIlfFLY4BKzrlqwqkEZDAWEXdnK6MMahgFqdtGAO6DmLwlBEOOS0u61b9AmaVw2x6ufYtCKXAYVj9PTg4cnqWbMGddSwmtQyyeJ5owrRdl43weysHX1gJh3DaQVhEGBzQdunBVk50kPCljKEwjFNKA2yT4WBdk8I6RGjmnBCBiTkRkLlGUIAxGXO1rMMhCDsHzBnjfkMdgBhFYKbGMABWUDggXAAAAPADAJ0BKiAAEAA+3T6zVKiiJaOYARAbiWwAuwBoYHekxN4uzIG9s8AA/q9JfnItnMMxJcj2AAkG3LWvWn4Uh1cnZeDOfe3CgQP3di9Oj9A0BxyKTbKFPoE9TQAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1823/906"><noscript><img src="https://cdn.sjtuxhw.top/images/0aae000f118ef5fba1fbe61d0f8bed3eec7c6de18ebc275e97e27bf050c21ff9.webp" alt="" width="1823" height="906" loading="lazy"></noscript>
+<ul>
+<li>
+<p>GaussDB 对事务的读写请求，都会被先传递至共享缓冲区；</p>
+</li>
+<li>
+<p>请求页面利用 Ring Buffer 操作批量读、批量写、以及页面清理，会先在缓冲区搜索该页面，如未命中，则获取一个空的槽位（可能需要淘汰掉缓冲区中不常用的页面），再与文件系统进行交互将所需页面读到槽位中，加锁并使用。</p>
+</li>
+<li>
+<p>高并发 Hash table：采用分区锁避免读写 hash table 冲突；</p>
+</li>
+<li>
+<p>Buffer 页面的冷热管理：</p>
+<ol>
+<li>buffer ring 策略:  避免顺序扫描读取页面导致大量淘汰温热 buffer；</li>
+</ol>
+<ol start="2">
+<li>never evict策略：基于规则避免页面被淘汰；</li>
+<li>LRU策略：识别冷热页面，提高 buffer 命中率；</li>
+</ol>
+</li>
+<li>
+<p>空闲 Buffer 的高效查找算法；</p>
+</li>
+<li>
+<p>Buffer pool 在线弹性扩缩；</p>
+</li>
+</ul>
+<h2 id="36-列存储引擎">3.6 列存储引擎</h2>
+<img src="data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAAHwAAFAAAQUxQSNgAAAANuS5E9D80UmTbVm3nh6n/7YxiJh87P7pZ2++aLvTe/zogIyYgb/3gltsWeae33ht47JEnHrqj5566vHzJw83N//uSTvcURg/5CmDLalDYdmhDyhCxhfgq29NDDWyzgKcLgiX8/77DpON410izmQI79n9rh0kWnGyAbTPgqhyQXGin2GgTHG5gglMPsjR7aqcHbcnsD0FJu7hO4bRrewqQIyrkAHtqi7ONE28QaWgjxCZyGBnsBQPBFqid2NogiO/Y0gEYTw2hhfEUg2dAkC8RXwQIAn7xrQNWUDggTAAAAHADAJ0BKiAAFQA+3WCsTqilJKIoCqkQG4lpAAApepglbBBlCAD+0rRHLXNgc7Z9kjH7UK2OdGah22dvSVxWZnuZUa+cCX9L0gNQAAA=" alt="" width="1027" height="664" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/5df19bdef84c1dab2ea7997bc00b004e06e78dde7df257d2d89e761473250ce9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAAHwAAFAAAQUxQSNgAAAANuS5E9D80UmTbVm3nh6n/7YxiJh87P7pZ2++aLvTe/zogIyYgb/3gltsWeae33ht47JEnHrqj5566vHzJw83N//uSTvcURg/5CmDLalDYdmhDyhCxhfgq29NDDWyzgKcLgiX8/77DpON410izmQI79n9rh0kWnGyAbTPgqhyQXGin2GgTHG5gglMPsjR7aqcHbcnsD0FJu7hO4bRrewqQIyrkAHtqi7ONE28QaWgjxCZyGBnsBQPBFqid2NogiO/Y0gEYTw2hhfEUg2dAkC8RXwQIAn7xrQNWUDggTAAAAHADAJ0BKiAAFQA+3WCsTqilJKIoCqkQG4lpAAApepglbBBlCAD+0rRHLXNgc7Z9kjH7UK2OdGah22dvSVxWZnuZUa+cCX9L0gNQAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1027/664"><noscript><img src="https://cdn.sjtuxhw.top/images/5df19bdef84c1dab2ea7997bc00b004e06e78dde7df257d2d89e761473250ce9.webp" alt="" width="1027" height="664" loading="lazy"></noscript>
+<ul>
+<li>列存引擎的基本单位是压缩单元（CU），即表中一列的一部分数据组成的压缩数据块。整个表被按列划分为若干个 <code>CU</code>；</li>
+<li>支持差分编码（类似 InfluxDB）、游程编码、字典编码、LZ4、zlib 等压缩算法，并能为每个列自适应地选择压缩方式；</li>
+</ul>
+<p>列存储后索引速度提升。例如，1 M 数据压缩成 1000 个 row count 的 CU，并能给出最大最小值，所以我们可以进行二叉范围搜索，性能可以得到提升。</p>
+<p>同样列存储可以进行索引设计：</p>
+<ul>
+<li>
+<p>列存储的B+树索引：</p>
+<p>与行存类似，列存 B+ 树的索引页面上存储键到 <code>ctid</code>（页面号，元组槽位）的映射，<code>ctid</code> 记录的是 CU 的编号，还需要通过 CUDesc 进一步查找；</p>
+</li>
+<li>
+<p>列存储的稀疏索引：</p>
+<p>CUDesc 存储每个 CU 中数据的最小值和最大值。读 CU 前可以根据查询条件进行判断，如不在不在最小值和最大值之间，则可以不读取该 CU，大量减少 I/O 的开销；</p>
+</li>
+<li>
+<p>列存储的聚簇索引：</p>
+<p>不同 CU 间最小值和最大值的区间有大量交集时，稀疏索引可能无法提升效率；</p>
+<p>聚簇索引对部分区间内的数据排序（一般区间会包含多个 CU），由此减小 CU 之间数据的交集，使 CU 内部的数据有序，提升 CU 文件本身的压缩效率。</p>
+</li>
+</ul>
+<h2 id="37-内存引擎">3.7 内存引擎</h2>
+<p>相当于里面放了一个 Redis；</p>
+<ul>
+<li>全内存态的数据存储与事务处理；</li>
+<li>低延迟（Low Latency）：提供快速的查询和事务响应时间。</li>
+<li>高吞吐量（High Throughput）：支持峰值和持续高用户并发。</li>
+<li>高资源利用率（High Resource Utilization）：充分利用硬件。</li>
+<li>具备并行持久化、检查点、高可靠等能力；</li>
+</ul>
+<p>GaussDB 还支持内存引擎读取外部数据读取：</p>
+<p>采用外部数据封装器 FDW（Foreign Data Wrapper）方式将内存引擎插入数据库，优化器可以获取内存引擎的元信息、内存引擎可以按照执行器预期的方式将查询结果返回：</p>
+<img src="data:image/webp;base64,UklGRqIAAABXRUJQVlA4WAoAAAAQAAAAHwAAEwAAQUxQSB0AAAABJ3D//4iIATIBCxVUUEEF/Wvt9Eb0P3XfGCwOAQBWUDggXgAAAHAEAJ0BKiAAFAA+2VihTKglIyIwDAEAGwlAE6X4EDR0Bi1MWZeSZE4hNDIAAP7Vl6e1ZDPDzxq+VXcYjEOmx5OQst6hCuNX6PSnz97CND6/l5iyaYkC14xl1U7pQAA=" alt="" width="892" height="565" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7993be60ae20e5f929da99d4cae838742f336b303af3826f4fc27d1dbcdfff0a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRqIAAABXRUJQVlA4WAoAAAAQAAAAHwAAEwAAQUxQSB0AAAABJ3D//4iIATIBCxVUUEEF/Wvt9Eb0P3XfGCwOAQBWUDggXgAAAHAEAJ0BKiAAFAA+2VihTKglIyIwDAEAGwlAE6X4EDR0Bi1MWZeSZE4hNDIAAP7Vl6e1ZDPDzxq+VXcYjEOmx5OQst6hCuNX6PSnz97CND6/l5iyaYkC14xl1U7pQAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:892/565"><noscript><img src="https://cdn.sjtuxhw.top/images/7993be60ae20e5f929da99d4cae838742f336b303af3826f4fc27d1dbcdfff0a.webp" alt="" width="892" height="565" loading="lazy"></noscript>
+<h2 id="38-gaussdb-对-htap-的支持">3.8 GaussDB 对 HTAP 的支持</h2>
+<p>GaussDB 不但支持行存储和列存储，还支持行转列、列转行的算子，属于 HTAP 行列混合执行架构。</p>
+<p>总的来说：</p>
+<ul>
+<li>
+<p>行存储：适合业务数据的频繁更新，比如插入更新一条数据，类比双十一开卖的时候订单很多条目要插入进来；</p>
+</li>
+<li>
+<p>列存储：支持业务数据的追加和分析场景，类比双十一结束的的时候需要统计销售额</p>
+<blockquote>
+<p>在批量加载的时候为什么更适合列存储呢？因为列存储的时候压缩率高，比如某一列连续下来存的是 5 个连续的 1，我就可以压缩一下，或者我时间戳的话发现可以记录一个增量（差分编码），这样就大大的优化了存储效率；</p>
+</blockquote>
+</li>
+<li>
+<p>OpenGauss 的引擎会根据执行的 SQL 语句判断是在行还是列存储上进行查找;</p>
+</li>
+<li>
+<p>同时做行存储和列存储的缺点是浪费了空间，但是好处是适合的 SQL 会发到对应的存储上，速度会
+明显提高。</p>
+</li>
+</ul>
+<h1 id="4-distributed-transaction-in-gaussdb">4. Distributed Transaction in GaussDB</h1>
+<p>在分布式事务（含有多个DN）中，第二阶段事务提交改为异步方式，只同步做两阶段提交（2PC）的准备阶段：</p>
+<ul>
+<li>DN 处于准备状态的事务依赖对应 CN 上的事务是否提交，如已提交，且 CSN 比快照 CSN 小，即为可见；</li>
+<li>DN 上处于准备状态的事务，CN 上的事务不处于提交状态，则必须判断是否是残留状态，如果是则进行回滚。</li>
+</ul>
+<img src="data:image/webp;base64,UklGRoABAABXRUJQVlA4WAoAAAAQAAAAHwAAEwAAQUxQSAUBAAANuS5E9D80lFrbtm0reT/ABALRgBCkkj82+s6t0jPrI13AEfBOPWIC4pe/+df97T9ffPXZP+6TVybPvd6++sNfnts3H7/62Zv5xDtas9FBL5FrIM8eb4Uywm41gjd1e7zlMMMyMKgfUR6BGaa0A26c/iAoI5cpp7diN+onUEYjkDCFEUfabqEgEGZG5umxduvWTpAMkpqwHZg7gwzCG7Bb8P5eSCYn6e0MU6CP3ykFxkLObLW8HR9itMSExHaY58ELSFtDyEBEkXz02CMNDMNIA87bEzRamKclGobtnpNsSSJZrF2yy/+pnRq7lgl4ErW+h8887HGBGKXYzj/N5DDkNAiQQCcAVlA4IFQAAACQBACdASogABQAPt1cpkyopSOiMAgBEBuJaQAAW+tgHWllteO6zszfTT+M9AAA/rm4/i7V8pgvD1cg2hTTaDfOUKuQ2NMIkSiiFuKTQLELGH5AAAA=" alt="" width="1093" height="694" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e3741471c4e62a03b33cf8fa7a4452bb7f4af6a99d64ce1bc162a0657f633dc3.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRoABAABXRUJQVlA4WAoAAAAQAAAAHwAAEwAAQUxQSAUBAAANuS5E9D80lFrbtm0reT/ABALRgBCkkj82+s6t0jPrI13AEfBOPWIC4pe/+df97T9ffPXZP+6TVybPvd6++sNfnts3H7/62Zv5xDtas9FBL5FrIM8eb4Uywm41gjd1e7zlMMMyMKgfUR6BGaa0A26c/iAoI5cpp7diN+onUEYjkDCFEUfabqEgEGZG5umxduvWTpAMkpqwHZg7gwzCG7Bb8P5eSCYn6e0MU6CP3ykFxkLObLW8HR9itMSExHaY58ELSFtDyEBEkXz02CMNDMNIA87bEzRamKclGobtnpNsSSJZrF2yy/+pnRq7lgl4ErW+h8887HGBGKXYzj/N5DDkNAiQQCcAVlA4IFQAAACQBACdASogABQAPt1cpkyopSOiMAgBEBuJaQAAW+tgHWllteO6zszfTT+M9AAA/rm4/i7V8pgvD1cg2hTTaDfOUKuQ2NMIkSiiFuKTQLELGH5AAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1093/694"><noscript><img src="https://cdn.sjtuxhw.top/images/e3741471c4e62a03b33cf8fa7a4452bb7f4af6a99d64ce1bc162a0657f633dc3.webp" alt="" width="1093" height="694" loading="lazy"></noscript>
+<p>GaussDB 还配备了分布式高精度时钟，确保事务不会因为 server timestamp 不同而出问题。</p>
+<p>GaussDB 做了分布式查询优化：</p>
+<img src="data:image/webp;base64,UklGRvAAAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSKYAAAABuTJE9D80cCJJkiTtvQyOP9D/ruc4xAIIq5XHQl4EM3rEBEzA21e327NHfPsCPID58Ok6pcDM8e5+VJAEASJAgrh7p8KkABUhEESPgjCAFtlMEK9RmEHChpAJMsS/CQoSmGGSLZmhaAiZRJKQBEKSBCYhOwIka8amGRBPJAGEoCIxNhdNAKGVMFyCUzFErGYKwBbsVMHUamoWsyVPkT0FamYKgQwwVlA4ICQAAACwAgCdASogAA4APt1cpkyopSOiMAgBEBuJaQAAeyAA/vKhAAA=" alt="" width="1834" height="824" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/560bd6750d2631df9410bdaa7ad30931f508c815212cdfc40a9d30817845aa3e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRvAAAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSKYAAAABuTJE9D80cCJJkiTtvQyOP9D/ruc4xAIIq5XHQl4EM3rEBEzA21e327NHfPsCPID58Ok6pcDM8e5+VJAEASJAgrh7p8KkABUhEESPgjCAFtlMEK9RmEHChpAJMsS/CQoSmGGSLZmhaAiZRJKQBEKSBCYhOwIka8amGRBPJAGEoCIxNhdNAKGVMFyCUzFErGYKwBbsVMHUamoWsyVPkT0FamYKgQwwVlA4ICQAAACwAgCdASogAA4APt1cpkyopSOiMAgBEBuJaQAAeyAA/vKhAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1834/824"><noscript><img src="https://cdn.sjtuxhw.top/images/560bd6750d2631df9410bdaa7ad30931f508c815212cdfc40a9d30817845aa3e.webp" alt="" width="1834" height="824" loading="lazy"></noscript>
+<h1 id="5-gaussdb-cloud-native">5. GaussDB Cloud Native</h1>
+<ul>
+<li>分布式计算存储分离架构：计算与存储解耦，实现计算资源池和存储资源池独立扩缩容，分层弹性；</li>
+<li>存储节点日志按需回放：存储节点实现日志回放，大幅减少计算节点和存储节点带宽压力；</li>
+<li>数据预分片：结合底层分布式存储，实现数据预分片能力，缩短扩容时间，实现业务平滑扩容；</li>
+<li>哈希桶聚簇存储：把表文件拆分为多个分片，采用一致性哈希算法，扩容时，只需重分布少量数据可实现扩容；</li>
+<li>映射表并行迁移：用户数据不迁移，仅迁移少量元数据映射表，实现数据在数据节点的重分布，达成扩容目标；</li>
+<li>全局回放点计算：收集所有备机回放进度，计算全局一致性点；</li>
+<li>自调节查询下发：通过全局一致点信息，选择满足要求的节点下发查询，保证分布式强一致读取；</li>
+<li>读写负载均衡：将读请求下发给同一分片，不同的副本节点，实现读请求的负载均衡；</li>
+</ul>
+<h1 id="6-gaussdb-high-availability">6. GaussDB High-Availability</h1>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASogAAkALqVut1ujKKioiICkSxgABc03uf9n8oAA/sX98h/W/uKHt3IPPZvY2KK4REvX/IAA" alt="" width="1001" height="273" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/13bfb1ff7776db727c586dfae3524800c5b5fdbb372c2f40e3f606ac5faf3e67.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASogAAkALqVut1ujKKioiICkSxgABc03uf9n8oAA/sX98h/W/uKHt3IPPZvY2KK4REvX/IAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1001/273"><noscript><img src="https://cdn.sjtuxhw.top/images/13bfb1ff7776db727c586dfae3524800c5b5fdbb372c2f40e3f606ac5faf3e67.webp" alt="" width="1001" height="273" loading="lazy"></noscript>
+<h1 id="7-gaussdb-security">7. GaussDB Security</h1>
+<img src="data:image/webp;base64,UklGRigBAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSLgAAAABuTJE9D80clvbdm1FeEEJ9F+kt9/UMK6Ily7x1ST9eiUQoYgJmID3X3hm333zVc+98tY7/9547To++eD//8+eeunvn987n55Gs3IeR0fb7bpd13KeYmHmPM/jLNdu13XNoebu2tR5dMRu17VJBTGbzs5Ort2lYB7ZqdrcE0H3zKKxlty90NIKNpOEmdzfks0gMlu7J5KxmQTT6o7I3bkSNDTIQncyaFQaLWhZ1tybhOXh0JrB6YwBVlA4IEoAAACwAwCdASogAA4APt1cpkyopSOiMAgBEBuJZgC/OGlf/KDOyQYHAAD+/lkdSKUl+f2KNfaYpGt/q0ns+NZFRe5/tcKV6UVicSAAAA==" alt="" width="1765" height="758" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ed740ac242507e5df631d3ee7ae67e43be562116f5712edeccfb21f12d85bbd6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRigBAABXRUJQVlA4WAoAAAAQAAAAHwAADQAAQUxQSLgAAAABuTJE9D80clvbdm1FeEEJ9F+kt9/UMK6Ily7x1ST9eiUQoYgJmID3X3hm333zVc+98tY7/9547To++eD//8+eeunvn987n55Gs3IeR0fb7bpd13KeYmHmPM/jLNdu13XNoebu2tR5dMRu17VJBTGbzs5Ort2lYB7ZqdrcE0H3zKKxlty90NIKNpOEmdzfks0gMlu7J5KxmQTT6o7I3bkSNDTIQncyaFQaLWhZ1tybhOXh0JrB6YwBVlA4IEoAAACwAwCdASogAA4APt1cpkyopSOiMAgBEBuJZgC/OGlf/KDOyQYHAAD+/lkdSKUl+f2KNfaYpGt/q0ns+NZFRe5/tcKV6UVicSAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1765/758"><noscript><img src="https://cdn.sjtuxhw.top/images/ed740ac242507e5df631d3ee7ae67e43be562116f5712edeccfb21f12d85bbd6.webp" alt="" width="1765" height="758" loading="lazy"></noscript></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z1aDEio" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-2c56c58e-96f5-4e2d-9210-cf6ad264ae93&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

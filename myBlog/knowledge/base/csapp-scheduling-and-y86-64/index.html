@@ -1,0 +1,1164 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="操作系统调度策略与 Y86-64 处理器的顺序和流水线实现"><meta property="article:published_time" content="2024-05-09T00:00:00.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/base/csapp-scheduling-and-y86-64/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="CSAPP Scheduling and Y86-64 · SSRVodka's Blog"><meta property="og:description" content="操作系统调度策略与 Y86-64 处理器的顺序和流水线实现"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/base/csapp-scheduling-and-y86-64/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"CSAPP Scheduling and Y86-64","headline":"CSAPP Scheduling and Y86-64","description":"操作系统调度策略与 Y86-64 处理器的顺序和流水线实现","url":"https://blog.sjtuxhw.top/knowledge/base/csapp-scheduling-and-y86-64/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2024-05-09T00:00:00.000Z"}</script><title>CSAPP Scheduling and Y86-64 · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2024-05-09T00:00:00.000Z">May 9, 2024</time></div><h1>CSAPP Scheduling and Y86-64</h1><p class="page-intro">操作系统调度策略与 Y86-64 处理器的顺序和流水线实现</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/CSAPP/">CSAPP</a></li><li><a href="/tags/OS/">OS</a></li><li><a href="/tags/Architecture/">Architecture</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Fundamentals/CSAPP</p><ol><li><a href="/knowledge/base/csapp-exceptional-control-flow-and-system-io/">CSAPP Exceptional Control Flow and System I/O</a></li><li><a href="/knowledge/base/csapp-linking-memory-and-concurrency/">CSAPP Linking, Memory and Concurrency</a></li><li><a href="/knowledge/base/csapp-machine-level-programming/">CSAPP Machine-Level Programming</a></li><li><a href="/knowledge/base/csapp-memory-hierarchy-and-optimization/">CSAPP Memory Hierarchy and Optimization</a></li><li><a href="/knowledge/base/csapp-scheduling-and-y86-64/" aria-current="page">CSAPP Scheduling and Y86-64</a></li><li><a href="/knowledge/base/csapp-common-pitfalls/">CSAPP 易错点复习</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-base">Fundamentals</a> / <a href="/knowledge/#category-base%2FCSAPP">CSAPP</a> / CSAPP Scheduling and Y86-64</nav><div class="prose"><p>[TOC]</p>
+<h1 id="chapter-8-scheduler-in-os">Chapter 8. Scheduler in OS</h1>
+<p>为操作系统的调度环境作出假设：</p>
+<ol>
+<li>Each job runs for the same amount of time</li>
+<li>All jobs arrive at the same time</li>
+<li>Once started, each job runs to completion</li>
+<li>All jobs only use the CPU
+<ul>
+<li>i.e., they perform no I/O</li>
+</ul>
+</li>
+<li>The run-time of each job is known</li>
+</ol>
+<p>引入调度优劣衡量指标：周转时间，<strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>t</mi><mi>u</mi><mi>r</mi><mi>n</mi><mi>a</mi><mi>r</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>c</mi><mi>o</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>a</mi><mi>r</mi><mi>r</mi><mi>i</mi><mi>v</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{turnaround}=T_{completion}-T_{arrival}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">na</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">co</span><span class="mord mathnormal mtight">m</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">pl</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></strong>；</p>
+<h2 id="strategy-1-fifofcfsfirst-come-first-served">Strategy 1: FIFO（FCFS，First Come First Served）</h2>
+<ul>
+<li>Implementation: queue；</li>
+<li>消除假设 1：若短时任务排在长时任务之后，则平均周转时间效果很差；</li>
+</ul>
+<h2 id="strategy-2--sjfshortest-job-first">Strategy 2 : SJF（Shortest Job First）</h2>
+<ul>
+<li>内容：对于<strong>同时到达的</strong>任务，优先选择总时长小的任务。</li>
+<li>作用：（应对假设 1 的消除）缓解了<strong>短时任务排在长时任务之后所造成的较差的平均周转时间</strong>；</li>
+<li>消除假设 2：不同任务到达的时间不一样。如果短时任务出现在长时任务开始后的很短的时间内，那么平均周转时间也很差（<strong>一般没有竞争抢占机制，具体请看题目要求</strong>）；</li>
+</ul>
+<h2 id="strategy-3--stcfshortest-time-to-completion-first">Strategy 3 : STCF（Shortest Time-to-Completion First）</h2>
+<ul>
+<li>内容和作用：（应对假设 2 的消除）竞争抢占机制（<strong>preemptive</strong>），晚到达的短时任务如果<strong>执行剩余时间</strong>短于长时任务的剩余时间，则进行抢占切换；</li>
+<li><strong>添加一个衡量标准</strong>：Response Time（反应时间）；
+<ul>
+<li>the time from when the job arrives in a system to the first time it is scheduled;</li>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>r</mi><mi>e</mi><mi>s</mi><mi>p</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>f</mi><mi>i</mi><mi>r</mi><mi>s</mi><mi>t</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>a</mi><mi>r</mi><mi>r</mi><mi>i</mi><mi>v</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{resp}=T_{firstturn}-T_{arrival}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">es</span><span class="mord mathnormal mtight">p</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1076em;">f</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">tt</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">v</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></strong>;</li>
+</ul>
+</li>
+<li>STCF 在 Response Time 中，如果恰好各个任务消耗的时间相近，它们无法抢占，但是抢占时间会很大；</li>
+</ul>
+<h2 id="strategy-4--round-robin时间片轮转">Strategy 4 : Round Robin（时间片轮转）</h2>
+<ul>
+<li>作用：（提升 Response Time）设计<strong>时间片（Time slice）</strong>，每个任务最多只能执行一段时间的代码，超时则切换到其他进程，使用上面的切换策略；</li>
+<li>注意点：合理设计时间片长度（10ms），防止频繁的切换操作占用大量资源（switching cost）；</li>
+<li>与 SJF 策略比较：有利有弊；</li>
+<li>消除假设 4：任务可能存在 I/O 操作，耗时操作导致该进程很多时间片空闲；</li>
+</ul>
+<h2 id="strategy-5--overlap-when-performing-io-operation">Strategy 5 : Overlap when performing I/O operation</h2>
+<ul>
+<li>内容：当发生 I/O 操作时，应用必然调用系统调用，操作系统可以将此任务 block 进入 stopped 状态，并进行 context switch；</li>
+<li>作用：在进行 I/O 操作时发生 switch，充分利用 I/O 操作的空隙，进行有效的 overlap；</li>
+<li>消除假设 5：任务的运转时间未知，相当于无法比较任务是短时任务还是长时任务（例如交互式任务）；</li>
+</ul>
+<h2 id="strategy-6--multi-level-feedback-queue-schedulermlfq">Strategy 6 : Multi-Level Feedback Queue Scheduler（MLFQ）</h2>
+<ul>
+<li>
+<p>作用：1. <strong>优化未知任务时长（without a priority knowledge of job length）情况下的周转时间</strong>；2. <strong>最小化响应时间（在用户交互式应用中很重要）</strong>；</p>
+</li>
+<li>
+<p>如何在<strong>没有先验知识</strong>的情况下，做出最合适的任务调度？</p>
+<ol>
+<li>
+<p><strong>Learning from history</strong>：从系统运行程序的特性中做出猜测（类似分支预测器）；</p>
+<ul>
+<li>the multi-level feedback queue;</li>
+</ul>
+</li>
+<li>
+<p><strong>优先级预测队列</strong>策略：</p>
+<p>Rule 1：任务队列使用<strong>多个队列，每个队列的优先级不同，同样队列中的任务优先级相同</strong>，<strong>优先级高的队列中的任务请求资源时，先于优先级低的任务</strong>；</p>
+<p>Rule 2：如果两个任务处于同一优先级，则二者使用 <strong>Round Robin</strong> 策略；</p>
+<blockquote>
+<p>接下来需要考虑优先级的设置和改变问题。</p>
+<p>考虑到 workload 同时含有 <strong>交互式任务</strong>（interactive jobs，CPU 使用时间一般很短，例如用户交互）和 <strong>CPU 密集型任务</strong>（CPU-bound，CPU 使用时间一般很长，例如矩阵计算，一般对 response time 要求不高）；</p>
+</blockquote>
+<p>Rule 3：当一个任务进入系统任务队列时，<strong>最先总是放到最高优先级</strong>；</p>
+<p>Rule 4a：如果一个任务耗尽了一个周期中的所有时间片，那么 CPU 可以认为这个任务<strong>更有可能</strong>是个 CPU-bound job，那么<strong>先降低一个优先级，直到最低优先级</strong>；</p>
+<p>Rule 4b：如果一个任务没有耗尽一个周期的时间片就释放 CPU 资源，那么 CPU 可以认为这个任务<strong>更有可能</strong>是一个 interactive job，那么<strong>保持在当前优先级</strong>；</p>
+</li>
+</ol>
+</li>
+<li>
+<p>缺陷：</p>
+<ol>
+<li><strong>Starvation</strong>：如果有非常多的 interactive jobs 同时运行在最高优先级，那么<strong>很有可能导致最低优先级的 CPU-bound jobs 始终无法得到 CPU 资源</strong>；</li>
+<li><strong>Gaming scheduler attack</strong>：一些恶意程序可能利用这个策略，设计占用大部分时间片内容，但在结束前释放 CPU 资源，这样会一直保持最高优先级，并且妨碍其他程序运行；</li>
+<li><strong>Programs may change its behavior overtime</strong>：一些任务可能在 interactive 与 CPU-bound 的特性间相互转换；</li>
+</ol>
+</li>
+<li>
+<p>改进</p>
+<ul>
+<li>
+<p>Rule 5（<strong>Priority Boost</strong>）：当某个时间周期 <strong>S</strong> 后，将所有任务都移动到<strong>最高优先级</strong>；</p>
+<blockquote>
+<p>好处 1：解决缺陷 1，消除 starvation 现象，保证每个进程都会被调度到；</p>
+<p>好处 2：解决缺陷 3，方便 MLFQ 重新评定各个进程的 priority（保证 interactive / CPU-bound 相互转换的程序被分配到合适的优先级）；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Refined</strong> Rule 4（<strong>Better Accounting</strong>）：任务在<strong>当前优先级中的全部运行时间累积计算</strong>，以累积的时间长短作为是否降低优先级的评判标准；</p>
+<blockquote>
+<p>好处：解决缺陷 2，故意保留一个时间片剩余时间的程序，如果总 CPU 用时很长，也会被降低优先级；</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>具体实现：MLFQ 具体的参数是怎样的？怎么落实它的参数？</p>
+<ul>
+<li>MLFQ 应该有几个队列（几个优先级）？</li>
+<li>时间片长短的设计：每个优先级的任务的时间片长度应该多长？</li>
+<li>进行 Priority Boost 的频率应该如何？（既能保证不过度更新浪费资源，又能保证减小 starvation 和 changes in behavior 导致运行效率减慢的可能？）</li>
+</ul>
+</li>
+<li>
+<p>Tuning 与 微调</p>
+<p>针对以上 tuning MLFQ 使其最大化系统性能的过程<strong>没有一个固定的最优解</strong>。大多数情况需要进行调参、凭借经验取定。</p>
+<p>不过有一些通识的点，满足这些点的参数设计一定能够更好提升 MLFQ 的性能：</p>
+<ul>
+<li>
+<p>对于<strong>高优先级的</strong>任务，分配给其的时间片时间应该更<strong>短</strong>些为佳；</p>
+<p>它们通常较少地使用 CPU 资源，可能是 interactive 类型地任务，切换得更频繁；</p>
+</li>
+<li>
+<p>对于<strong>低优先级的</strong>任务，分配给其的时间片时间应该更<strong>长</strong>些为佳；</p>
+<p>它们通常是 CPU-bound 类型任务，分配更长的时间片能够更好地完成任务；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h1 id="chapter-9-y86-64-a-self-defined-isa">Chapter 9. Y86-64: A self-defined ISA</h1>
+<blockquote>
+<p>Y86-64 是由 CMU 教授设计，SJTU 老师改进的一种教学用指令集架构，实际生产中没有处理器使用此架构。</p>
+<p>学习它的目的是 <strong>更好地了解 CPU 与 ISA 间的关系和实现思路，剥离开复杂的细节，从抽象角度帮助我们理解 CPU 与 ISA、软件之间的交融</strong>。</p>
+<p>最后，为我们自己设计模拟器（simulator）、汇编器（assembler）、计算机处理器（CPU）打下基础。</p>
+</blockquote>
+<h2 id="91-y86-64-processor-state">9.1 Y86-64 Processor State</h2>
+<p>我们定义 Y86-64 架构下，用于保存处理器状态（或者说程序执行状态）的由以下部件构成：</p>
+<ul>
+<li>
+<p>15 只寄存器（Registers），每个大小 64 bits（除了不存在 <code>%r15</code>，其他与 x86-64 相同）；</p>
+<blockquote>
+<p>每个寄存器有独立且唯一的 4-bit ID：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASogAAgAPt1cp0yopSOiMAgBEBuJZwAAetEoVpMAAP7vbPlhFR65dk0l1F/yEMiPiTzgAA==" alt="" width="1042" height="247" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c537e4ac481aec8628b30f1bd460658c8205ab4c17d0830dfdea0918c9423110.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASogAAgAPt1cp0yopSOiMAgBEBuJZwAAetEoVpMAAP7vbPlhFR65dk0l1F/yEMiPiTzgAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1042/247"><noscript><img src="https://cdn.sjtuxhw.top/images/c537e4ac481aec8628b30f1bd460658c8205ab4c17d0830dfdea0918c9423110.webp" alt="" width="1042" height="247" loading="lazy"></noscript>
+<p><code>0xF</code> 代表不使用寄存器（None），在 Y86-64 中有特殊用途。</p>
+</blockquote>
+</li>
+<li>
+<p>程序计数器（Program Counter，PC），64-bit size；</p>
+</li>
+<li>
+<p>Conditional Codes，共 3 个，每个 1-bit（比 x86-64 少 CarryFlag 等 5 个 CC）；</p>
+<ul>
+<li><code>OF</code>: Overflow Flag，当且仅当上一次运算出现溢出时设置该位；</li>
+<li><code>ZF</code>: Zero Flag，当且仅当上一次运算结果为 0 时设置该位；</li>
+<li><code>SF</code>：Negative（Signed）Flag，当且仅当上一次运算结果为负数时设置该位；</li>
+</ul>
+</li>
+<li>
+<p>Status Code：记录程序运行状态的寄存器，存放一些有含义的数；</p>
+<ul>
+<li><code>AOK</code>: the program is executing normally (<strong>Continue</strong>).</li>
+<li><code>HLT</code>: the processor has executed a halt instruction (<strong>Normal exit</strong>).</li>
+<li><code>ADR</code>: the processor attempted to access <strong>an invalid memory address</strong> (<strong>Segmentation Fault</strong>).</li>
+<li><code>INS</code>: <strong>an invalid instruction</strong> code has been encountered (<strong>IoT</strong>).</li>
+</ul>
+</li>
+<li>
+<p>Memory：程序内存。简单定义为使用 Byte 索引的存储数组。<strong>使用小端序（little-endian）存储</strong>；</p>
+</li>
+</ul>
+<h2 id="92-y86-64-instructions">9.2 Y86-64 Instructions</h2>
+<p>Y86-64 下定义了 12 类处理器指令：</p>
+<img src="data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAgCdASogABgAPt1orVEopaQiqAgBEBuJaQAAPbXQAAD+8PPEvFmXl5AAAA==" alt="" width="719" height="544" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2d4c9a5a148c80548011b4ca1d5bc9bd3acdf638ad03b279a2aa733c00cda054.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAgCdASogABgAPt1orVEopaQiqAgBEBuJaQAAPbXQAAD+8PPEvFmXl5AAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:719/544"><noscript><img src="https://cdn.sjtuxhw.top/images/2d4c9a5a148c80548011b4ca1d5bc9bd3acdf638ad03b279a2aa733c00cda054.webp" alt="" width="719" height="544" loading="lazy"></noscript>
+<p>Tips 1. Generic Form &#x26; Encoded Representation</p>
+<p>Tips 2. Instruction Code (first 4 bits) &#x26; Function Code (second 4 bits)</p>
+<h3 id="921-程序终止指令类-halt0x00">9.2.1 程序终止指令类 <code>halt</code>：<code>0x00</code></h3>
+<h3 id="922-空指令类-nop0x10">9.2.2 空指令类 <code>nop</code>：<code>0x10</code></h3>
+<h3 id="923-寄存器移动指令类">9.2.3 寄存器移动指令类</h3>
+<p><code>rrmovq rA, rB</code>：<code>0x20 0x&#x3C;rA>&#x3C;rB></code>（看作无条件的 conditional move）</p>
+<p><code>cmov&#x3C;XX> rA, rB</code>：<code>0x2&#x3C;X> 0x&#x3C;rA>&#x3C;rB></code></p>
+<h3 id="924-直接量-寄存器移动指令类">9.2.4 直接量-寄存器移动指令类</h3>
+<p><code>irmovq V, rB</code>：<code>0x30 0xF&#x3C;rB> &#x3C;V></code>（2+8 bytes）</p>
+<h3 id="925-寄存器-内存移动指令类">9.2.5 寄存器-内存移动指令类</h3>
+<p><code>rmmovq rA, D(rB)</code>：<code>0x40 0x&#x3C;rA>&#x3C;rB> &#x3C;D></code>（2+8 bytes）</p>
+<h3 id="926-内存-寄存器移动指令类">9.2.6 内存-寄存器移动指令类</h3>
+<p><code>mrmovq D(rB), rA</code>：<code>0x50 0x&#x3C;rA>&#x3C;rB> &#x3C;D></code>（2+8 bytes）</p>
+<p>⚠⚠ **在 encoded representation 中，用于存储内存基地址的寄存器（在 9.2.5 和 9.2.6 中都用 <code>rB</code> 表示）ID 必须在目标寄存器 ID 之后！ ** ⚠⚠</p>
+<h3 id="927-运算指令类">9.2.7 运算指令类</h3>
+<p><code>&#x3C;OP>q rA, rB</code>：<code>0x6&#x3C;X> 0x&#x3C;rA>&#x3C;rB></code></p>
+<h3 id="928-跳转指令类">9.2.8 跳转指令类</h3>
+<p><code>j&#x3C;XX> Dst</code>：<code>0x7&#x3C;X> &#x3C;Dst></code>（1+8 bytes）</p>
+<p><strong>不支持直接跳转的 PC-relative 表示法</strong>，下同。</p>
+<h3 id="929-调用指令类">9.2.9 调用指令类</h3>
+<p><code>call Dst</code>：<code>0x80 &#x3C;Dst></code> (1+8 bytes)</p>
+<h3 id="9210-返回指令类-ret0x90">9.2.10 返回指令类 <code>ret</code>：<code>0x90</code></h3>
+<h3 id="9211-寄存器进栈指令类">9.2.11 寄存器进栈指令类</h3>
+<p><code>pushq rA</code>：<code>0xA0 0x&#x3C;rA>F</code></p>
+<p>（在 9.3 中详细介绍）</p>
+<h3 id="9212-寄存器出栈指令类">9.2.12 寄存器出栈指令类</h3>
+<p><code>popq rA</code>：<code>0xB0 0x&#x3C;rA>F</code></p>
+<p>我们根据上面的定义总结出几点有价值的信息：</p>
+<ul>
+<li>
+<p>Y86-64 指令集是比 x86-64 更精简的变长指令集，但每类指令内的长度固定。</p>
+<blockquote>
+<p>因此，机器在读指令的第一个 byte 后，就能根据指令种类确定当前指令的长度。</p>
+</blockquote>
+</li>
+<li>
+<p>条件移动指令存在于寄存器移动指令类，因为它们都是在寄存器间移动数据，<strong>它们共享前 4-bit Instruction Code</strong>；</p>
+</li>
+<li>
+<p><strong>只有运算指令类可以隐式改变 Conditional Codes</strong>、运算指令也<strong>只能操作寄存器，直接量都不行</strong>；</p>
+</li>
+</ul>
+<h2 id="93-y86-64-program-stack">9.3 Y86-64 Program Stack</h2>
+<p>Y86-64 架构下的程序栈与 x86-64 相近，遵循相似的 ABI：</p>
+<ul>
+<li>栈地址<strong>从高地址向低地址增长</strong>；</li>
+<li>栈在 Y86-64 中也用于处理 Procedure Call 等工作；</li>
+<li><code>%rsp</code> 寄存器仍然用作保存当前栈顶地址；</li>
+</ul>
+<p>此外，在 Y86-64 中的两种对栈操作的指令：</p>
+<ul>
+<li><code>pushq rA</code>（<code>0xA0 0x&#x3C;rA>F</code>）:
+<ol>
+<li>先减小 <code>%rsp</code>（8）；</li>
+<li>再将 <code>rA</code> 中的数据存放到 <code>%rsp</code> 所指的位置；</li>
+<li><strong>例外：如果 <code>pushq %rsp</code>，那么将先存放旧的 <code>%rsp</code>，再减小 <code>%rsp</code></strong>；</li>
+</ol>
+</li>
+<li><code>popq rA</code>（<code>0xB0 0x&#x3C;rA>F</code>）：
+<ol>
+<li>先从 <code>%rsp</code> 指向的地址读取数据到 <code>rA</code>；</li>
+<li>再增加 <code>%rsp</code>（8）；</li>
+<li>例外：<strong>如果 <code>popq %rsp</code>，那么先增加 <code>%rsp</code>，再读取原来位置的数据</strong>；</li>
+</ol>
+</li>
+</ul>
+<p>⚠⚠ <strong>注意，无论是 <code>pushq</code> 还是 <code>popq</code>（读出还是写入）寄存器，寄存器都在 Encoded Representation 的 Function Code 的前 4-bit 内容</strong> ⚠⚠</p>
+<blockquote>
+<p>总之注意三个地方的指令的编写位置：</p>
+<ol>
+<li>在寄存器 - 内存间转移的 Load-Store 指令的 <code>rA</code> 和 <code>rB</code> 位置；</li>
+<li>操作栈指令的 <code>rA</code> 与 <code>F</code> 的位置始终是寄存器位于 Function Code first 4-bit；</li>
+<li>在直接量 - 寄存器转移的指令中，Function Code 却遵循 <code>F&#x3C;rA></code> 的规律；</li>
+</ol>
+</blockquote>
+<h2 id="94-半章小结">9.4 半章小结</h2>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASogAA8APt1ep00opSOiMAgBEBuJZQAAW+i+ZeWhCQsQZ8AAAP7x1Uevm0u8ydBlH0v06st7sl4BvE5igAA=" alt="" width="1260" height="607" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8864012bdabf7279ade82e31e9b2ba23a5f344ca8848b014042cd563dfaab24c.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASogAA8APt1ep00opSOiMAgBEBuJZQAAW+i+ZeWhCQsQZ8AAAP7x1Uevm0u8ydBlH0v06st7sl4BvE5igAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1260/607"><noscript><img src="https://cdn.sjtuxhw.top/images/8864012bdabf7279ade82e31e9b2ba23a5f344ca8848b014042cd563dfaab24c.webp" alt="" width="1260" height="607" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAwCdASogAAsAPt1ep00opSOiMAgBEBuJZQAAW++ih5Vg6VgJgAD+8F0d0ihCdHWy6uyHPw9hJ7pp/JBwAA==" alt="" width="1206" height="398" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6791238fb9b7762fe7373f007b6cb8f22cfe5c3d0585b9402a21591188ec0e1d.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAwCdASogAAsAPt1ep00opSOiMAgBEBuJZQAAW++ih5Vg6VgJgAD+8F0d0ihCdHWy6uyHPw9hJ7pp/JBwAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1206/398"><noscript><img src="https://cdn.sjtuxhw.top/images/6791238fb9b7762fe7373f007b6cb8f22cfe5c3d0585b9402a21591188ec0e1d.webp" alt="" width="1206" height="398" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABwAwCdASogAAsAPt1apkyopSOiMAgBEBuJaQAAUp9pX+goSsAA/vHgwwXLlptP6v6OEylhsYrIAAAA" alt="" width="1212" height="399" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6c1d2d431ad1e1a3d09bad164bb9f754c187673b90ac677a467aedc42c113f77.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABwAwCdASogAAsAPt1apkyopSOiMAgBEBuJaQAAUp9pX+goSsAA/vHgwwXLlptP6v6OEylhsYrIAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1212/399"><noscript><img src="https://cdn.sjtuxhw.top/images/6c1d2d431ad1e1a3d09bad164bb9f754c187673b90ac677a467aedc42c113f77.webp" alt="" width="1212" height="399" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASogAAYAPt1cp0yopSOiMAgBEBuJZwC/OC0Hy9GPwAD+7m0GO8ZAulfbHxJaSaulzO4c2gAA" alt="" width="938" height="162" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/13ebdf0def99ad382e997e8bec26efd9058ce27a3b9d4729b74f50bae539928e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASogAAYAPt1cp0yopSOiMAgBEBuJZwC/OC0Hy9GPwAD+7m0GO8ZAulfbHxJaSaulzO4c2gAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:938/162"><noscript><img src="https://cdn.sjtuxhw.top/images/13ebdf0def99ad382e997e8bec26efd9058ce27a3b9d4729b74f50bae539928e.webp" alt="" width="938" height="162" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAwCdASogAA0APt1ep00opSOiMAgBEBuJZQDKAC0Iz7HZvtAAAP7vkC2f0Y5ckCk3qSRrUPK2R6/edrOAAA==" alt="" width="1335" height="550" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c7740f6c53b57c8dbf9f7d1f1a37f2236f8d2225b8a8de3292fc4ed073d7d0b2.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAwCdASogAA0APt1ep00opSOiMAgBEBuJZQDKAC0Iz7HZvtAAAP7vkC2f0Y5ckCk3qSRrUPK2R6/edrOAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1335/550"><noscript><img src="https://cdn.sjtuxhw.top/images/c7740f6c53b57c8dbf9f7d1f1a37f2236f8d2225b8a8de3292fc4ed073d7d0b2.webp" alt="" width="1335" height="550" loading="lazy"></noscript>
+<h2 id="95-cpu-design-cisc-vs-risc">9.5 CPU Design: CISC vs RISC</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>TYPE</th><th>CISC</th><th>Early RISC</th></tr></thead><tbody><tr><td>指令数</td><td>极多</td><td>&#x3C;100<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">^1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></td></tr><tr><td>指令耗时</td><td>差距较大</td><td>都很少<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></td></tr><tr><td>指令长度</td><td>可变长<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></td><td>定长</td></tr><tr><td>指令表示</td><td>一种运算有多种指令</td><td>仅表示运算最小完备集</td></tr><tr><td>load &#x26; store</td><td>算术、逻辑运算允许内存-寄存器间</td><td>算术、逻辑运算仅允许寄存器间</td></tr><tr><td>机器级细节</td><td>hidden</td><td>exposed<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">^4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span></td></tr><tr><td>条件判断</td><td>Conditional Codes</td><td>Test Instruction + Normal Registers</td></tr><tr><td>procedure call</td><td>少量使用 registers，集中在栈上传递<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">^5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span></span></span></span></td><td>大多数交给 registers</td></tr></tbody></table></div>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>1</mn></msup></mrow><annotation encoding="application/x-tex">^1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span> : 很少的指令数会导致编译得到的汇编码增多；</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> : RISC 指令数少、指令执行时长普遍很短，所以它们的执行时长接近，很适合 pipeline 的设计；</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span> : x86-64 一条指令长度在 1 ~ 15 bytes 间；</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">^4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span></span></span></span> : 将硬件层面的细节暴露给上面的软件层开发者有利有弊。由于 RISC 的精简指令简化了编译器的工作，编译器得以投入到更深层的优化上来。另一方面暴露硬件细节也会损失一定的兼容性；</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow></mrow><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">^5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span></span></span></span> : 主要是 CISC 考虑了兼容性。因为早期的机器寄存器数量不多，使用内存栈传递参数是个明智的选择；</p>
+<hr>
+<p>根据上面的线索，我们能总结出 Early RISC 相对于 CISC 的优劣势：</p>
+<ul>
+<li>优势在于能够高效结合 Pipeline 技术、编译器开发更简单、更容易学习和通过它理解指令集架构等等；</li>
+<li>劣势在于同一高级语言编译得到的更多汇编指令、暴露机器级细节破坏了 ISA 的封装性和程序兼容性等等；</li>
+</ul>
+<p>如今，新指令集没法明确地分出它属于哪一种，它们会借鉴两者的特点和原则；</p>
+<p>例如这里的 Y86-64：</p>
+<ul>
+<li>既采用了 CISC 原则: Conditional Codes、变长指令；</li>
+<li>又采用了 RISC 原则: Load/Store Arch、通过寄存器完成 Procedure Call；</li>
+</ul>
+<h2 id="95-cpu-design-logic-design--hcl">9.5 CPU Design: Logic Design &#x26; HCL</h2>
+<p>复习：数字电子电路基础 - 组合时序逻辑电路。例如：</p>
+<ul>
+<li>多路相等比较器；</li>
+<li>多路选择器（<code>Multiplexor</code>）；</li>
+</ul>
+<h3 id="hardware-control-language-syntax">Hardware Control Language Syntax</h3>
+<ul>
+<li>
+<p>支持普通逻辑运算符；</p>
+</li>
+<li>
+<p>选择器：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Out</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	s</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> A;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	1</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> B</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	// Default</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span></span></code></pre>
+</li>
+</ul>
+<h3 id="arithmetic-logic-unit-design">Arithmetic Logic Unit Design</h3>
+<ul>
+<li>Input: X (8 bytes)、Y（8 bytes）；</li>
+<li>Conditional Codes：<code>ZF / OF / SF</code>；</li>
+<li>Output: Z（8 bytes）；</li>
+</ul>
+<h3 id="registerstorage-design">Register(Storage) Design</h3>
+<ul>
+<li>
+<p>Latch &#x26; Flip-flop</p>
+<blockquote>
+<p>这里只需要知道：某种锁存器在 clock 上升沿写入输入的信号、仅输出写入的信号；</p>
+</blockquote>
+</li>
+<li>
+<p>Register File</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABQAwCdASogAA0APt1ep00opSOiMAgBEBuJYwAAetEvKM+EAAD+8Oak6HVmK/R563YYDFP7VLx6xWX+qgAAAA==" alt="" width="501" height="211" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3cb7ae66224e064a2f652462029396db8e4de3038e364cbbd09716c77e535fb9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABQAwCdASogAA0APt1ep00opSOiMAgBEBuJYwAAetEvKM+EAAD+8Oak6HVmK/R563YYDFP7VLx6xWX+qgAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:501/211"><noscript><img src="https://cdn.sjtuxhw.top/images/3cb7ae66224e064a2f652462029396db8e4de3038e364cbbd09716c77e535fb9.webp" alt="" width="501" height="211" loading="lazy"></noscript>
+<p>特征：两个读端口（因为指令存在双寄存器操作），一个写端口，时钟引脚控制读写时机；<code>srcA/srcB</code> 表示读取的 register ID（4-bit），<code>valA/valB</code> 表示对应的 register 中的值；写端口 <code>dstW</code> 表示要写入的 register ID，而 <code>valW</code> 表示要写入的值；</p>
+</li>
+<li>
+<p>Memory</p>
+<img src="data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABQBACdASogABQAPt1epky9JSOiMAgDoBuJZQDKACHgCDk6C6RzyPGTtSxAAP7zcjYn+2CNvRa4o8Nifrz5CGYtfpRCgxaYAAA=" alt="" width="337" height="206" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/736dd4254eb8b3c0da2a7e4d37410d0e527ecba4250ba94d8e57fa2adc95fdf1.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABQBACdASogABQAPt1epky9JSOiMAgDoBuJZQDKACHgCDk6C6RzyPGTtSxAAP7zcjYn+2CNvRa4o8Nifrz5CGYtfpRCgxaYAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:337/206"><noscript><img src="https://cdn.sjtuxhw.top/images/736dd4254eb8b3c0da2a7e4d37410d0e527ecba4250ba94d8e57fa2adc95fdf1.webp" alt="" width="337" height="206" loading="lazy"></noscript>
+<p>特征：读写端口各一个（因为不允许从内存到内存的操作），<code>error</code> 端口提示非法地址等错误，<code>read</code>、<code>write</code> 端口决定当前是读还是写（不会同时出现），时钟引脚控制读写周期；</p>
+</li>
+</ul>
+<h2 id="96-cpu-design-seq-general">9.6 CPU Design: SEQ General</h2>
+<p>本节我们在前几节电路基础、Y86-64 ISA 理论基础上构建 Y86-64 微架构，实现串行（sequential）处理器。</p>
+<blockquote>
+<p><code>icode</code> 不在 0 ～ B 间说明非法指令；</p>
+<p><code>ifun</code> 也要检查，不在指令列表中的也需要报错；</p>
+<p>但 <code>icode:ifunc</code> 以后的内容 “编码错误” 不是非法指令，因为 CPU 能够识别，应该属于软件层面的错误。</p>
+</blockquote>
+<h3 id="961-general-principle">9.6.1 General Principle</h3>
+<p>首先要知道，一个汇编指令需要很多步电路操作，所以我们设计时应该遵循如下原则：</p>
+<ol>
+<li>采用 Multi-stages Design，<strong>即分几步来完成一个汇编指令，思想类似函数包装</strong><span id="user-content-principle1">；</span></li>
+<li>为了更好地利用硬件，不应该为每个指令设计一个电路，而是考虑<strong>如何让所有指令共用一套电路</strong><span id="user-content-principle2">。</span></li>
+</ol>
+<h3 id="962-basic-framework">9.6.2 Basic Framework</h3>
+<blockquote>
+<p>本节是上完课后总结的内容，叙述顺序进行了综合。</p>
+</blockquote>
+<p>根据前人的经验，Y86-64 串行处理器设计的 stage 应该分为这几个：</p>
+<ul>
+<li>
+<p>Fetch：<strong>从指令内存中读取指令</strong>；</p>
+<blockquote>
+<p>该步允许使用的 <strong>微架构内容</strong> 如下：</p>
+<p>值（<code>var</code>）：</p>
+<ul>
+<li><strong><code>PC</code></strong>：当前 PC 的值；</li>
+<li><strong><code>icode:ifun</code></strong>：组合读入的 Instruction Code &#x26; Function Code；</li>
+<li><strong><code>rA:rB</code></strong>：组合读入的 <strong>寄存器 ID 值存放变量</strong>；</li>
+<li><strong><code>valC</code></strong>：约定俗成认为是常数存放变量，存放 Displacement、Destination、Immediate；</li>
+<li><strong><code>valP</code></strong>：约定俗成认为是<strong>下一个完整指令</strong>的地址，一般所有指令都要操作这个变量；</li>
+</ul>
+<p>表达式（<code>exp</code>）：</p>
+<ul>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><mi>r</mi><mo>←</mo><msub><mi>M</mi><mi>x</mi></msub><mo stretchy="false">[</mo><mi>P</mi><mi>C</mi><mo>+</mo><mi>δ</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">var\leftarrow M_x[PC+\delta]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mclose">]</span></span></span></span>：表示将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>C</mi><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">PC+\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span> 地址的内存中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> bytes 的指令数据取到值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">var</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 中</strong>；例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>A</mi><mo>:</mo><mi>r</mi><mi>B</mi><mo>←</mo><msub><mi>M</mi><mn>1</mn></msub><mo stretchy="false">[</mo><mi>P</mi><mi>C</mi><mo>+</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">rA:rB\leftarrow M_1[PC+1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>；</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><mi>r</mi><mo>←</mo><mi>P</mi><mi>C</mi><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">var\leftarrow PC+\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span>：表示将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>C</mi><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">PC+\delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span></span></span></span> 的值（也就是地址）赋给值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">var</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>；</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>Decode：<strong>将寄存器值读到变量值中</strong>；</p>
+<blockquote>
+<p>该步允许使用的 微架构内容 如下：</p>
+<p>值（<code>var</code>）：</p>
+<ul>
+<li><strong><code>rA</code>、<code>rB</code></strong>：上步取得的寄存器 ID；</li>
+<li><strong><code>valA</code>、<code>valB</code></strong>：<strong>新的用于存放寄存器内值的 <code>var</code></strong>；</li>
+<li><strong><code>%rsp</code></strong>：该步允许直接使用 <code>%rsp</code> 指代该寄存器内的值；</li>
+</ul>
+<p>表达式（<code>exp</code>）：</p>
+<ul>
+<li><strong><code>valA/varB &#x3C;- R[rA/rB/%rsp]</code>：从指定寄存器中取值到某个变量中</strong>；</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>Execute：<strong>进行计算地址 / 值的操作</strong>；</p>
+<blockquote>
+<p>该步允许使用的 微架构内容 如下：</p>
+<p>值（<code>var</code>）：</p>
+<ul>
+<li><strong><code>valE</code></strong>：约定俗成存放 <strong>ALU 计算结果的 <code>var</code></strong>;</li>
+<li><strong><code>CC</code></strong>：Condition Code；</li>
+<li><strong><code>Cnd</code></strong>：<strong>存放本次 Condition Flag（条件是否成立信息）的 <code>var</code></strong>；</li>
+<li><strong><code>ifun</code></strong>：此处用于判断 Function Code 的条件语义，例如确定 <code>CC</code>、确定运算符；</li>
+</ul>
+<p>表达式（<code>exp</code>）：</p>
+<ul>
+<li><strong><code>valE &#x3C;- valB/0 + valA/valC/8/-8</code></strong>：将运算结果写到 <code>valE</code> 中，<strong>至于为什么左边是 <code>valB/0</code>，右边是 <code>valA/valC/8/-8</code>，主要是考虑所有指令后，为了最大程度上复用电路的主意；</strong></li>
+<li><strong><code>valE &#x3C;- valB ifun valA</code></strong>：表示按 <code>ifun</code> 选择，将 <code>valB</code>、<code>valA</code> 运算后赋给 <code>valE</code>（显然这个表达式是专门为了 <code>opq</code> 指令的）；</li>
+<li><strong><code>Set CC</code></strong>：根据运算结果设置 Condition Codes，在 Y86-64 中，只有 <code>opq</code> 可以使用；</li>
+<li><strong><code>Cnd &#x3C;- Cond(CC, ifun)</code></strong>：表示按 <code>ifun</code> 预期条件、<code>CC</code> 当前条件，将是否应该进行的 Condition Flag 赋给 <code>Cnd</code>；</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>Memory：<strong>向内存中读 / 写数据</strong>；</p>
+<blockquote>
+<p>该步允许使用的 微架构内容 如下：</p>
+<p>值（<code>var</code>）：</p>
+<ul>
+<li><strong><code>valM</code></strong>：约定俗成用于<strong>存放从内存中取出的值</strong>；</li>
+<li><strong><code>valA / valE / valP</code></strong>：根据代码逻辑可能会用到的 <code>var</code>（也是考虑所有指令后，为了最大程度上复用电路的主意）；</li>
+</ul>
+<p>表达式（<code>exp</code>）：</p>
+<ul>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><mi>r</mi><mi>M</mi><mo>←</mo><msub><mi>M</mi><mi>x</mi></msub><mo stretchy="false">[</mo><mi>v</mi><mi>a</mi><mi>r</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">varM \leftarrow M_x[var]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">]</span></span></span></span></strong>：表示以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">var</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 的值为地址，从 Memory 中取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> bytes 数据放入 <code>varM</code> 中；</li>
+<li><strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>x</mi></msub><mo stretchy="false">[</mo><mi>v</mi><mi>a</mi><msub><mi>r</mi><mn>2</mn></msub><mo stretchy="false">]</mo><mo>←</mo><mi>v</mi><mi>a</mi><msub><mi>r</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">M_x[var_2]\leftarrow var_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></strong>：表示将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><msub><mi>r</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">var_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中的数据放入到 以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>a</mi><msub><mi>r</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">var_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为地址、长度为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> bytes 的内存中；</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>Write Back：<strong>向寄存器写入数据</strong>；</p>
+<blockquote>
+<p>该步允许使用的 微架构内容 如下：</p>
+<p>值（<code>var</code>）：</p>
+<ul>
+<li><strong><code>varE / varM</code></strong>：根据代码逻辑可能会用到的 <code>var</code>（也是考虑所有指令后，为了最大程度上复用电路的主意）；</li>
+<li><strong><code>rA / rB</code></strong>：本步想要写入寄存器，必须要用到寄存器 ID 值；</li>
+<li><strong><code>Cnd</code></strong>：可能会根据 Condition Flag 进行不同动作（例如 <code>cmovXX</code> 类指令）；</li>
+<li><strong><code>%rsp</code></strong>：本步允许直接使用此符号指代该寄存器；</li>
+</ul>
+<p>表达式（<code>exp</code>）：</p>
+<ul>
+<li>
+<p><strong><code>R[rA/rB/%rsp] &#x3C;- valE/valM</code></strong>：将指定位置的值赋给指定的寄存器；</p>
+</li>
+<li>
+<p><strong><code>Cnd ? exp : -</code></strong>：根据 Condition Flag 决定是否执行 本步允许的表达式 <code>exp</code>；</p>
+</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>PC Update：<strong>更新 PC</strong>；</p>
+<blockquote>
+<p>该步允许使用的 微架构内容 如下：</p>
+<p>值（<code>var</code>）：</p>
+<ul>
+<li><strong><code>valP / valC / valM</code></strong>：根据代码逻辑可能会用到的 <code>var</code>（也是考虑所有指令后，为了最大程度上复用电路的主意）；</li>
+<li><strong><code>PC</code></strong>：本步的目的就是改变它；</li>
+<li><strong><code>Cnd</code></strong>：可能会用 Condition Flag 决定赋给 <code>PC</code> 的内容（例如 <code>jXX</code> 类指令）；</li>
+</ul>
+<p>表达式（<code>exp</code>）：</p>
+<ul>
+<li><strong><code>PC &#x3C;- var</code></strong>：将各种本步允许的 <code>var</code> 传给 <code>PC</code>；</li>
+<li><strong><code>PC &#x3C;- Cnd ? valC : valP</code></strong>：根据 Condition Flag 决定将何种 <code>var</code> 赋给 <code>PC</code>；</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+<h3 id="963-describe-assembly-with-framework">9.6.3 Describe Assembly with Framework</h3>
+<p>有了上面的知识，我们可以把各个指令对应的微架构过程描述出来了。</p>
+<p><code>rrmovq rA, rB</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 2</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[rA]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- 0 + valA	// Save line in Write Back (We shouldn't add "valB &#x3C;- R[rA]")</span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[rB] &#x3C;- valE	// No valA in Write Back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>cmovXX rA, rB</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 2</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[rA]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- 0 + valA	// Save line in Write Back (We can't add "valB &#x3C;- R[rA]")</span></span>
+<span class="line"><span>Cnd &#x3C;- Cond(CC, ifun)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>Cnd ? R[rB] &#x3C;- valE : -	// No valA in Write Back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>irmovq V, rB</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valC &#x3C;- M8[PC + 2]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 10</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- 0 + valC	// Save line in Write Back</span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[rB] &#x3C;- valE	// No valC in Write Back</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>rmmovq rA, D(rB)</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valC &#x3C;- M8[PC + 2]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 10</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[rA]</span></span>
+<span class="line"><span>valB &#x3C;- R[rB]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB + valC</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>M8[valE] &#x3C;- valA</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>mrmovq D(rB), rA</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valC &#x3C;- M8[PC + 2]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 10</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valB &#x3C;- R[rB]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB + valC</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>valM &#x3C;- M8[valE]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[rA] &#x3C;- valM</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>opq rA, rB</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 2</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[rA]</span></span>
+<span class="line"><span>valB &#x3C;- R[rB]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB ifun valA</span></span>
+<span class="line"><span>Set CC</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[rB] &#x3C;- valE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>jXX Dest</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>valC &#x3C;- M8[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 9</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>Cnd &#x3C;- Cond(CC, ifun)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>NONE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>Cnd ? PC &#x3C;- valC : valP</span></span></code></pre>
+<p><code>call Dest</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>valC &#x3C;- M8[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 9</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valB &#x3C;- R[%rsp]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB + -8</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>M8[valE] &#x3C;- valP</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[%rsp] &#x3C;- valE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valC</span></span></code></pre>
+<p><code>ret</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[%rsp]  // Save line in Memory</span></span>
+<span class="line"><span>valB &#x3C;- R[%rsp]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB + 8</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>valM &#x3C;- M8[valA]	// No valB in Memory</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[%rsp] &#x3C;- valE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valM</span></span></code></pre>
+<p><code>pushq rA</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 2</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[rA]</span></span>
+<span class="line"><span>valB &#x3C;- R[%rsp]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB + -8</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>M8[valE] &#x3C;- valA</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[%rsp] &#x3C;- valE</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<p><code>popq rA</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Fetch</span></span>
+<span class="line"><span>icode:ifun &#x3C;- M1[PC]</span></span>
+<span class="line"><span>rA:rB &#x3C;- M1[PC + 1]</span></span>
+<span class="line"><span>valP &#x3C;- PC + 2</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Decode</span></span>
+<span class="line"><span>valA &#x3C;- R[%rsp]	// save line in Memory</span></span>
+<span class="line"><span>valB &#x3C;- R[%rsp]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Execute</span></span>
+<span class="line"><span>valE &#x3C;- valB + 8</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Memory</span></span>
+<span class="line"><span>valM &#x3C;- M8[valA]	// No valB in Memory</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Write Back</span></span>
+<span class="line"><span>R[%rsp] &#x3C;- valE</span></span>
+<span class="line"><span>R[rA] &#x3C;- valM</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># PC Update</span></span>
+<span class="line"><span>PC &#x3C;- valP</span></span></code></pre>
+<hr>
+<p>其中有几个要点需要着重掌握：</p>
+<ul>
+<li>
+<p>Memory 中化简了 <code>valB</code>，Write Back 中化简了 <code>valA</code> 和 <code>valC</code>；</p>
+</li>
+<li>
+<p><code>popq</code> 的 Write Back Stage 要保证 <code>R[rA] &#x3C;- valM</code> 在 <code>R[%rsp] &#x3C;- valE</code> 之后执行并覆盖；</p>
+</li>
+<li>
+<p>电路的结果是充满管线之间的，<strong>但是只有时钟上升延才会被写入</strong>；</p>
+<blockquote>
+<p>这能解释为什么在 <code>opq rA, rB</code> 的 Execute Stage 中，前一步的运算不会影响到 <code>Set CC</code>：<strong>一个汇编指令执行在一个时钟周期内，一定不会相互影响</strong>。</p>
+</blockquote>
+</li>
+</ul>
+<p>再总结一下以上各个 Stage 实际用到的值情况：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogABIAPt1mq1CopSOiqAgBEBuJaQAARXDkAAD+8NH+W9+D9i/bioU4JDK8AKLV+MS4gAAA" alt="" width="1320" height="736" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8b570504da86e5a88e74f4785157364bcb4ae8cdef77ca4c28c6c41a30f8d152.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogABIAPt1mq1CopSOiqAgBEBuJaQAARXDkAAD+8NH+W9+D9i/bioU4JDK8AKLV+MS4gAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1320/736"><noscript><img src="https://cdn.sjtuxhw.top/images/8b570504da86e5a88e74f4785157364bcb4ae8cdef77ca4c28c6c41a30f8d152.webp" alt="" width="1320" height="736" loading="lazy"></noscript>
+<h3 id="964-advantages--disadvantages">9.6.4 Advantages &#x26; Disadvantages</h3>
+<ul>
+<li>简单，容易实现；</li>
+<li>指令无法设计复杂，否则耽误其他指令时间（快指令 等 慢指令）；</li>
+<li>电路 propagate 需要时间，导致时钟周期无法很快，进而注定了 SEQ 处理器的速度不会很快（前 stage 等 后 stage）；</li>
+</ul>
+<h2 id="97-principles-of-pipeline">9.7 Principles of Pipeline</h2>
+<p>Some Ideas:</p>
+<ul>
+<li>Multi-Stage Design：和串行处理器的思路一样，分多个独立的 Stage 完成一个 Process；</li>
+<li>Move objects through stages <strong>in sequence</strong>；</li>
+<li>At any given times, <strong>multiple objects being processed</strong>；</li>
+</ul>
+<p>我们定义：</p>
+<ul>
+<li>
+<p>从头至尾执行一条指令所需的时间（不讨论 capacity），称为这条指令的 <strong>延迟（latency）</strong>；</p>
+</li>
+<li>
+<p>单位时间内完成指令的数量（讨论了 capacity），称这个流水线的 <strong>吞吐量（throughput）</strong>，通常的计算方法是 1 / 时钟周期长度 / 承载量（这里 “时钟周期长度” 会受到流水线分级方法的影响）；</p>
+<blockquote>
+<p>吞吐量常用单位是 <code>GIPS</code>（每秒千兆条），可以用每 1 ns 内执行的指令数量进行计算。</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="971-time-analysis-seq">9.7.1 Time Analysis: SEQ</h3>
+<p>从之前的串行处理器开始讨论，一条指令执行的耗时情况如下：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAwCdASogAAoAPt1cp0y3JSOiMAgC4BuJZQAAetE44LAAAP7w0httwGYLbbgywbhRxRUyp0IaZAAA" alt="" width="595" height="182" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7777491975b87155c271ca6c5a9dca5815ca82ba54fe3e1c31e04b00db06b49d.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAwCdASogAAoAPt1cp0y3JSOiMAgC4BuJZQAAetE44LAAAP7w0httwGYLbbgywbhRxRUyp0IaZAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:595/182"><noscript><img src="https://cdn.sjtuxhw.top/images/7777491975b87155c271ca6c5a9dca5815ca82ba54fe3e1c31e04b00db06b49d.webp" alt="" width="595" height="182" loading="lazy"></noscript>
+<ul>
+<li>组合逻辑电路在输入后，等到电路稳定需要 300 ps（记作 “<strong>Computation Delay</strong>”）；</li>
+<li>时钟上升沿到达后，需要 20 ps 才能确保写入 registers（记作 “<strong>Save Delay</strong>”）；</li>
+</ul>
+<p><strong>因此这种情况下，每个时钟周期至少 320 ps</strong>；</p>
+<h3 id="972-time-analysis-n-way-pipelined">9.7.2 Time Analysis: N-Way-Pipelined</h3>
+<p>我们考虑如下流水线的思想，将组合逻辑电路拆成多个 stage，以便使用流水线：</p>
+<img src="data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASogABEAPt1kqFAopSOxKAqqIBuJZwDI1BEcjco5+HIhYgAA/u3BrDbEDvVTpG93HfTHP99u9ThDCW+HMO3MBMPQNO/7QQAQAAA=" alt="" width="624" height="333" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/27b41ec00f613f13f894d6f4b952b8473bd54811175a5accbf5ae7cd8d3fd8a8.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASogABEAPt1kqFAopSOxKAqqIBuJZwDI1BEcjco5+HIhYgAA/u3BrDbEDvVTpG93HfTHP99u9ThDCW+HMO3MBMPQNO/7QQAQAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:624/333"><noscript><img src="https://cdn.sjtuxhw.top/images/27b41ec00f613f13f894d6f4b952b8473bd54811175a5accbf5ae7cd8d3fd8a8.webp" alt="" width="624" height="333" loading="lazy"></noscript>
+<p>如果将组合逻辑电路按照流水线的 ideas，变为 <strong>3-Way Pipelined</strong>：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACQAwCdASogAAkAPt1ep00opSOiMAgBEBuJZwDE2CHgO352gEX4AP7wITbeYLEGhtto9FTBrVdkAA==" alt="" width="635" height="171" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/1b4cb5293ef157ae345c1816655b7de49fe5a59a1978f46ea63f59f2e99972b8.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACQAwCdASogAAkAPt1ep00opSOiMAgBEBuJZwDE2CHgO352gEX4AP7wITbeYLEGhtto9FTBrVdkAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:635/171"><noscript><img src="https://cdn.sjtuxhw.top/images/1b4cb5293ef157ae345c1816655b7de49fe5a59a1978f46ea63f59f2e99972b8.webp" alt="" width="635" height="171" loading="lazy"></noscript>
+<ul>
+<li>
+<p>将组合逻辑电路拆分为 3 个独立的 stage（每个 stage 平均 latency 100 ps）；</p>
+</li>
+<li>
+<p>虽然 latency <strong>略微增长</strong>（由于寄存器状态切换的时间开销）：360 ps，但 Throughput 提升了；</p>
+</li>
+<li>
+<p><strong>因为根据流水线思想，在一个 operation 穿过一个 stage 后，其他部分就空闲下来，并且状态已经进入中间状态 registers，因此下一条指令可以立即进入</strong>；</p>
+<img src="data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABwBACdASogABwAPt1epk0opSOiMAgBEBuJZwAAUqA8BcrKo+P7ZLBqAwnAAAD+84K0WLrwu6rMy6rpn5Dx2n+JCEOSyTZ0Xai7I3XCTYrQAAAA" alt="" width="549" height="474" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8a6fe812f921e0761a24ba5ceb21afd85d0e78ee8743e14d4b8257cf8969abc4.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABwBACdASogABwAPt1epk0opSOiMAgBEBuJZwAAUqA8BcrKo+P7ZLBqAwnAAAD+84K0WLrwu6rMy6rpn5Dx2n+JCEOSyTZ0Xai7I3XCTYrQAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:549/474"><noscript><img src="https://cdn.sjtuxhw.top/images/8a6fe812f921e0761a24ba5ceb21afd85d0e78ee8743e14d4b8257cf8969abc4.webp" alt="" width="549" height="474" loading="lazy"></noscript>
+</li>
+</ul>
+<h4 id="limitation-1-nonuniform-delays">Limitation 1: Nonuniform Delays</h4>
+<p><strong>但是，我们没有考虑一个重要问题：逻辑电路划分为 stage 后，每个 stage 的 Delay 时长不一致（Nonuniform Delays）。</strong></p>
+<p>这个时候，有些耗时短的 stage 就要等待耗时长的 stage，例如：</p>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASogAA8APt1cqUyopSQiMAgBEBuJZQAAW/DqBuH8pRNefksAAP7wIoodv14cV+aFO/5I7q6wF61+1nOfgAA=" alt="" width="620" height="298" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/9a3aed542c6631d7f55cd25f285f35ce66f992c3da474a6f0701ab145d66f8bb.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASogAA8APt1cqUyopSQiMAgBEBuJZQAAW/DqBuH8pRNefksAAP7wIoodv14cV+aFO/5I7q6wF61+1nOfgAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:620/298"><noscript><img src="https://cdn.sjtuxhw.top/images/9a3aed542c6631d7f55cd25f285f35ce66f992c3da474a6f0701ab145d66f8bb.webp" alt="" width="620" height="298" loading="lazy"></noscript>
+<p>这样我们考虑几个问题：</p>
+<p>根据组合逻辑电路的设计，有些部分是无法继续切分的，这就告诉我们无法无限向下切分 stage。假设有一种设计如下，各个部分不能继续切分：</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAgCdASogAAkAPt1apkyopSOiMAgBEBuJZwAAivIAAP7wvwOoJ6i6ZTD/4djjscwQ6ywoAAA=" alt="" width="454" height="132" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/5d8b9b5f9cd1192ab4ac073fd8fa2ba9297a7d1503f921ed0b5d07a9295a3e4f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAgCdASogAAkAPt1apkyopSOiMAgBEBuJZwAAivIAAP7wvwOoJ6i6ZTD/4djjscwQ6ywoAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:454/132"><noscript><img src="https://cdn.sjtuxhw.top/images/5d8b9b5f9cd1192ab4ac073fd8fa2ba9297a7d1503f921ed0b5d07a9295a3e4f.webp" alt="" width="454" height="132" loading="lazy"></noscript>
+<p>那么，考虑不同 stage 数量下的 CPU 情况：</p>
+<ul>
+<li>当 stage 数量为 2 时，最好的划分方法是 <code>A B C | D E F</code>，这个时候总 <code>latency = 190 * 2 ps = 380 ps</code>，<code>throughput = 1 / 190 * 1000 GIPS = 5.26 GIPS </code>；</li>
+<li>当 stage 数量为 3 时，最好的划分方法是 <code>A B | C D | E F</code>，这个时候总 <code>latency = 130 * 3 ps = 390 ps</code>，<code>throughput = 1 / 130 * 1000 GIPS = 7.69 GIPS</code>；</li>
+<li>当 stage 数量为 4 时，最好的划分方法是 <code>A | B C | D | E F</code>，这个时候总 <code>latency = 110 * 4 ps = 440 ps</code>，<code>throughput = 1 / 110 * 1000 GIPS = 9.09 GIPS</code>；</li>
+<li>当 stage 数量为 5 时，最好的划分方法是 <code>A | B | C | D | E F</code>，这个时候总 <code>latency = 100 * 5 ps = 500 ps</code>，<code>throughput = 1 / 100 * 1000 GIPS = 10 GIPS</code>；</li>
+<li>当 stage 数量大于 5 时，<code>throughput</code> 不可能比 5 个 stage 更好了，因为最大不可分割的单元已经达到 80 ps 了，意味着再增加 stage，不仅不会提升 throughput，还会延长 latency；</li>
+</ul>
+<p>于是我们能得到结论：</p>
+<ul>
+<li>最大的 throughput 不一定是在最大的 Stage 切分数取得，<strong>而是取决于 最大的、不可分割的部分耗时 + 寄存器状态写入的 latency</strong>；</li>
+</ul>
+<h4 id="limitation-2-register-overhead">Limitation 2: Register Overhead</h4>
+<p>另外，当我们将过程切分成更多的 stage 后，loading registers 所占的时长比例愈发的大，这是我们所不希望的。</p>
+<h4 id="limitation-3-data-dependency--data-hazard">Limitation 3: Data Dependency &#x26; Data Hazard</h4>
+<p>既然使用流水线，就不可避免要考虑前后 stage 的依赖问题，例如 <strong>前一条指令的结果是后一条指令的运算数（数据依赖）、前一条指令决定后一条指令的执行位置（控制依赖）</strong>。</p>
+<p>对于数据依赖而言：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$50</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">addq %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rbx</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">mrmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">100</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rbx</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">), %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span></span></code></pre>
+<p>因此，这三条指令在流水线上的时间顺序必须是这样的，才能保证运算结果的正确性：</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAwCdASogAAcAPt1apkyopSOiMAgBEBuJZQC7ACHwza48ahIAAP7qzxDevnTCCpdP6vpQwV9SK6+mf4AAAA==" alt="" width="470" height="100" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e4fcf5cf38e82daeb1952b2c7ae4667f3dd674dadd52fb10833ad7023137f87f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAwCdASogAAcAPt1apkyopSOiMAgBEBuJZQC7ACHwza48ahIAAP7qzxDevnTCCpdP6vpQwV9SK6+mf4AAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:470/100"><noscript><img src="https://cdn.sjtuxhw.top/images/e4fcf5cf38e82daeb1952b2c7ae4667f3dd674dadd52fb10833ad7023137f87f.webp" alt="" width="470" height="100" loading="lazy"></noscript>
+<p>但是，这样又没法使用流水线，因此可以采用 <strong>中间插入其他指令</strong> 的方式缓解这种问题，具体会在实现的时候进一步讨论：</p>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABQAgCdASogAAwAAwBSJYgC7AEN9zzYrgpHD5AA/vUPOOeLC9SvLwtgmeq/ImGzdyEljl+IKzeXB4bgpVi0dhzQAAA=" alt="" width="339" height="132" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7d0e1e65dff8cf6d87a15aa3322da94e0d5224461c11351728e28eb79d2ed0e9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABQAgCdASogAAwAAwBSJYgC7AEN9zzYrgpHD5AA/vUPOOeLC9SvLwtgmeq/ImGzdyEljl+IKzeXB4bgpVi0dhzQAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:339/132"><noscript><img src="https://cdn.sjtuxhw.top/images/7d0e1e65dff8cf6d87a15aa3322da94e0d5224461c11351728e28eb79d2ed0e9.webp" alt="" width="339" height="132" loading="lazy"></noscript>
+<h4 id="limitation-4-control-dependency">Limitation 4: Control Dependency</h4>
+<p>同样，对于控制依赖：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">loop</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	subq %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rbx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	jne</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> targ</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	jmp</span><span style="color:#A0111F;--shiki-dark:#FF9492"> loop</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">targ:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	halt</span></span></code></pre>
+<p>于是，我们分析了实现流水线的优势、可能遇到的问题。接下来我们会在实现的介绍中，依次解决上面的几个顾虑。</p>
+<h2 id="98-pipeline-implementation">9.8 Pipeline Implementation</h2>
+<p>首先同样，根据前人的经验，我们作出如下强调：</p>
+<ul>
+<li>
+<p>SEQ+ Implementations：<strong>将 <code>PC Update</code> Stage 的工作移动到 Fetch Stage（根据上一条指令的寄存器结果得到当前指令的 PC）</strong>，而 PC 不再存在一个真实寄存器中，因为只需要根据上一条指令的寄存器状态就能计算 next PC（变成了组合逻辑电路）。<strong>至此形成经典 5 级流水线的逻辑电路基础</strong>；</p>
+<blockquote>
+<p>New Fetch:</p>
+<ul>
+<li>Select current PC;</li>
+<li>Read instruction;</li>
+<li>Compute incremented PC.</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>Naïve PIPE Implementation：先忽略 Control / Data Hazard，只用 <code>nop</code> 解决；</p>
+</li>
+<li>
+<p>Pipeline Feedback</p>
+</li>
+</ul>
+<h3 id="981-hardware">9.8.1 Hardware</h3>
+<img src="data:image/webp;base64,UklGRrwBAABXRUJQVlA4WAoAAAAQAAAAFgAAHwAAQUxQSDMBAAANf6AoABkIufTP5LWzREQk+Ep/tSE52x5HUn71LqgGK9UavFENBDAmAUw+qHDqua2vwnOc5sSdDEjFxRXR/3i1++f/fVV4n2bFSt7TetTGBrHVcpmjfwzmsPLiyRDTdiS6hmVZW+8/yHDlli0LHfXZLaKgwaj6kQuIWdXBEAc2JANCFX4LkMcLD9zSCACPcw2AnLFhzsTM6kofmyhq3GK1gR2MWwERJXALdqKhEJNHD7HFfDhKB9QmlrLK1NNe/f4hlqt94z5zxHh79SJ7dxaJY1nsaYuRMxOT2dFRZx4UzlD1TYfkBTb9loyNMX82P9lOgePuSecvh+2vjwROmNm6/Pw9idVjgi332vTptipzcjPqnUUBTq5avZFUVB9R9IhBzE+j37JCcctbenu0TXllAPcEAFZQOCBiAAAAsAQAnQEqFwAgAC6lbrdboyioqIiApEs4AAYr8fbjkpl2dWn5HEs117l1g+z/AADNhn0HD22fR4L3vep/q8MQe4ZQgioUqFw60AtnkyEvCTn97yMZJRUqFG6SIQcxNGwgAAA=" alt="" width="1280" height="1791" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/58d145a1b682d77374a3fd8f9f14ad4b017e0bbe0bdc2529c7b9fa83cf040a28.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRrwBAABXRUJQVlA4WAoAAAAQAAAAFgAAHwAAQUxQSDMBAAANf6AoABkIufTP5LWzREQk+Ep/tSE52x5HUn71LqgGK9UavFENBDAmAUw+qHDqua2vwnOc5sSdDEjFxRXR/3i1++f/fVV4n2bFSt7TetTGBrHVcpmjfwzmsPLiyRDTdiS6hmVZW+8/yHDlli0LHfXZLaKgwaj6kQuIWdXBEAc2JANCFX4LkMcLD9zSCACPcw2AnLFhzsTM6kofmyhq3GK1gR2MWwERJXALdqKhEJNHD7HFfDhKB9QmlrLK1NNe/f4hlqt94z5zxHh79SJ7dxaJY1nsaYuRMxOT2dFRZx4UzlD1TYfkBTb9loyNMX82P9lOgePuSecvh+2vjwROmNm6/Pw9idVjgi332vTptipzcjPqnUUBTq5avZFUVB9R9IhBzE+j37JCcctbenu0TXllAPcEAFZQOCBiAAAAsAQAnQEqFwAgAC6lbrdboyioqIiApEs4AAYr8fbjkpl2dWn5HEs117l1g+z/AADNhn0HD22fR4L3vep/q8MQe4ZQgioUqFw60AtnkyEvCTn97yMZJRUqFG6SIQcxNGwgAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1280/1791"><noscript><img src="https://cdn.sjtuxhw.top/images/58d145a1b682d77374a3fd8f9f14ad4b017e0bbe0bdc2529c7b9fa83cf040a28.webp" alt="" width="1280" height="1791" loading="lazy"></noscript>
+<p>有几点值得注意；</p>
+<ul>
+<li>
+<p>和 SEQ Implementation 不一样，每个 stage 间多了要保存的<strong>状态寄存器</strong>；</p>
+</li>
+<li>
+<p>小写字母前缀表示当前 stage 阶段由控制逻辑块生成的数据，大写字母前缀表示流水线寄存器的一个字段（从上个 stage 接受的数据）；</p>
+<p>例如：<code>D_stat</code> 表示 Decode Stage 接受上个阶段的状态输入值，<code>m_valA</code> 表示 Memory Stage 计算出的 <code>valA</code> 值；</p>
+</li>
+<li>
+<p>Fetch 部分增加了 <strong>用于猜测下一条指令的寄存器 <code>predPC</code></strong>；</p>
+</li>
+<li>
+<p>Decode 部分增加了 <code>Select A</code> 部件，原因是：</p>
+<ul>
+<li>现象：只有 call 指令会在 memory 阶段用到 <code>valP</code>，只有 jump 指令会在 execute 阶段用到 <code>valP</code>（准确说是“携带”）。这两种指令都不需要用到寄存器 A；<strong>还有一点是我们已经将 PC Update 转移到 Fetch 中，在 Fetch 阶段本身就有 Predict PC 部件。这样 <code>valP</code> 在其他场合也不需要传播到 Fetch 阶段之外的场合去</strong>；</li>
+<li>作用：减少控制信号和寄存器的数目。即可以将这两个控制信号合并。</li>
+</ul>
+</li>
+</ul>
+<p>那么这个 implementation 是如何解决 Data / Control Hazard 的？</p>
+<h3 id="982-resolve-data-hazard-data-forwarding--stalling">9.8.2 Resolve Data Hazard: Data Forwarding &#x26; Stalling</h3>
+<p>首先对于 Data Hazard，主要的问题是：<strong>Read-after-write</strong>（write 在 read 后面则不会出现问题）。</p>
+<p>可能引发这个问题的指令有：<code>opq</code>、<code>ir/rr/mr/rm movq</code>、<code>popq</code>。</p>
+<p>例如对这样几条汇编而言：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># demo-h0.ys</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x000</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x00a</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x014</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:addq %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x016</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:halt</span></span></code></pre>
+<p>直接考虑 5 个 stage 流水线形式进入会出现问题，如下左图：</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwBQCdASoeACAAPt1ep04opSOiMBgIARAbiWMAsOwQ78WOs5UZBdw+Lk1GNQPhQRGkAAD+8dtePUBy6LbqW/wc9WCa5AFhmDudJtf9Df/NoB8vi1Ucx7ZVLXAAAA==" alt="" width="738" height="781" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/71545030cf7f5e6c03b42e2a50bc80ffa615bdc1b0eb1df8b980bf7be894cba7.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwBQCdASoeACAAPt1ep04opSOiMBgIARAbiWMAsOwQ78WOs5UZBdw+Lk1GNQPhQRGkAAD+8dtePUBy6LbqW/wc9WCa5AFhmDudJtf9Df/NoB8vi1Ucx7ZVLXAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:738/781"><noscript><img src="https://cdn.sjtuxhw.top/images/71545030cf7f5e6c03b42e2a50bc80ffa615bdc1b0eb1df8b980bf7be894cba7.webp" alt="" width="738" height="781" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABwBACdASogABYAPsVSoEynpSMiN+gA8BiJZwDO7DJP/bn+vpo8vAnrg8W4AAD+9wgTDZlu26MPNQ3n1RrPqbRYR+qFbw6rxy6gDjvMP7o0shmwAAA=" alt="" width="1157" height="798" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0fb2c2ae1a9f74a78fc6bbaa06140ca00645e303b2de480d64f95d86c640f512.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABwBACdASogABYAPsVSoEynpSMiN+gA8BiJZwDO7DJP/bn+vpo8vAnrg8W4AAD+9wgTDZlu26MPNQ3n1RrPqbRYR+qFbw6rxy6gDjvMP7o0shmwAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1157/798"><noscript><img src="https://cdn.sjtuxhw.top/images/0fb2c2ae1a9f74a78fc6bbaa06140ca00645e303b2de480d64f95d86c640f512.webp" alt="" width="1157" height="798" loading="lazy"></noscript></div>
+<p>因为在第 3 条指令在 Decode 阶段会读取紧邻的前两条指令计算结果，而前两条指令此时正处于 Memory 和 Execute 阶段，都没有到 Write Back 阶段，这时存在 read-after-write dependency，读取数据一定是错误的。</p>
+<p><strong>第一种尝试方法是之前提到的 插入 <code>nop</code></strong>（Naïve Design）；</p>
+<p>一般如果 Fetch 读入一个改变下一个指令所用寄存器的指令，那么等到该指令更改寄存器位于 Write Back Stage，前后相差 3 个 stage，因此**在有 Data Hazard 的两指令间插入 3 个 <code>nop</code>**就能解决问题，如上右图。</p>
+<blockquote>
+<p>考虑一下，如果只插入 2 个 <code>nop</code>，那么第三条指令只能读到 <code>%rdx</code> 中正确的值，因为第二条指令还在 Write Back 阶段没有结束；</p>
+<p>如果只插入一个 <code>nop</code>，那么两个寄存器正确的值都读不到！</p>
+</blockquote>
+<p>虽然这种解决方法非常简单，可以由编译器、硬件处理器，甚至开发者来解决。但是弊端是 <strong>这会严重拖慢流水线速度</strong>。因此我们得想办法尽可能让底层硬件解决这个问题。</p>
+<hr>
+<p><strong>第二种尝试方法是 stalling（拖延住）</strong>；</p>
+<p>这种方法是在 CPU 执行指令时实时进行的，具体以例子说明。假设有个程序在 Y86-64 编译器上编译后长这样：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># demo-h2.ys</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x000</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x00a</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x014</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span><span style="color:#A0111F;--shiki-dark:#FF9492">nop</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 先考虑简单的情况，假设这中间有两条完全无关、不会出现 data dependency 的指令，</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x015</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span><span style="color:#A0111F;--shiki-dark:#FF9492">nop</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 我们假装它们就是 nop 来讨论</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# Bubble</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x016</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:addq %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x018</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:halt</span></span></code></pre>
+<p>我们根据上一种方法的分析可知，现在 <code>0x016</code> 位置上的指令仍然无法读到正确的 <code>%rax</code>，还需要再等一个 clock 才行。这个时候，我们在 <code>0x015</code> 和 <code>0x016</code> 之间插入一个 “Bubble”。</p>
+<p><strong>这个 Bubble 不会在汇编代码中出现，而是 CPU 进行了以下操作</strong>：</p>
+<ol>
+<li>向 <code>0x016</code> 指令（依赖未取得的指令）所在的 Stage（Decode）输入状态寄存器发送 Stalling 信号，<strong>暂停一个 clock 不允许被修改</strong>；</li>
+<li>在向 <code>0x016</code> 指令之前的所有 stage（这里只有 Fetch）的输入状态寄存器发送 Stalling 信号（<strong>防止后来的指令 “撞到” stalling 寄存器上消失</strong>）；</li>
+<li>由于 <code>0x016</code> 指令只是状态寄存器定住了，不正确的信号仍然会向前传递，因此 CPU 还要 <strong>将前进到 Execute Stage、但没来得及修改 CC 和 后继状态寄存器的错误指令的 <code>icode</code> 修改为 <code>1</code>，表示 <code>nop</code>，使它彻底失去作用</strong>；</li>
+</ol>
+<p>这种 “将其他指令的 <code>icode</code> 改为 <code>1</code> 使其成为 <code>nop</code>” 的动作所产生的不在汇编码上的 <code>nop</code> 就叫 bubble。</p>
+<p>这样从 <code>0x015</code> 后的所有指令都会暂停一个 clock，等待 <code>0x00a</code> 指令写入寄存器。</p>
+<p>这种方法只是将插入 <code>nop</code> 的工作移交给了硬件，没有解决速度上的问题。</p>
+<hr>
+<p><strong>第三种尝试方法是 data forwarding</strong>（利用 feedback paths 将后面的结果给到前面的 decode stage）；</p>
+<p>就是说，我们让最终结果未出现前，让正确 / 可能正确的值先通过传输线传递给读的 decode 阶段；这个方法能实现，主要是因为 <strong>能读到信号要早于写入信号</strong>（前者在一个 Clock 开始的一段时间后就可读到，而后者则需要这个 Clock 结束）。</p>
+<p>例如：</p>
+<ul>
+<li><code>irmovq</code> 在 Fetch 阶段就一定可以得到正确的值，后面的任意 stage 都能找到值；</li>
+<li><code>opq</code> 在 Execute 阶段后期一定可以得到正确的值，后面的任意 stage 都能找到值；</li>
+<li><code>ret</code> 在 Memory 阶段结束一定可以得到正确的值；</li>
+</ul>
+<blockquote>
+<p>但是 Feedback Paths 不会出现在 Fetch 阶段，因为太早了，后面的指令没进入 Decode 阶段前很难使用这个结果。</p>
+</blockquote>
+<p>一般用 feedback paths 去解决 data hazard，主要作用在 Decode 阶段，因为这个阶段才可能会用到没有写入的寄存器值。</p>
+<p>再考虑简单的情况，假设 <code>0x00a</code> 和 <code>0x016</code> 之间有两条无关的指令，就假设为 <code>nop</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># demo-h2.ys</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x000</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x00a</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:irmovq </span><span style="color:#023B95;--shiki-dark:#91CBFF">$3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x014</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span><span style="color:#A0111F;--shiki-dark:#FF9492">nop</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x015</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span><span style="color:#A0111F;--shiki-dark:#FF9492">nop</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x016</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:addq %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rdx</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x018</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:halt</span></span></code></pre>
+<p>这个时候 <code>%rdx</code> 能正确读到，如果我们把 Write Back 阶段的 <code>W_valE</code>（<code>0x00a</code> 的 Write Back Stage 状态寄存器值）通过 feedback path 将信息告诉 Decode Stage 呢？比如在这种情况下，我们把 <code>W_valE</code> 接给 <code>valB</code>，就能够读到正确的值了。</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACQBQCdASofACAAPsFOnkynpCKiN+gA8BgJQBUipmiN5QrNaefWz/WtGlES+Z/RocwOz5BgsAD+835iNubtABXwWw72X0Kar+RtqmyusnjEVp12SRxjXlLzH5DtgBMxy6xHnhMhK9KkIAAA" alt="" width="766" height="800" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f9c73f9becd334e13d7d1515f09b6cb3c59f094fadbbb3ad75a4528a6c379acd.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACQBQCdASofACAAPsFOnkynpCKiN+gA8BgJQBUipmiN5QrNaefWz/WtGlES+Z/RocwOz5BgsAD+835iNubtABXwWw72X0Kar+RtqmyusnjEVp12SRxjXlLzH5DtgBMxy6xHnhMhK9KkIAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:766/800"><noscript><img src="https://cdn.sjtuxhw.top/images/f9c73f9becd334e13d7d1515f09b6cb3c59f094fadbbb3ad75a4528a6c379acd.webp" alt="" width="766" height="800" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQBACdASoXACAAPt1orFEopaQiqAgBEBuJZQDDNBEcbk9bW5q/wwP/VMRYAP7x3mlnlY3pZ97lmmLwOF2IrhB4WaH6JjICvfOG+I5K7YkJP42/6rgoAJG9Umjh5HgA" alt="" width="350" height="483" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0040cf49276e8a3d35e21d528ca166cfe3a7d3ad97dc3199b03b91d48d5c0fd4.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQBACdASoXACAAPt1orFEopaQiqAgBEBuJZQDDNBEcbk9bW5q/wwP/VMRYAP7x3mlnlY3pZ97lmmLwOF2IrhB4WaH6JjICvfOG+I5K7YkJP42/6rgoAJG9Umjh5HgA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:350/483"><noscript><img src="https://cdn.sjtuxhw.top/images/0040cf49276e8a3d35e21d528ca166cfe3a7d3ad97dc3199b03b91d48d5c0fd4.webp" alt="" width="350" height="483" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQBACdASogAB8APt1ep02opSOiKA1REBuJQBOgAe0GdgdpjLUb9L0Du/qqWuEYgAD+79c3gePLHw07NLaa+oJcYf6xDm8II+pqp9wt1kDM0fAdST9FaVgAgKxeAAAA" alt="" width="764" height="739" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6f88133c7ef1a45d4348db3bdf588e31cd3dc880cbbb596657c971c934be636a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQBACdASogAB8APt1ep02opSOiKA1REBuJQBOgAe0GdgdpjLUb9L0Du/qqWuEYgAD+79c3gePLHw07NLaa+oJcYf6xDm8II+pqp9wt1kDM0fAdST9FaVgAgKxeAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:764/739"><noscript><img src="https://cdn.sjtuxhw.top/images/6f88133c7ef1a45d4348db3bdf588e31cd3dc880cbbb596657c971c934be636a.webp" alt="" width="764" height="739" loading="lazy"></noscript></div>
+<p>那我们乘胜追击，假设中间只空 1 个 <code>nop</code> 呢？这个时候产生 <code>%rax</code> 的值还在 Memory 阶段！没事，因为 <code>irmovq</code> 的结果在 Fetch 阶段就知道了嘛，我们把 <code>M_valE</code> 的值给它；</p>
+<p>然后另一个寄存器也无法获取正确的值，就类似上个情况的 “从 Write Back 阶段 <code>W_valE</code> 到 <code>valA</code>“ 接线就行。如上中图所示。</p>
+<p>太好了，更极限一点的话，<code>irmovq</code> 写和 <code>opq</code> 读指令不隔 <code>nop</code>，是否也能用 data forward 解决？</p>
+<p>同样是可以的：在上一条指令处于 Execute Stage 时，我们直接将运算结果 <code>e_valE</code> 给 <code>valB</code>。来的及吗？之前都是给状态寄存器（在 Clock 开始前就等待在外），这次给结果值（Clock 开始后一段时间才能稳定），**是来得及的。因为 Deocde 阶段可以等，直到这个 Clock 快结束才得到都是没问题的。**如上右图。</p>
+<blockquote>
+<p>更进一步考虑，假如上面的指令不是 <code>addq %rdx,%rax</code>，而是 <code>addq %rax, %rbx</code>（前两条指令也对应变），那么寄存器情况是不是一样能这么做？</p>
+</blockquote>
+<p>于是我们发现，只要多加几个 feedback paths，就能解决以 <code>irmovq</code> / <code>opq</code> 为首的 RAW-Dependency 问题，不需要插入 Bubble 或者 <code>nop</code>。我们将这个成功经验拓展到其他指令上，再总结一下：</p>
+<p>首先我们可以从这些位置提前得到寄存器的结果（Forwarding Sources）：</p>
+<ul>
+<li>
+<p>Execute Stage 的计算结果 <code>valE</code>（<code>e_valE</code>）；</p>
+<blockquote>
+<p><strong>不能比这个早，因为上面我们讨论 <code>irmovq</code> 只是一种情况，有些指令例如 <code>opq</code> 必须等到 Execute 结束才能拿到正确的值</strong>。</p>
+</blockquote>
+</li>
+<li>
+<p>Memory Stage 的状态寄存器 <code>valE</code>、<code>valM</code>（<code>M_valE</code>、<code>M_valM</code>）；</p>
+</li>
+<li>
+<p>Write Back Stage 的状态寄存器 <code>valE</code>、<code>valM</code>（<code>W_valE</code>、<code>W_valM</code>）；</p>
+</li>
+</ul>
+<p>其次，我们需要判断是否应该接受 forwarding data，即分情况选择 <code>valA</code>、<code>valB</code> 的来源。<strong>哪些情况应该和平常一样直接使用寄存器的值，哪些时候又应该选择 Forwarding Sources</strong>。</p>
+<p>为了分情况选择，我们向电路里加入了两个逻辑电路用于选择不同情况下 <code>valA</code> 和 <code>valB</code> 的取值，纠正 data hazard 问题：</p>
+<img src="data:image/webp;base64,UklGRroBAABXRUJQVlA4WAoAAAAQAAAAFgAAHwAAQUxQSCkBAAANuS5E9D80dBvZdm1H1GRGzN+X4ajRk0QffLux/Y22iRPA+37EBOTH3/zh8acHf3vrjZf8i8QE8MnwWgKvcHZgXMCHsrTjuYcyFqgtQRzLuKC/vJNlHgHHi9KzreVY2G2WcpFoYHbYlDDTWWN2LNZIRloik50NWnhqY2dPziZWRx4m5x5MQDDhKu2xxDE8zlbgGOYozWaSDGay2t6kfsvAgCIYhi5B0CoExDBmZKsAMWae50i2Z+x/EjmB0LpAM2zPtWCCFdNIF3lykISJ2Nkynh4XcgTZuuOIT99xuzr2WBVy7CBCHgR0S3oAtuY0F9PG/X1nc+5RGHIUutBGINgilMPOEWwMyVHa5o4s0q0tRxg9BDcW+X+TDwBmN8WwgsPknD2x6Zazhw0AVlA4IGoAAADQBACdASoXACAAPt1krE4opaSiKAqpEBuJZwAAjyLrNUbS8qCNb0ae8Gvq092zAADNhhG4+iCavDdXpIvo6XjaXB/gtCsM1ZQxXu/0Y4E6rmYL5UGON4QiVezSGraxzuerpTbm2bVedKAA" alt="" width="1331" height="1867" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8465d110c14cbf66025cd4e3115dedd731997902be3d2f555848fdf1d4930e20.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRroBAABXRUJQVlA4WAoAAAAQAAAAFgAAHwAAQUxQSCkBAAANuS5E9D80dBvZdm1H1GRGzN+X4ajRk0QffLux/Y22iRPA+37EBOTH3/zh8acHf3vrjZf8i8QE8MnwWgKvcHZgXMCHsrTjuYcyFqgtQRzLuKC/vJNlHgHHi9KzreVY2G2WcpFoYHbYlDDTWWN2LNZIRloik50NWnhqY2dPziZWRx4m5x5MQDDhKu2xxDE8zlbgGOYozWaSDGay2t6kfsvAgCIYhi5B0CoExDBmZKsAMWae50i2Z+x/EjmB0LpAM2zPtWCCFdNIF3lykISJ2Nkynh4XcgTZuuOIT99xuzr2WBVy7CBCHgR0S3oAtuY0F9PG/X1nc+5RGHIUutBGINgilMPOEWwMyVHa5o4s0q0tRxg9BDcW+X+TDwBmN8WwgsPknD2x6Zazhw0AVlA4IGoAAADQBACdASoXACAAPt1krE4opaSiKAqpEBuJZwAAjyLrNUbS8qCNb0ae8Gvq092zAADNhhG4+iCavDdXpIvo6XjaXB/gtCsM1ZQxXu/0Y4E6rmYL5UGON4QiVezSGraxzuerpTbm2bVedKAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1331/1867"><noscript><img src="https://cdn.sjtuxhw.top/images/8465d110c14cbf66025cd4e3115dedd731997902be3d2f555848fdf1d4930e20.webp" alt="" width="1331" height="1867" loading="lazy"></noscript>
+<p>这种 data forwarding 方法看似解决了问题，并且无需使用 bubble 和 <code>nop</code>，但是它还是没有考虑完全。</p>
+<p>我们上面讨论的情况 “以 <code>irmovq</code> 写、<code>opq</code> 读为首的 RAW-Dependency” 有个前提是，<strong>直接相邻的两个存在 data dependency 的指令，所使用的有依赖的数据产生阶段不能晚于 Execute Stage</strong>，因为直接相邻说明只间隔了一个 stage。</p>
+<p>那么可能构成 data dependency 的指令中（<code>opq</code>、<code>ir/rr/mr/rm movq</code>、<code>popq</code>），有一类是没法在 Execute Stage结束前拿到结果：<strong>从 memory 中取值的 <code>mrmovq</code>、<code>popq</code></strong>。它们必定要等到 Memory Stage 结束才能取到值！</p>
+<p>我们将 “在取 Memory 后，立即使用此值” 的行为称作 “Load / Use Hazard”，这种情况使用 Data Forward 是无法纠正寄存器的读错误。<strong>我们必须要借助前面介绍的 Bubble 让这种连续 Load / Use 分开一个 Cycle</strong>。</p>
+<hr>
+<p>于是，Y86-64 针对 Data Hazard 的解决方法总结如下：</p>
+<ul>
+<li>对于一般的连续两条指令（分开的就更好办）数据依赖，我们可以直接使用 Data Forwarding 设计的 Feedback Paths，选择正确的值就能纠正；</li>
+<li>对于 Load / Use Hazard（连续的从内存读、使用），我们需要在使用 Data Forwarding 的同时，<strong>向 Execute 阶段插入一个 Bubble（同时要将 Decode 和 Fetch stall 住一个 Clock 防止指令损失），以将 Load 和 Use 指令分开一个 Cycle</strong>；这两种方式结合的方法就叫 load interlock（加载互锁）。</li>
+</ul>
+<h3 id="983-resolve-control-hazard-part-ⅰ-predicting-the-pc">9.8.3 Resolve Control Hazard Part Ⅰ: Predicting the PC</h3>
+<p>其次，针对 Control Hazard 的解决方案也是 <strong>Feedback Paths</strong>。根据指令的特点，有几种数据能决定 next PC：</p>
+<ul>
+<li>Next Instruction for most cases（<code>valP</code>，一定可以预测正确）；</li>
+<li>Call destination（<code>valC</code>，一定可以预测正确）；</li>
+<li>Branch information，由有条件的 <code>jmp</code> 指令触发，<strong>可能预测正确</strong>；</li>
+<li>Return point，由 <code>ret</code> 指令触发，地址位于内存，<strong>几乎一定不可预测</strong>；</li>
+</ul>
+<p><strong>所以可以根据这些寄存器中的值进行预先推测，猜测可能下一步可能的指令地址</strong>。</p>
+<blockquote>
+<p>由于上一条指令在 Fetch 之后就要读下一条指令了，所以猜测的可靠性不能保证。</p>
+<p>如果猜测错误，就需要<strong>恢复到猜测前的状态</strong>（如何实现？后面提及）。</p>
+</blockquote>
+<p>对应这几种数据的特点和成功率，我们相应的有<strong>猜测策略</strong>：</p>
+<ul>
+<li>
+<p>对于前两种情况而言，我们直接选择 Fetch 阶段得到的或者计算出的 <code>valC / valP</code>，一定不会出错；</p>
+</li>
+<li>
+<p>对于 Conditional Jumps，<strong>我们总是猜测可能是寄存器 <code>valC</code> 中的地址（即赌本次跳转条件一定成立）</strong>。</p>
+<blockquote>
+<p>为什么？原因有 2 条：</p>
+<ol>
+<li>因为大量数据统计在 60% 的情况下的条件是成立的（Unconditional 和 Conditional Jump 只是 <code>ifun</code> 的区别；还有 <code>while</code>、<code>for</code> 循环翻译成的 <code>jmp</code> 跳转的概率更大）；</li>
+<li>携带 <code>valP</code> 和 <code>valC</code> 的电路设计的复杂程度不一样。人们发现选择 <code>valC</code> 时电路更简单；</li>
+</ol>
+<p><strong>也可以通过一些数据分析的手段来精确这个过程</strong>；</p>
+</blockquote>
+<p>另外，我们还需要知道这次猜测是否正确，如果猜测错误还需要进行恢复。我们可以将 <code>M_Cnd</code>（Memory stage 计算得出的 Cnd flag）、<code>M_valA</code>（Memory 阶段<strong>存储的 <code>valP</code></strong>，因为有 Select A 所以放在这里）两个值通过 Feedback Paths 回接给 Select PC，让它判断是否该相信 <code>predPC</code>；</p>
+</li>
+<li>
+<p>对于 Return 而言，几乎一定无法预测，那么就彻底不预测，也就是不使用 Predict PC，和其他情况一样默认 <code>valP</code>；</p>
+<p>最终的纠错阶段就是真正的返回地址被取出的时候（Write Back state registers）；</p>
+</li>
+</ul>
+<p>现在，我们根据猜测策略，将各种情况下 Next PC 的猜测值全部汇总到 Select PC 原件，让这个逻辑电路根据情况判断正确的下一条指令是什么，如下图。</p>
+<img src="data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQBACdASogABMAPtlYqEyoJSQiMBgMAQAbCWcAAC54RNlsPP5fqwCVSK6gqTgA/vO8T7PtfyFwVh0mT1agC3WeUhCb3ZD7xV5XeYdzsaSkpDQAAAA=" alt="" width="583" height="353" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b3a943948135b6b6bbec4a3dd645f1a770d4356f0746f1d5652cfbc1866088aa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQBACdASogABMAPtlYqEyoJSQiMBgMAQAbCWcAAC54RNlsPP5fqwCVSK6gqTgA/vO8T7PtfyFwVh0mT1agC3WeUhCb3ZD7xV5XeYdzsaSkpDQAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:583/353"><noscript><img src="https://cdn.sjtuxhw.top/images/b3a943948135b6b6bbec4a3dd645f1a770d4356f0746f1d5652cfbc1866088aa.webp" alt="" width="583" height="353" loading="lazy"></noscript>
+<h3 id="984-resolve-control-hazard-part-ⅱ-fix-wrong-predictions">9.8.4 Resolve Control Hazard Part Ⅱ: Fix Wrong Predictions</h3>
+<p>但是有个问题，我们按照上一节的猜测策略暂时得到了可能的下一条指令的执行位置，我们又如何在得到结果后发现、修复错误的猜测结果呢？</p>
+<p><code>ret</code> 指令的结果数据在 Memory 结束、Write Back 状态寄存器才能知道，<code>jmp</code> 类指令的结果数据也要在 Execute 结束、Memory 状态寄存器才能知道。这两种指令紧邻的下一条指令在 Fetch 时（哪怕有 Data Forward）也没法得知结果，怎么办？</p>
+<p>根据猜测策略，<code>jmp</code> 直接先猜测按照 <code>valC</code> 跳转，但是检查 <code>M_Cnd</code> 时，<code>jmp</code> 已经向前前进了 2 个 Stage 了（Fetch Finish -> Execute Finish），如果 <code>M_Cnd</code> 指示符合跳转条件，那么继续执行没有问题，但是如果出错，应该怎么办？**我们发现检查 <code>M_Cnd</code> 的时候，中间两个指令分别在 Decode 起点、Execute 起点，还有下一条指令刚要进入 Fetch 阶段 —— 即便 <code>jmp</code> 错误，当前也并没有产生影响（如更改 CC、写入下一个 stage 的状态寄存器）。**因此很好解决：</p>
+<p><code>jmp</code> 如果发现 <code>M_Cnd</code> 指示不应该跳转，说明预测错误，立即进行以下措施：</p>
+<ol>
+<li>由于 <code>jmp</code> 以后的错误指令只有两条（位于 Decode 和 Execute 开始阶段），并且没产生影响，只需要在时钟上升沿时将它们的 <code>icode</code> 改为 <code>1</code>（<code>nop</code>），就能解决错误执行的问题；</li>
+<li>同样是上升沿阶段，将 <code>M_Cnd</code> 给到 Fetch 阶段，这个时候 Fetch 阶段就能读到正确的下一条指令；</li>
+</ol>
+<p><strong>所以就算 <code>jmp</code> 预测错误，有了上面的措施，也就浪费 2 个 Cycles 而已，不会造成执行语义错误</strong>！</p>
+<p>再来看 <code>ret</code> 的跳转错误如何修复。</p>
+<p>根据策略，<code>ret</code> 不会做猜测（一般行为遵从 Predict PC 拿到的 <code>valP</code>），直接接着这条指令向下读。但是 <code>ret</code> 和 <code>jmp</code> 不一样，不能按照原来 feedback paths 解决，因为 <code>ret</code> 拿到结果 <code>W_valM</code> <strong>要到 Memory Stage 结束，而这个时候 <code>ret</code> 向前前进了 3 个 Stage，紧跟 <code>ret</code> 的指令 Execute 已经执行结束 —— 也就是说，错误的指令改变了 CC 和后续状态寄存器，这是不允许的！</strong></p>
+<blockquote>
+<p>你可能会问，我们能不能早一点拿到 <code>valM</code>，比如 <code>m_valM</code>？不行，因为 <code>m_valM</code> 产生在 Clock 很后面的阶段（尤其是从内存读），Clock 时钟来不及。</p>
+</blockquote>
+<p>因此，我们只能采取 <strong>填充 3 个 Bubbles</strong> 的方法，避免出现错误：</p>
+<ul>
+<li>
+<p>当 CPU 检测到 <code>ret</code> 指令结束 Fetch、进入 Decode Stage 时，<strong>立即向 Fetch Stage 发送 Stalling 信号，不允许 Fetch Stage 的状态寄存器被写入</strong>；</p>
+<blockquote>
+<p>为什么处理 <code>ret</code> 需要把 Fetch Stage Stall 住？因为任由 fetch stage 向下取的话，可能取到非法指令，改变了状态（stat）信息，给后面增添判断的麻烦，所以索性 stall 住。</p>
+</blockquote>
+</li>
+<li>
+<p>将输出到 Decode Stage 的 <code>icode</code> 改为 <code>nop</code> 的；</p>
+</li>
+<li>
+<p>重复以上两个措施共 3 个 Cycles，直至 <code>ret</code> 结束 Memory Stage；</p>
+</li>
+</ul>
+<p>这样，当 <code>ret</code> 结束 Memory Stage 时，时钟上升延会推动正确的返回地址数据到 Write Back Stage 的状态寄存器 <code>W_valM</code> 中，此时利用 Select PC，在 Fetch 阶段就能读到正确的下一条指令的地址了。</p>
+<p>所以，无论如何，<code>ret</code> 后面总是要被 CPU 追加 3 个 bubble 的空隙。</p>
+<p>综上，根据我们的<strong>猜测策略 和 修复措施</strong>，Select PC 的工作逻辑应该是这样的：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>int f_PC = [</span></span>
+<span class="line"><span>#mispredicted branch. Fetch at incremented PC</span></span>
+<span class="line"><span>	  M_icode == IJXX &#x26;&#x26; !M_Cnd : M_valA;</span></span>
+<span class="line"><span>#completion of RET instruciton</span></span>
+<span class="line"><span>	  W_icode == IRET : W_valM;</span></span>
+<span class="line"><span>#default: Use predicted value of PC</span></span>
+<span class="line"><span>	  1: F_predPC</span></span>
+<span class="line"><span>];</span></span></code></pre>
+<ul>
+<li>当我们发现之前一条指令是 <code>jmp</code> 类，并且条件有效时，选 <code>M_valA</code>（即原封不动的 <code>valP</code> 值）；</li>
+<li>当我们发现之前一条指令是 <code>ret</code> 时，意味着 Memory 结束、发送给 Write Back 的状态寄存器才是正确的地址（<code>W_valM</code>）；</li>
+<li>其他的情况选择 <code>F_predPC</code>（也就是 Fetch 阶段自己算好的 <code>valP</code>）。</li>
+</ul>
+<hr>
+<p>最后，总结一下 Y86-64 是如何解决 Control Hazard 的问题的：</p>
+<ul>
+<li>对于一般指令（不含 <code>jmp</code>、<code>call</code>、<code>ret</code>），只要让 Select PC 默认读 <code>valP</code>（在 Fetch 阶段就计算好的）就行，此后也无需检查、不存在 Wasted Cycles，因为下一条指令的位置一定是正确的；</li>
+<li>对于 <code>call</code> 指令，只要将 Select PC 默认读 <code>valC</code>（在 Fetch 阶段就读到的）就行，此后也无需检查、不存在 Wasted Cycles，因为下一条指令的位置一定是正确的；</li>
+<li>对于 <code>jmp</code> 指令，读到时默认跳转 <code>valC</code>，继续执行，但在 2 个 Cycles 后检查 <code>M_Cnd</code>，正确就什么都不做，不正确就将中间两条错误指令改为 <code>nop</code>，Fetch 阶段自动会读入正确地址。这种情况总共浪费 2 个 Cycles；</li>
+<li>对于 <code>ret</code> 指令，读到时不作猜测，默认 <code>valP</code>，但是当 <code>ret</code> 进入 Decode Stage 时，Stalling Fetch Stage，并且将传给 Decode 的指令的 <code>icode</code> 改为 <code>nop</code> 的，持续 3 个 Cycles。这样 Fetch 就能通过 <code>W_valM</code> 读到正确的下一条地址。这种情况一定浪费 3 个 Cycles；</li>
+</ul>
+<h3 id="985-exception-handling-in-pipeline">9.8.5 Exception Handling in Pipeline</h3>
+<p>在之前的章节，我们介绍了 x86-64 的 Exception Control Flow，它是 OS 与硬件配合改变执行流的动作。</p>
+<p>如果在 SEQ 设计中，我们只需更改 PC 寄存器即可。但是在 Pipeline 设计中，我们需要清理一些寄存器的值、某些 stage 的状态寄存器，才能转到指定的 ECF 地址。主要的步骤如下：</p>
+<ol>
+<li>打断当前程序执行流；</li>
+<li>根据出现的事件，填入 Exception Table Base Register，找到 Exception Table 对应的 Exception Handler 地址，跳入新的执行流；</li>
+<li>（可能）回到原来的执行流；</li>
+</ol>
+<p>我们这里先只考虑 <strong>同步异常（Synchronous Exceptions）</strong>。</p>
+<p>那么可能导致同步异常的硬件层面原因有：</p>
+<ul>
+<li><code>halt</code> 指令；</li>
+<li>指令请求错误的指令地址 / 数据地址；</li>
+<li>非法指令；</li>
+</ul>
+<p>为了处理问题，我们还要讨论错误可能发现的位置：</p>
+<ul>
+<li>能在 Fetch Stage 检测的 Exceptions：
+<ul>
+<li><code>jmp $-1</code>：<code>jmp</code> 非法地址；</li>
+<li><code>.byte 0xFF</code>：非法指令；</li>
+<li><code>halt</code>：程序终止；</li>
+</ul>
+</li>
+<li>能在 Memory Stage 检测的 Exceptions：
+<ul>
+<li><code>rmmovq %rax, 0x10000000000(%rax)</code>：非法内存地址；</li>
+</ul>
+</li>
+</ul>
+<p>但是，pipeline 的设计导致一些奇怪的情况：</p>
+<p><strong>Situation 1. 异常检测顺序倒置</strong>：代码的执行流中两个错误，但是后一条错误发现时间（Fetch Stage）在前一条错误发现时间（Memory Stage）之前。导致后一条指令会先报错；</p>
+<p><strong>Situation 2. 不应该触发的异常</strong>：异常的代码不在程序执行流内（例如 halt 以后不全是 0，有没擦干净的乱码；或者 <code>jmp</code> 的另一个不会执行的分支），但是 CPU 仍然可能读入并报错；</p>
+<p>你可能会想，我们要模仿 SEQ，<strong>先检测到错误没事，只要我们在这条指令完全结束后（该指令到 Write Back Stage 结束）再报出错误，就能避免上面两种情况的发生</strong>。但这样做可能引发另一类问题：</p>
+<p><strong>Situation 3. 异常指令的 Side Effect</strong>：错误指令和正常指令一起在流水线中向上传播，可能会导致 CC 被错误地修改（例如<strong>在错误指令后面的指令不应该被执行，但是它仍然更改了 CC</strong>，这会影响 Dump 的数据）；</p>
+<p>综合以上的情况，我们总结出了解决方案：</p>
+<ul>
+<li>
+<p>类比 Program Status，<strong>在每个 stage 的状态（除了 fetch）寄存器中加入 <code>stat</code> 寄存器，表示当前指令的执行情况。<code>AOK</code> 表示指令正常，<code>ADR</code> 表示指令访问错误地址，<code>HTL</code> 表示 <code>halt</code> 终止指令（方便阻止 <code>halt</code> 以后的指令的执行），<code>INS</code> 表示非法指令</strong>；</p>
+</li>
+<li>
+<p>Fetch Stage 或 Memory Stage 如果能检测出错误，那么就设置到下一个阶段的 <code>stat</code> 寄存器；其余阶段（<code>Decode</code>、<code>Execute</code>）直接传递 <code>stat</code> 寄存器；</p>
+<p>即：当异常出现时，仅仅设置状态寄存器（stat），其他正常；</p>
+</li>
+<li>
+<p>如果异常到达 Memory 阶段，则为了防止错误指令影响状态寄存器或 CC，进行以下措施：</p>
+<ol>
+<li>
+<p>对于非法指令，接下来向 Memory 阶段插 bubbles：即对于非法的内存操作，不允许写入内存；</p>
+</li>
+<li>
+<p>立即关闭之后的 Execute 阶段写入 CC；</p>
+</li>
+</ol>
+</li>
+<li>
+<p>如果异常到达 Write Back 阶段，则将该阶段 stall 住，抛出错误（只有在 Write-Back 阶段被触发，保证异常触发的顺序）。</p>
+<blockquote>
+<p>检查 <code>W_stall</code> 的条件，只需要检查 <code>W_stat</code> 就行，不需要管 <code>m_stat</code>；</p>
+</blockquote>
+</li>
+<li>
+<p>最后打断当前执行流：</p>
+<ol>
+<li>将 next PC 值 / 触发异常的指令 PC 压入栈中（通常和 exception <code>stat</code> 一起传递）；</li>
+<li>使用事先固定在 ISA 中的 Exception Handler Address 跳转到 handler 中执行。</li>
+</ol>
+</li>
+</ul>
+<h3 id="985-final-implementation">9.8.5 Final Implementation</h3>
+<p>我们将前几节的 Pipeline 设计的思想和注意要点结合起来，考虑设计一个 Y86-64 pipeline 处理器的最终版本。</p>
+<h3 id="986-performance-analysis-metrics">9.8.6 Performance Analysis: Metrics</h3>
+<ul>
+<li>
+<p>Clock Rate</p>
+</li>
+<li>
+<p>CPI (Cycles per instruction): On average, how many clock cycles does each instruction require?</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mi>P</mi><mi>I</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>C</mi><mi>I</mi></mfrac></mstyle><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi>I</mi><mo>+</mo><mi>B</mi></mrow><mi>I</mi></mfrac></mstyle><mo>=</mo><mn>1</mn><mo>+</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>B</mi><mi>I</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">CPI=\dfrac{C}{I}=\dfrac{I+B}{I}=1+\dfrac{B}{I}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 表示时钟 cycle 数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span> 为在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 个时钟 cycles 下执行的指令数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> 为在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span> 个时钟 cycles 下插入的 bubble 数（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>B</mi><mo>+</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">C=B+I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span>）；如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">LP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">MP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">RP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 分别代表 Load/Use Hazard、Misprediction Hazard、Return Hazard <strong>平均一条指令中出现的次数</strong>，那么：</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>B</mi><mi>I</mi></mfrac></mstyle><mo>=</mo><mi>L</mi><mi>P</mi><mo>+</mo><mi>M</mi><mi>P</mi><mo>+</mo><mi>R</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">\dfrac{B}{I}=LP+MP+RP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">L</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span></span>
+</li>
+</ul>
+<p>比如我们利用 Metrics 的指引进行优化：Speculation Execution in Fetch Logic；</p>
+<p>考虑 PIPE CPU 的关键路径：</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASogAAwAPt1apkyopSOiMAgBEBuJZWDrAClHvNTEAAD+8dlKM9Qe7U0ZfwLZ0V8UFkrKNAc/f9AUAAAA" alt="" width="481" height="186" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b804cada463b0387aea0335eb312022151a2ff1cc761a62e806163af69062856.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASogAAwAPt1apkyopSOiMAgBEBuJZWDrAClHvNTEAAD+8dlKM9Qe7U0ZfwLZ0V8UFkrKNAc/f9AUAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:481/186"><noscript><img src="https://cdn.sjtuxhw.top/images/b804cada463b0387aea0335eb312022151a2ff1cc761a62e806163af69062856.webp" alt="" width="481" height="186" loading="lazy"></noscript>
+<p>我们发现 increment 阶段是关键路径上较大的部分，它要等待 regids、valC 结果，然后执行 64-bits 的加法运算（最多 +10），所以我们可以先将前 60 bits 的数据 +1（同时保留不加、+1 的数据），然后另一部分仅仅是 4 bits 数的相加，这样可以节省串行进位加法所耗费的时间，如下图所示：</p>
+<img src="data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQBACdASogABQAPt1epkyopSOisAgBEBuJZQAAW+uXqImR5h88CagTRATFW2UEAAD+9NMZudyKo+JLGRnXM3+G0gaqlbIicAAAAA==" alt="" width="655" height="419" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/85456adf1c00a49f452c1a0f7ce4b16cd8dee3d81fbf9827b59f398caceac3d6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQBACdASogABQAPt1epkyopSOisAgBEBuJZQAAW+uXqImR5h88CagTRATFW2UEAAD+9NMZudyKo+JLGRnXM3+G0gaqlbIicAAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:655/419"><noscript><img src="https://cdn.sjtuxhw.top/images/85456adf1c00a49f452c1a0f7ce4b16cd8dee3d81fbf9827b59f398caceac3d6.webp" alt="" width="655" height="419" loading="lazy"></noscript>
+<p>这样指令总体的速度都会快上一些。</p></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="ZS0rR6" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-7699dec6-a842-4e47-bea2-d5fb8458682b&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

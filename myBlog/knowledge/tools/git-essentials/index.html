@@ -1,0 +1,627 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="从工作区和暂存区到分支合并与远程协作"><meta property="article:published_time" content="2026-08-03T08:29:46.034Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/git-essentials/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Git Essentials · SSRVodka's Blog"><meta property="og:description" content="从工作区和暂存区到分支合并与远程协作"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/git-essentials/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Git Essentials","headline":"Git Essentials","description":"从工作区和暂存区到分支合并与远程协作","url":"https://blog.sjtuxhw.top/knowledge/tools/git-essentials/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.034Z"}</script><title>Git Essentials · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.034Z">Aug 3, 2026</time></div><h1>Git Essentials</h1><p class="page-intro">从工作区和暂存区到分支合并与远程协作</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Git/">Git</a></li><li><a href="/tags/Programming/">Programming</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/Git</p><ol><li><a href="/knowledge/tools/git-essentials/" aria-current="page">Git Essentials</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FGit">Git</a> / Git Essentials</nav><div class="prose"><p>[TOC]</p>
+<h2 id="chapter-0-the-history-of-version-control-systems">Chapter 0. The history of version control systems</h2>
+<ul>
+<li>
+<p>Local Version Control Systems</p>
+<blockquote>
+<p>downsides: It is easy to forget which directory you’re in and accidentally write to the wrong file or copy over files you don’t mean to.</p>
+</blockquote>
+</li>
+<li>
+<p>Centralized Version Control Systems</p>
+<blockquote>
+<p>downsides:</p>
+<ol>
+<li>
+<p>the single point of failure that the centralized server represents</p>
+</li>
+<li>
+<p>if the hard disk the central database is on becomes corrupted, and  proper backups haven’t been kept, you lose absolutely everything (Local VCSs suffer from this same problem)</p>
+</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>Distributed Version Control Systems (such as Git, Mercurial, Bazaar or Darcs)</p>
+</li>
+</ul>
+<h2 id="chapter-1-basic-concepts">Chapter 1. Basic concepts</h2>
+<h3 id="11-some-concepts-of-the-git">1.1 Some concepts of the Git</h3>
+<ul>
+<li>
+<p>How do snapshots record differences?</p>
+<ul>
+<li>
+<p>Other VCS: <strong>delta-based version control</strong> (store information as a list of file-based changes);</p>
+<img src="data:image/webp;base64,UklGRi4BAABXRUJQVlA4WAoAAAAQAAAAHwAACwAAQUxQSLIAAAANuS5E9D80kmLbdm0l/w/IQjgikEIrZ0TMK2DW7u+aAo6AJyBiAibg/Q9++uWeCpIMA9KDWh+NP3x0hwUYvyPUJ7BTcG0b3yBIO05LwAaQY3LLmGUAUyTBESG18LIdAWxNsX/ss2RGCEulIhEQLgnpzGEDxiRWAvbcANtEztRAris0zTufBGyymXtrYju6zQ7RCQ7OyaIrZ/TkXjAsuCMG9t8h2QJezXZqL712RIQDMxYtVlA4IFYAAADQAwCdASogAAwAPt1kqU2opaQiMAgBEBuJaACdACIJL2G5s4+x8gAA/rIRMx1ZB6/vssv+Nw4YT7qKx9kwixRzIuMdg8djcZtYu0SbZ7g2oayIewAAAA==" alt="" width="800" height="310" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/fb17420ffeffb582b9bd876fb0dd27e6e7be617731f85ddf41f476732da28d53.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRi4BAABXRUJQVlA4WAoAAAAQAAAAHwAACwAAQUxQSLIAAAANuS5E9D80kmLbdm0l/w/IQjgikEIrZ0TMK2DW7u+aAo6AJyBiAibg/Q9++uWeCpIMA9KDWh+NP3x0hwUYvyPUJ7BTcG0b3yBIO05LwAaQY3LLmGUAUyTBESG18LIdAWxNsX/ss2RGCEulIhEQLgnpzGEDxiRWAvbcANtEztRAris0zTufBGyymXtrYju6zQ7RCQ7OyaIrZ/TkXjAsuCMG9t8h2QJezXZqL712RIQDMxYtVlA4IFYAAADQAwCdASogAAwAPt1kqU2opaQiMAgBEBuJaACdACIJL2G5s4+x8gAA/rIRMx1ZB6/vssv+Nw4YT7qKx9kwixRzIuMdg8djcZtYu0SbZ7g2oayIewAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/310"><noscript><img src="https://cdn.sjtuxhw.top/images/fb17420ffeffb582b9bd876fb0dd27e6e7be617731f85ddf41f476732da28d53.webp" alt="" width="800" height="310" loading="lazy"></noscript>
+</li>
+<li>
+<p>Git: takes a picture of what all your files look like at that moment and stores a reference to that snapshot. (if files have not changed, Git doesn’t store the file again, just a <strong>link</strong> to the previous identical file it has already stored)</p>
+<img src="data:image/webp;base64,UklGRvwAAABXRUJQVlA4WAoAAAAQAAAAHwAACwAAQUxQSJcAAAABuTJE9D80cGrbdq38WH0yeMK/n5yRsJ6ANX7q7lgCngeaiAmYgMe8eDa9WlLXVtwY1pOJ/RR7x5jnHrCvEqoMRDVS4EpUEhSliGAmtMM+SILiy4FAYp2hPQIFkAgY8nkmJD4HGIgZnxMgv/jbrSzDr0LIzBD4Z29JGCCBmSHYBQoSIAlJkkzhDJX8rcCtPcWXhkH4RSMFAFZQOCA+AAAAsAMAnQEqIAAMAD7dXKdMqKUjojAIARAbiWQArAAh11xcHTmpPUAA/pFxbC62C/P49tNlmrqHSthPeUcAAAA=" alt="" width="800" height="305" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/04864ad8a7f6d3d94c6ab26057a1624ae8d244fced7bbbf28c0ad5b3661c3da6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRvwAAABXRUJQVlA4WAoAAAAQAAAAHwAACwAAQUxQSJcAAAABuTJE9D80cGrbdq38WH0yeMK/n5yRsJ6ANX7q7lgCngeaiAmYgMe8eDa9WlLXVtwY1pOJ/RR7x5jnHrCvEqoMRDVS4EpUEhSliGAmtMM+SILiy4FAYp2hPQIFkAgY8nkmJD4HGIgZnxMgv/jbrSzDr0LIzBD4Z29JGCCBmSHYBQoSIAlJkkzhDJX8rcCtPcWXhkH4RSMFAFZQOCA+AAAAsAMAnQEqIAAMAD7dXKdMqKUjojAIARAbiWQArAAh11xcHTmpPUAA/pFxbC62C/P49tNlmrqHSthPeUcAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/305"><noscript><img src="https://cdn.sjtuxhw.top/images/04864ad8a7f6d3d94c6ab26057a1624ae8d244fced7bbbf28c0ad5b3661c3da6.webp" alt="" width="800" height="305" loading="lazy"></noscript>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Local operation</strong></p>
+<blockquote>
+<p>**Nearly Every Operation Is Local ! **</p>
+<ol>
+<li>to browse the history of the project (in local database);</li>
+<li>see the changes introduced between the current version of a file and the file a month ago (do a local difference calculation);</li>
+<li>do a little work and <strong>commit offline or off VPN</strong> (upload when online);</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>Integrity (For using SHA-1 hash)</p>
+<blockquote>
+<p>Everything in Git is checksummed before it is stored.</p>
+<p><strong>- it’s impossible to change the contents of any file or directory without Git knowing about it.</strong></p>
+</blockquote>
+</li>
+<li>
+<p><em>Add</em> but never <em>erase/modify</em> in repository</p>
+</li>
+</ul>
+<h3 id="12-working-states-important">1.2 <strong>Working states [IMPORTANT]</strong></h3>
+<blockquote>
+<p>Git has three main states that your files can reside in: <strong>modified</strong>, <strong>staged</strong>, and <strong>committed</strong></p>
+<ul>
+<li>Modified means that you have changed the file but have not committed it to your database yet.</li>
+<li>Staged means that you have marked a modified file in its current version to go into your next commit snapshot.</li>
+<li>Committed means that the data is safely stored in your local database.</li>
+</ul>
+<img src="data:image/webp;base64,UklGRtwBAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSAwBAAANuYzof2jotratWs9kZuYiXYFrcLX4MzYxbwFTy/HS+nJK/VIrYgLy4w/+tj/94ucfbjrddtcd1/XHJ58dPX0/Ozv1+OLn8Ze8d8s1K+vm0gkyIJ1TvnoKqWyLgd4QYCFY5DevqJ6PZJnUjmyLnK/+eAdb3V92BOw5Ixwb5zvl3LfQ1iwZ8USJf1pYz1d8S6mQP+2Y9BwJ2SqF+x5TlJBwoO0cAzgfXp2BDDZipIjRKXPfaYABGBC6dXSuAeMYCArIWDqhccwQnWqncYtpCh0QA/g/54Mwjh6dCIMxV7pzgZnFGBFxG9BpVw3bYA4cJQyHRR0uDkxhOAbDFXDATJ0yB1uj0U0Px0QonTMDVlA4IKoAAACQBACdASogABIAPt1cpE0opSMiMBgMARAbiWIAuwAlqKvgQZbgpB9jsyobARwAqsv7C43L+CQi41/UyEnH80XHmcb//BZcvibYM4rgReXMr8ReDsSdNRNA2PVZt474HTJSGQM1uhx37ev+lTMVg4fPx+bhOTwv4ul/XDDGlf/nRD3z9//4Ef//zOvF6Z0xSXMVHWFk+p6DUI/7ofb3pf7obLoyseRAT2oAAA==" alt="" width="800" height="441" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d61c92dcbd4f1d103158d7bee1e41b85fc93458fd146e4cf13017efa69649788.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRtwBAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSAwBAAANuYzof2jotratWs9kZuYiXYFrcLX4MzYxbwFTy/HS+nJK/VIrYgLy4w/+tj/94ucfbjrddtcd1/XHJ58dPX0/Ozv1+OLn8Ze8d8s1K+vm0gkyIJ1TvnoKqWyLgd4QYCFY5DevqJ6PZJnUjmyLnK/+eAdb3V92BOw5Ixwb5zvl3LfQ1iwZ8USJf1pYz1d8S6mQP+2Y9BwJ2SqF+x5TlJBwoO0cAzgfXp2BDDZipIjRKXPfaYABGBC6dXSuAeMYCArIWDqhccwQnWqncYtpCh0QA/g/54Mwjh6dCIMxV7pzgZnFGBFxG9BpVw3bYA4cJQyHRR0uDkxhOAbDFXDATJ0yB1uj0U0Px0QonTMDVlA4IKoAAACQBACdASogABIAPt1cpE0opSMiMBgMARAbiWIAuwAlqKvgQZbgpB9jsyobARwAqsv7C43L+CQi41/UyEnH80XHmcb//BZcvibYM4rgReXMr8ReDsSdNRNA2PVZt474HTJSGQM1uhx37ev+lTMVg4fPx+bhOTwv4ul/XDDGlf/nRD3z9//4Ef//zOvF6Z0xSXMVHWFk+p6DUI/7ofb3pf7obLoyseRAT2oAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/441"><noscript><img src="https://cdn.sjtuxhw.top/images/d61c92dcbd4f1d103158d7bee1e41b85fc93458fd146e4cf13017efa69649788.webp" alt="" width="800" height="441" loading="lazy"></noscript>
+<p><strong>总结</strong></p>
+<p>工作区：放置从数据库中被取出的、在磁盘上供用户修改和使用的 文件；</p>
+<p>中转地（staging area）：储存在Git目录中，即将进入下一个commit的选中的部分文件；</p>
+<p>Git储存库（repository）：储存元数据、objects数据库的区域，通常 <code>clone</code> 操作也放置在这里；</p>
+<p><strong>正确使用Git的流程</strong></p>
+<ol>
+<li>在工作区编辑项目文件；（modified）</li>
+<li>选出某些需要的features/需要进入next commit中的文件，加入中转地；（staged）</li>
+<li>commit（执行此操作时提交中转地中的文件作为一个commit（或者说一个snapshot），永久存于Git储存库中）；（committed）</li>
+</ol>
+</blockquote>
+<h3 id="13-git-command-line-settings-linux">1.3 Git command line settings (Linux)</h3>
+<ol>
+<li>
+<p>Git 程序配置文件位置：<code>/etc/gitconfig (系统全局设置)</code>、<code>~/.gitconfig 或 ~/.config/git/config (用户个性化设置，针对某个用户的全局设置，使用--global参数指定)</code>、<code>[current repository PATH]/.git/config (项目个性化设置，针对某个用户项目的局部设置，使用--local指定)</code></p>
+</li>
+<li>
+<p>级别最接近用户级的，最有效（局部设置与全局设置冲突时，服从局部设置）</p>
+</li>
+<li>
+<p>检查Git当前所有设置及其定义的位置：<code>git config --list --show-origin</code></p>
+</li>
+<li>
+<p>检查Git当前所有设置：<code>git config --list</code></p>
+</li>
+<li>
+<p><strong>一些建议</strong></p>
+<ul>
+<li>
+<p>安装git后，立即设置 “用户全局设定” 的用户名、邮箱，因为这是git commit 所有项目的目标地址（关联github）<code>git config --global user.name "xxx" &#x26;&#x26; git config --global user.email xxx@xxx.com</code></p>
+</li>
+<li>
+<p>设置Git默认打开的系统编辑器 <code>git config --global core.editor [PATH/NAME, e.g., vim]</code></p>
+</li>
+<li>
+<p>设置默认的新的储存库（主分支）的名字 <code>git config --global init.defaultBranch main</code></p>
+<blockquote>
+<p>同样的，如果某个项目需要特殊指定，那么就在项目局部设置中执行设置操作</p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ol>
+<h2 id="chapter-2-git-basic-commands">Chapter 2. Git basic commands</h2>
+<h3 id="21-manipulate-a-git-repository">2.1 Manipulate a git repository</h3>
+<ol>
+<li>
+<p>创建Git存储库</p>
+<blockquote>
+<ol>
+<li>
+<p>You can take a local directory that is currently <strong>not under version control</strong>, and turn it into a Git repository, or</p>
+</li>
+<li>
+<p>You can <em>clone</em> an existing Git repository from elsewhere.</p>
+</li>
+</ol>
+</blockquote>
+<ul>
+<li>
+<p>从存在的非版本控制目录创建：命令行切换到该目录下，输入<code>git init</code></p>
+<blockquote>
+<p>当前目录下会产生一个子目录<code>.git/</code>，其中记录这个存储库的框架，不包含任何被追踪的项目；</p>
+<p>可以使用<code>git add [FILENAME]</code>将文件（建议放在这个目录下再进行）放入staging area（跳过追踪，下面详述），并使用<code>git commit -m ["DESCRIPTION"]</code>提交生成一个主分支下的commit节点</p>
+</blockquote>
+</li>
+<li>
+<p>从存在的存储库中创建（一般是别人的，位于服务器上的，也可以是自己的），输入<code>git clone &#x3C;url> [new dirName]</code></p>
+<blockquote>
+<p>以URL=<a href="https://github.com/libgit2/libgit2">https://github.com/libgit2/libgit2</a> 为例，在当前目录下会生成一个子目录<code>.git/</code>和子目录<code>libgit2/</code>，后者包含原来存储库中所有内容，并且内容处于 工作区，并且属于你的master分支。</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>更改Git存储库、更改项目状态</p>
+<blockquote>
+<p>Each file in your working directory can be in one of two states: <strong>tracked</strong> or <strong>untracked</strong>.</p>
+<img src="data:image/webp;base64,UklGRlYBAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSN4AAAANuS5E9D80clvbdm1F/n+gB2qhcoryHtqYBxcxtfFmacXoSD/CE6GICYjrr7nvnkdOnLvk38Wvu254/cRlV7w/9tBt338d+HfqzCG+fZ+r3nDEx+apTytus9bCbFj/FxjX/G6D1ewUWrt2wYLE9btTtFLoXnGjq8wubyZLKDJlcKKRTibCK2gRhtm/qK3CZCUSLjpOFaEI7JFxMrvCK0ccLFZI2JVCmhVc1EGaQq0tY1P0d2ttSaEKtlBLq6Wy23RsStNCcXBCIWVwAUxgMimMVNGpFKwTtKkzWTMA2gBWUDggUgAAABADAJ0BKiAADQA+3VyoTSilJCIwCAEQG4loALDsAqk0YAD+5+kiTC+toLBPcWumTEYnCJU7CKCKf8U/ln68c5z2F1cZwOKC2T/D9JZw7sAAAAA=" alt="" width="800" height="330" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7cb20961aa6b9c301b9b16ba39f64321e8df8ba0fed4b9399ce02ef5792f58f9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlYBAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSN4AAAANuS5E9D80clvbdm1F/n+gB2qhcoryHtqYBxcxtfFmacXoSD/CE6GICYjrr7nvnkdOnLvk38Wvu254/cRlV7w/9tBt338d+HfqzCG+fZ+r3nDEx+apTytus9bCbFj/FxjX/G6D1ewUWrt2wYLE9btTtFLoXnGjq8wubyZLKDJlcKKRTibCK2gRhtm/qK3CZCUSLjpOFaEI7JFxMrvCK0ccLFZI2JVCmhVc1EGaQq0tY1P0d2ttSaEKtlBLq6Wy23RsStNCcXBCIWVwAUxgMimMVNGpFKwTtKkzWTMA2gBWUDggUgAAABADAJ0BKiAADQA+3VyoTSilJCIwCAEQG4loALDsAqk0YAD+5+kiTC+toLBPcWumTEYnCJU7CKCKf8U/ln68c5z2F1cZwOKC2T/D9JZw7sAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/330"><noscript><img src="https://cdn.sjtuxhw.top/images/7cb20961aa6b9c301b9b16ba39f64321e8df8ba0fed4b9399ce02ef5792f58f9.webp" alt="" width="800" height="330" loading="lazy"></noscript>
+<ul>
+<li>
+<p>被追踪的文件一定是：上一个提交的snapshot中的文件，或者是在中转地的文件；</p>
+</li>
+<li>
+<p>未被追踪的文件是：上次snapshot中不含此文件，或者也没有staged过的文件，又或者被手动移除追踪属性（<strong>在工作区下自行新建一个文件，但没有任何操作时，也是未被追踪的文件</strong>）；</p>
+<p><strong>这样做的好处是，不会误添加不相关的文件进入项目</strong></p>
+</li>
+<li>
+<p>当刚clone完成一个存储库，其中所有文件都处于Unmodified阶段、工作区（working directory）；</p>
+</li>
+<li>
+<p>一旦更改了Unmodified状态的文件，该文件立即变为Modified状态（for SHA-1）；</p>
+</li>
+</ul>
+</blockquote>
+<ul>
+<li>
+<p>检查文件所属状态、所属分支（在存储库目录下）：<code>git status</code></p>
+<blockquote>
+<p>简短表述：<code>git status -s/--short</code></p>
+<p>Untracked: ??</p>
+<p>Modified: M</p>
+<p>Staged: A</p>
+<p>Modified &#x26; stage &#x26; modified later (未将更改再次写入staging area)：MM</p>
+</blockquote>
+</li>
+<li>
+<p>追踪Untracked状态文件，并添加进staging area（别问为什么不能加到其他状态中去，因为如果不commit的话，就没有必要追踪了啊）：<code>git add [PATH / FILENAME]</code></p>
+<blockquote>
+<p>若参数是 PATH，那么会递归地将该路径下所有文件加入staging area</p>
+</blockquote>
+</li>
+<li>
+<p>将Modified状态文件加入staging area（称为staging Modified files）：<code>git add [PATH / FILENAME]</code></p>
+<blockquote>
+<p><strong>注意：如果修改了staged文件，那么git仍会保留之前的staged的版本（提交时也会默认这个版本），除非将修改后的文件再次加入staging area</strong></p>
+<p>综合上面的和这个例子可知：</p>
+<ol>
+<li>git永远不会将用户不指定的文件加入到staging area中</li>
+<li>git不会将unmodified文件加入staging area，但在储存库的下一个commit中unmodified的文件仍然存在，只不过是个对上一次commit的内容的引用罢了。</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>添加需要git忽略的文件（比如程序日志、编译的中间文件，没必要上传到存储库中）：<strong>写<code>.gitignore</code>文件</strong></p>
+<blockquote>
+<p>使用场景列举：比如使用<code>git add . </code>来添加当前目录下所有文件（包括untracked、unmodified、modified的文件）到staging area中，但又不希望某些文件/目录被添加</p>
+<p>建议：在创建存储库后就写这个文件，以防提交不应该被提交的文件</p>
+<p>针对范围：此目录及其子目录（递归生效）</p>
+<p><strong><code>.gitignore</code>文件的语法规则</strong></p>
+<ul>
+<li>
+<p>注释<code>#</code></p>
+</li>
+<li>
+<p>glob patterns: 一种类似正则表达式的语句</p>
+<p><code>*</code>: 0~N个字符，<code>?</code>: 1个字符，<code>/**/</code>用于匹配任意中间目录的结构</p>
+</li>
+<li>
+<p>在每行的glob patterns前加<code>/</code>取消递归和递归查找生效</p>
+</li>
+<li>
+<p>在每行的glob patterns后加<code>/</code>说明前面的是目录</p>
+</li>
+<li>
+<p>否定忽略策略（和UNIX系统设置一样，优先级高于肯定）：在约束名前加上<code>!</code></p>
+</li>
+</ul>
+<p>示例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># ignore all .a files</span></span>
+<span class="line"><span>*.a</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># but do track lib.a, even though you're ignoring .a files above</span></span>
+<span class="line"><span>!lib.a</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># only ignore the TODO file in the current directory, not subdir/TODO</span></span>
+<span class="line"><span>/TODO</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># ignore all files in any directory named build</span></span>
+<span class="line"><span>build/</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># ignore doc/notes.txt, but not doc/server/arch.txt</span></span>
+<span class="line"><span>doc/*.txt</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># ignore all .pdf files in the doc/ directory and any of its subdirectories</span></span>
+<span class="line"><span>doc/**/*.pdf</span></span></code></pre>
+</blockquote>
+</li>
+<li>
+<p>查看文件（无论是staged还是unstaged，但未commit）相较于上次提交的更改情况</p>
+<blockquote>
+<p>比较modified文件的不同：<code>git diff</code></p>
+<p>额外参数：<code>--staged</code>，指定比较staged文件</p>
+<p>图形化：<code>git difftool</code></p>
+</blockquote>
+</li>
+<li>
+<p>提交staging area中的文件：<code>git commit</code></p>
+<blockquote>
+<p><strong>此举将打开默认编辑器来显示消息，并提示用户输入一些description，描述一下提交的是什么，这在团队开发中很必要</strong></p>
+<p><strong>强烈建议：加 <code>-m "[DESCRIPTION]"</code> 参数，提供有效的提交信息</strong></p>
+<p>最终输出信息中会出现<strong>本次提交的分支、SHA-1 hash code</strong>等信息</p>
+</blockquote>
+</li>
+<li>
+<p>跳过Staging area并提交：<code>git commit -a -m "..."</code></p>
+<blockquote>
+<p><strong>此举git将自动提交所有被追踪的文件（包括unmodified、modified），注意这样做前考虑一下，别提交了不想要的文件</strong></p>
+</blockquote>
+</li>
+<li>
+<p>将文件从追踪属性上移除（主要用于将文件从staging area中移出）</p>
+<ul>
+<li>
+<p><code>手动将文件移出工作区(变为deleted状态) + git rm</code>：此举只会使<strong>下下次</strong>的提交没有这个文件（不再追踪），但是下次提交仍会有。如果想这次就<strong>彻底删除</strong>，使用强制参数：<code>git rm -f</code></p>
+<blockquote>
+<p>这样做是为了保证数据安全，防止误删将要提交的文件，并且不能恢复</p>
+<p>这个<code>git rm</code> 移除的是处于deleted状态的文件</p>
+</blockquote>
+</li>
+<li>
+<p>如果只是想将文件移出(某个状态)，但保留在硬盘上（比如不小心忘写<code>.gitignore</code>文件，结果一大串日志/编译中间文件都放到了staging area）</p>
+<blockquote>
+<p><code>git rm --cached [FILENAME / PATH / glob-pattern(*需要使用转义字符)]</code></p>
+<p>不在staging area的：<code>git rm [...]</code></p>
+<p><strong>如果只想移出staging area，还想track这个文件，那么就撤销加入staging area的命令，详见 “Undoing things”</strong></p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>移动文件：<code>git mv [PATH / FILENAME] [NEW_PATH / NEW_FILENAME]</code></p>
+<blockquote>
+<p>Git 不会知道你移动了/重命名了某个追踪的文件，会导致追踪丢失（deleted状态），如何找寻丢失的文件以后说，这次讨论<strong>如何告诉Git移动/重命名文件，防止发生追踪丢失</strong></p>
+<p>等价于：手动移除追踪属性，改完，再追踪回去</p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="22-viewing-changing-history">2.2 Viewing changing history</h3>
+<ul>
+<li>
+<p>查看提交日志（提交时间从前向后的顺序）：<code>git log</code></p>
+<ul>
+<li>
+<p>额外参数：<code>-p/--patch [-{number}]</code>，表示展示每次提交的时候同时展示相对于上一次的修改的详细内容（指定展示commit的次数）</p>
+</li>
+<li>
+<p><code>--stat</code>，表示展示每次提交相对于上一次修改的简略内容（只有修改的行号等，但也有基本信息，所以在很多commit的总览时非常有用）</p>
+</li>
+<li>
+<p><code>--pretty=[oneline / short / full / fuller / format:"formatStr"]</code>，自定义提交日志展示的美化。</p>
+<ul>
+<li>
+<p>oneline: 在看很多commit时候有用，每个commit信息浓缩在一行</p>
+</li>
+<li>
+<p>short: 比oneline长一点的简短信息</p>
+</li>
+<li>
+<p>full、fuller: 更全的信息</p>
+<blockquote>
+<p>谁是author、committer？---> 最初自行创建这个存储库的人是author，后来加入这个项目开发的人是committer。</p>
+<p><strong>推荐使用的formatStr：“%h - %an, %ar : %s”</strong></p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p><code>--graph</code>: 显示commit的可视化DAG，可以结合<strong>浓缩在一行中的指令（pretty=oneline/format）</strong></p>
+</li>
+<li>
+<p><code>--name-only/--name-status</code>: 仅显示提交的文件名/状态+文件名</p>
+</li>
+<li>
+<p>查找限制参数</p>
+<ul>
+<li><code>--author/committer='...'</code>: 指定作者/贡献者</li>
+<li><code>--grep='...'</code>: 同UNIX grep</li>
+<li><code>--since/after/until/before="yy-mm-dd"</code>: 按时间查找</li>
+<li><code>-- &#x3C;PATH></code>: 按文件/目录查找（中间有空格）</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="23-undoing-things">2.3 Undoing things</h3>
+<p><strong>警告：这里的命令是git中可能丢失数据的命令。因为用户无法撤销某些“被撤销”的操作</strong></p>
+<ul>
+<li>
+<p>补交commit：<code>git commit --amend</code></p>
+<blockquote>
+<p>此举将<strong>当前</strong>staging area中的所有文件提交到<strong>上一次的commit中</strong>（不创建新的commit）；</p>
+<p>如果当前staging area中没有文件，那么什么都不变，除非在此次提交中更新传入commit message，则会覆盖之前的commit message.</p>
+<p>建议：只有当你修改幅度非常小的时候才建议使用这个命令，否则为何不直接提交一个新的commit呢？</p>
+</blockquote>
+</li>
+<li>
+<p>Unstaging a Staged File：<code>git reset HEAD FILENAME</code></p>
+<blockquote>
+<p>之后会进一步说明 reset 命令和 HEAD 的详细含义</p>
+</blockquote>
+</li>
+<li>
+<p>Unmodifying a Modified File（discard the changes you’ve made）：<code>git checkout -- FILENAME</code></p>
+<blockquote>
+<p><strong>[Data loss Warning]</strong>: Git just replaced that file with the last staged or committed version. Don’t ever use this command unless you absolutely know that you don’t want those unsaved local changes.</p>
+<p>Where: modified files (working area)（由于保护机制，对staging area内的文件无效)</p>
+<p>tips. 1. <strong>这个命令很危险，是因为：即便是—amend覆盖，也能恢复数据（因为已提交），但这个命令未提交，大概率无法找回</strong>；2. 可以用其他命令来避免这个命令的使用，例如分支来保留特性，见后面描述。</p>
+</blockquote>
+</li>
+<li>
+<p>Git 2.23.0更新：<code>git restore</code> (此命令比上面两个更好记)</p>
+<ul>
+<li>Unstaging a Staged File：<code>git restore --staged FILENAME</code></li>
+<li>Unmodifying a Modified File：<code>git restore FILENAME</code></li>
+</ul>
+<blockquote>
+<p>这两条命令与上面的效果相同，<strong>[Data loss Warning]</strong></p>
+</blockquote>
+</li>
+</ul>
+<h3 id="24-working-with-remotes">2.4 Working with Remotes</h3>
+<blockquote>
+<p>这里的“远程”也可以是<strong>自己的主机</strong>！只不过这个目录不是被追踪的git目录，所以和远程的存储库的操作类似。</p>
+<p>网络上的存放存储库的主机一般是 GitHub</p>
+</blockquote>
+<ol>
+<li>
+<p>配置远程存储库</p>
+<ul>
+<li>
+<p>显示当前配置的远程主机：<code>git remote [-v]</code>（—verbose 更详细的信息，含缩略名对应的地址）</p>
+<blockquote>
+<p>origin 缩略名表示<strong>上一次</strong>从远程主机clone的地址</p>
+</blockquote>
+</li>
+<li>
+<p>添加存放存储库的远程主机：<code>git remote add &#x3C;shortname> &#x3C;url></code></p>
+</li>
+</ul>
+</li>
+<li>
+<p>从远程存储库获取项目</p>
+<ul>
+<li>
+<p>从已记录的远程主机上获取项目：<code>git fetch &#x3C;shortname></code></p>
+<blockquote>
+<p>不会主动合并分支，具体分支的信息详见branching。</p>
+</blockquote>
+</li>
+<li>
+<p>从已记录的的远程主机上获取项目并将其合并到当前分支：<code>git pull &#x3C;shortname></code></p>
+</li>
+<li>
+<p>从远程主机上获取项目，并将<strong>自己的master引用置于获取到的项目的默认主分支上</strong>：<code>git clone &#x3C;sn/url></code></p>
+<blockquote>
+<p>以上命令涉及变基、分支和引用的更改，详见branching。</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>向远程存储库提交、查看</p>
+<ul>
+<li>向remote提交（push，<strong>只有有权限才可以这么做，一般只有自己的GitHub才行，因为别人一般不会允许其他人更改的</strong>）：<code>git push &#x3C;remote> &#x3C;branch></code></li>
+<li>查看远程存储库的情况：<code>git remote show &#x3C;remote></code></li>
+</ul>
+</li>
+<li>
+<p>重命名、移动、删除 本地对应远程存储库的缩略名（记住：缩略名只是联系远程存储库和本地的某些存储库的纽带）</p>
+<ul>
+<li><code>git remote rename &#x3C;old> &#x3C;new></code></li>
+<li><code>git remote rm &#x3C;shortname></code></li>
+</ul>
+</li>
+</ol>
+<h3 id="25-tagging版本标签">2.5 Tagging（版本标签）</h3>
+<ul>
+<li>查看当前设置标签：<code>git tag [-l/--list "{wildcards}"]</code></li>
+<li>创建标签
+<ul>
+<li>Lightweight型标签（固定不变，指向特定commit的标签）：<code>git tag tagName</code></li>
+<li>Annotated型标签（相当于是一次完整的commit，有tagging message等和commit一样多的信息）:<code>git tag -a tagName -m "..."</code></li>
+</ul>
+</li>
+<li>将tag向远程存储库提交：由于git不主动提交标签，需要显式指定<code>git push &#x3C;remote> &#x3C;tagName></code>，或在普通push时，加上参数<code>--tags(全部标签)/--follow-tags(annotated型标签)</code></li>
+<li>删除标签：<code>git tag -d tagName</code></li>
+<li>删除远程存储库的标签：<code>git push &#x3C;remote> :/refs/tags/tagName</code></li>
+<li>目前请勿轻易使用<code>git checkout tagName</code>来查询标签，因为会导致HEAD引用分离，进而在下一次提交时<strong>丢失</strong>commit！详细请参考branching章节。</li>
+</ul>
+<h3 id="26-git-aliases别名设置">2.6 Git Aliases（别名设置）</h3>
+<blockquote>
+<p>类似于宏替换：<code>git config --global alias.ALIASNAME sourceName</code></p>
+<p>例如使用：</p>
+<p><code>git config --global alias.unstage 'restore --staged'</code>，</p>
+<p><code>git config --global alias.last 'log -1 HEAD'</code></p>
+<p>这样就能用<code>git unstage FILE</code>来代替<code>git restore --staged FILE</code></p>
+<p>用<code>git last</code>来代替<code>git log -1 HEAD</code></p>
+<p><strong>注意：外部命令需要用“！”，例如：<code>git config --global alias.visual '!gitk'</code></strong></p>
+</blockquote>
+<h2 id="chapter-3-git-branching-killer-feature">Chapter 3. Git Branching: “killer feature”</h2>
+<h3 id="31-branches-in-a-nutshell">3.1 Branches in a nutshell</h3>
+<ol>
+<li>
+<p>Look back on how Git stores its data（略，详见<a href="https://git-scm.com/book/en/v2">Git-book</a>）</p>
+<img src="data:image/webp;base64,UklGRp4BAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSPQAAAANuS5E9D80clvbVm3nm6n/LpmZsYR5zDS1Yy8tQ3gkpxhGTMAEHOQlHnPU6yP2A/fddtcttLzM318PwZaCvhRG74HiHNZTbnCkgAKFgkgtmZxx1oQpQpXMFH4HpTb9j+AwYqDQkSGMUE4CWirdDdK6ZHfkycE6FDS16FKbNKVexWRwA9SpsItQgfQSbCZF2iVjoQKOTM47DQnB1oIGXakTmv4EMBZYbZDAnzoZ034A7MaCKwMbC1IpCTC7CsxeG2c3tRlbewJgaCuZDXUyZpGS+u6JMXU5uzJhLGZB0ydKF2OtwKxdmpVlm188p8hTf29Y1kIBVlA4IIQAAACwBACdASogABIAPt1epkyopSOiMAgBEBuJbAC9/5D5KkwACwZS48wIR7EaSsXgAP7vw6CfNXRQbj3+CpCAmkZoL+Q9cnEG9IS+kPH/5pZ7nKS9Gol+9q/6GZXp/baz5x/7q1da7++E1fYsNj6XNCqbJlM/pc0D/k2My9898wV0H3ykAAA=" alt="" width="800" height="443" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/631a5b91243d1759c82952a02e1900c432554cc722636f99952cafe2d7cc01aa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRp4BAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSPQAAAANuS5E9D80clvbVm3nm6n/LpmZsYR5zDS1Yy8tQ3gkpxhGTMAEHOQlHnPU6yP2A/fddtcttLzM318PwZaCvhRG74HiHNZTbnCkgAKFgkgtmZxx1oQpQpXMFH4HpTb9j+AwYqDQkSGMUE4CWirdDdK6ZHfkycE6FDS16FKbNKVexWRwA9SpsItQgfQSbCZF2iVjoQKOTM47DQnB1oIGXakTmv4EMBZYbZDAnzoZ034A7MaCKwMbC1IpCTC7CsxeG2c3tRlbewJgaCuZDXUyZpGS+u6JMXU5uzJhLGZB0ydKF2OtwKxdmpVlm188p8hTf29Y1kIBVlA4IIQAAACwBACdASogABIAPt1epkyopSOiMAgBEBuJbAC9/5D5KkwACwZS48wIR7EaSsXgAP7vw6CfNXRQbj3+CpCAmkZoL+Q9cnEG9IS+kPH/5pZ7nKS9Gol+9q/6GZXp/baz5x/7q1da7++E1fYsNj6XNCqbJlM/pc0D/k2My9898wV0H3ykAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/443"><noscript><img src="https://cdn.sjtuxhw.top/images/631a5b91243d1759c82952a02e1900c432554cc722636f99952cafe2d7cc01aa.webp" alt="" width="800" height="443" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRjoBAABXRUJQVlA4WAoAAAAQAAAAHwAACgAAQUxQSL0AAAANuS5E9D80khvbdq1IHoIjZaIgFJB3aSy8XdpMOdo9RS8A3rQVMQFx8NAtrly6kE2zb9eO2fB77sw1tq17vlfz9fV3p0d+Srf8q8Pf1xC+I0t+WXJjHsupTKgDTgPtdLDeFyMnuLfTTokxE9dItNTytlqQCjSUpQIErP3fsRiBGrtEwHYi8ZgtskjrPdEVaeAepEMttmINEilYgLp2QisFkCyZgIAUHo2VdIq1kyVgy1TLYyZTGahGptYoEQQAVlA4IFYAAACwAwCdASogAAsAPt1cqUyopSQiMAgBEBuJbAC1B8ADAoc46rDigAD+7UTK2ByajxWeDF6ofgSQJtfvasH4N3Q+LuHbOw8u5Fr2OBcBpYZjdYNWxoAAAA==" alt="" width="800" height="265" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c7e4c5b3f991e71f38cdab957872f08f59eda60019969a05660344fe1395cab6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoBAABXRUJQVlA4WAoAAAAQAAAAHwAACgAAQUxQSL0AAAANuS5E9D80khvbdq1IHoIjZaIgFJB3aSy8XdpMOdo9RS8A3rQVMQFx8NAtrly6kE2zb9eO2fB77sw1tq17vlfz9fV3p0d+Srf8q8Pf1xC+I0t+WXJjHsupTKgDTgPtdLDeFyMnuLfTTokxE9dItNTytlqQCjSUpQIErP3fsRiBGrtEwHYi8ZgtskjrPdEVaeAepEMttmINEilYgLp2QisFkCyZgIAUHo2VdIq1kyVgy1TLYyZTGahGptYoEQQAVlA4IFYAAACwAwCdASogAAsAPt1cqUyopSQiMAgBEBuJbAC1B8ADAoc46rDigAD+7UTK2ByajxWeDF6ofgSQJtfvasH4N3Q+LuHbOw8u5Fr2OBcBpYZjdYNWxoAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/265"><noscript><img src="https://cdn.sjtuxhw.top/images/c7e4c5b3f991e71f38cdab957872f08f59eda60019969a05660344fe1395cab6.webp" alt="" width="800" height="265" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRooBAABXRUJQVlA4WAoAAAAQAAAAHwAAEAAAQUxQSNgAAAANuS5E9D80ciPZdm1FIPPPVmuIYU4AU9tm19jUDeA+P2ICJuApf//sG7PXXjzcr/ros3/FXwvLK+0XYDtU/l2rZA7jcZD+TgpjPCbWNYDj70gIOFWM5HsfkCUL1r20bMO9zsobG1XbtYfhVsU7x23dEqB19nTwavE6gygHxyPQ1jicC3MeR4EDxCxQEEmoXQniEWxZ8mSG5WGDmB3CNvd0zcU6gmXbJ9UOiCU9+HUcA+F2RIDAMSFJ5Nf/D5yFCEcvINjYIMCU36Yl42xugEnajmMQkJmOQABWUDggjAAAALAEAJ0BKiAAEQA+3V6lTKilI6KwCAEQG4loF4AB9CWwCFNoaIQ1+pMj1hU9rrgA/u1QcSpH3bugcYitznxQa4u6eoWeAwUWZgftPnT5UDjB/YZ5btnMZZJ65TYrJbt+F4f6rWyo7MVcQuitstqmZ6O+CIOpfll2+jndJ8KhtaN9pIxEYiJbaIAzaOAA" alt="" width="800" height="430" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/4267d2b47540ee334174d869531e4abcadf89dd1cd5dca02381a18c8efecee3c.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRooBAABXRUJQVlA4WAoAAAAQAAAAHwAAEAAAQUxQSNgAAAANuS5E9D80ciPZdm1FIPPPVmuIYU4AU9tm19jUDeA+P2ICJuApf//sG7PXXjzcr/ros3/FXwvLK+0XYDtU/l2rZA7jcZD+TgpjPCbWNYDj70gIOFWM5HsfkCUL1r20bMO9zsobG1XbtYfhVsU7x23dEqB19nTwavE6gygHxyPQ1jicC3MeR4EDxCxQEEmoXQniEWxZ8mSG5WGDmB3CNvd0zcU6gmXbJ9UOiCU9+HUcA+F2RIDAMSFJ5Nf/D5yFCEcvINjYIMCU36Yl42xugEnajmMQkJmOQABWUDggjAAAALAEAJ0BKiAAEQA+3V6lTKilI6KwCAEQG4loF4AB9CWwCFNoaIQ1+pMj1hU9rrgA/u1QcSpH3bugcYitznxQa4u6eoWeAwUWZgftPnT5UDjB/YZ5btnMZZJ65TYrJbt+F4f6rWyo7MVcQuitstqmZ6O+CIOpfll2+jndJ8KhtaN9pIxEYiJbaIAzaOAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/430"><noscript><img src="https://cdn.sjtuxhw.top/images/4267d2b47540ee334174d869531e4abcadf89dd1cd5dca02381a18c8efecee3c.webp" alt="" width="800" height="430" loading="lazy"></noscript>
+<ul>
+<li>
+<p>A branch in Git is simply <strong>a lightweight movable pointer</strong> to one of these commits.</p>
+<blockquote>
+<p>branch对象在Git中，只是一个像C++的指针，只存放指向对象的hash code（40位SHA-1）</p>
+</blockquote>
+</li>
+<li>
+<p><code>Master</code>: default branch moves forward automatically (every time you commit).</p>
+<blockquote>
+<p>master分支指针<strong>跟随当前commit移动的指针</strong>，没什么特别，只是git init一开始设置的而已。</p>
+<p><strong>master之所以可以跟随当前commit移动的指针，不是它特殊，是因为HEAD特殊！HEAD一开始指向mater！每次提交commit时默认移动HEAD指向的指针！一旦HEAD离开master，master就是普通分支指针，不会随当前commit移动</strong></p>
+</blockquote>
+</li>
+<li>
+<p><code>HEAD</code>：this is a pointer to the local branch you’re currently on.</p>
+<blockquote>
+<p>HEAD指针<strong>严格定义为当前所处的分支位置，可以把HEAD理解为指向分支指针的指针</strong>，其他分支操作默认依赖此指针，所以最好在改写它之前考虑一下后果！</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>Creating a New Branch：<code>git branch newBranchName [position=HEAD]</code></p>
+<blockquote>
+<p>从数据底层考虑这一步在做什么（以 <code>git branch testing</code> 为例）：</p>
+<p><strong>补充：git log 查看参数<code>--decorate</code>可以显示在当时commit下的分支指针情况</strong></p>
+<img src="data:image/webp;base64,UklGRq4BAABXRUJQVlA4WAoAAAAQAAAAHwAAEgAAQUxQSPYAAAANuYzof2jk1ratasuPW+jWf2NO5O7OK2FdLFtjZ8gZu4CvASSMmIAJ2MuWhxzz/4gvPPfYQw888RKbvsIL+xR0P9yG0ArjVoVYRTaP1E6nGxVqp+IBCyr1HftOrdFazQl3QQvoACRQle7WtHPcDZS8cwCDq12Co4XSL5fRshhnp2EtwsjYWZN56iZIgdFdXe2SMgy1k9+3kAlVByAxAJNB4I5gK9VMwdZaK33nx39gCsQCDFYondC57zREbZpMdrqrNbZQeOYCVHC9kmbXg5QpLiiluQRGTVcD4x8RYt7D/5MQLSSUUafimra03//zkREERjuBFABWUDggkgAAADAEAJ0BKiAAEwA+0UyiTKgjoyI3+qgBABoJZADLXoAI3XsS2CahgvpBCAD+9Xj/IL1qUoqQ/r44DL4bUljGULQ+EoGLUjmWCC+63eCn5N/0Tx9hspeSrFhntnqaeCUXrlzjVjrXM9txbfo7vCeC6/n5yJyuHa832LtszkU7bJ1DFOjZB4QY/g2cMiXf/BsgAAAA" alt="" width="800" height="467" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2cb3ff1b4e96e5292c259621f75d4a58e2f6ec70c65bb43dd6e65b7204ee8c7f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRq4BAABXRUJQVlA4WAoAAAAQAAAAHwAAEgAAQUxQSPYAAAANuYzof2jk1ratasuPW+jWf2NO5O7OK2FdLFtjZ8gZu4CvASSMmIAJ2MuWhxzz/4gvPPfYQw888RKbvsIL+xR0P9yG0ArjVoVYRTaP1E6nGxVqp+IBCyr1HftOrdFazQl3QQvoACRQle7WtHPcDZS8cwCDq12Co4XSL5fRshhnp2EtwsjYWZN56iZIgdFdXe2SMgy1k9+3kAlVByAxAJNB4I5gK9VMwdZaK33nx39gCsQCDFYondC57zREbZpMdrqrNbZQeOYCVHC9kmbXg5QpLiiluQRGTVcD4x8RYt7D/5MQLSSUUafimra03//zkREERjuBFABWUDggkgAAADAEAJ0BKiAAEwA+0UyiTKgjoyI3+qgBABoJZADLXoAI3XsS2CahgvpBCAD+9Xj/IL1qUoqQ/r44DL4bUljGULQ+EoGLUjmWCC+63eCn5N/0Tx9hspeSrFhntnqaeCUXrlzjVjrXM9txbfo7vCeC6/n5yJyuHa832LtszkU7bJ1DFOjZB4QY/g2cMiXf/BsgAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/467"><noscript><img src="https://cdn.sjtuxhw.top/images/2cb3ff1b4e96e5292c259621f75d4a58e2f6ec70c65bb43dd6e65b7204ee8c7f.webp" alt="" width="800" height="467" loading="lazy"></noscript>
+<p><strong>由图，执行创建分支操作后，只生成一个指向<code>HEAD</code>（当前commit）的指针testing，并不改变其他任何数据！</strong></p>
+</blockquote>
+</li>
+<li>
+<p>Switching Branches：<code>git checkout branchName</code></p>
+<blockquote>
+<p>从数据底层考虑这一步在做什么（以 <code>git checkout testing</code> 为例）：</p>
+<img src="data:image/webp;base64,UklGRogBAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSOIAAAANuS5E9D80dCNJVm1bj9l/Q5kZTajHWDH6RMkvtvrwfzFiAibg5Ed4bidhPP+Mi/4/77RT7rvl5013dMU1UECyUAU9pKDoJVDUChpWILQgnQM4Navi/imYhUWBu8DBlchyZBYEYrsHQuoghsTWEYSdvQpsO2h7wJyddf4ym7RddwGsKzvWjhz5Vw4XdvwMopRTb0AXI7LkByAiMDJsS74hAOcPxLbsnxgP5m8yNCL5EWCYMo/CNw6hBvA/MDx/WxhQY1loP/KS8sLC2GCH1y6xM74ek8RBXm/uLDtYrwdbyx0AVlA4IIAAAACwBACdASogABIAPt1WpU0opCMiMBgMARAbiWQAx+RYAB5ATluLelgKfeIhmFoAAP75f5MBtkGOTY4lg2lW1V4KHgnaG/CnOofAzFvAKtaEqFDQXUM5RCMqaWcv9e9ra8HUY6nSqR3Jpppj8vLLmEJdb9YNht5Crc03vrAtyp1gAA==" alt="" width="800" height="460" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6eaf1bec101ab70fe5ee26ae6686152654c2c0f1e575326fc79bf1ea2ee5c3e8.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRogBAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSOIAAAANuS5E9D80dCNJVm1bj9l/Q5kZTajHWDH6RMkvtvrwfzFiAibg5Ed4bidhPP+Mi/4/77RT7rvl5013dMU1UECyUAU9pKDoJVDUChpWILQgnQM4Navi/imYhUWBu8DBlchyZBYEYrsHQuoghsTWEYSdvQpsO2h7wJyddf4ym7RddwGsKzvWjhz5Vw4XdvwMopRTb0AXI7LkByAiMDJsS74hAOcPxLbsnxgP5m8yNCL5EWCYMo/CNw6hBvA/MDx/WxhQY1loP/KS8sLC2GCH1y6xM74ek8RBXm/uLDtYrwdbyx0AVlA4IIAAAACwBACdASogABIAPt1WpU0opCMiMBgMARAbiWQAx+RYAB5ATluLelgKfeIhmFoAAP75f5MBtkGOTY4lg2lW1V4KHgnaG/CnOofAzFvAKtaEqFDQXUM5RCMqaWcv9e9ra8HUY6nSqR3Jpppj8vLLmEJdb9YNht5Crc03vrAtyp1gAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:800/460"><noscript><img src="https://cdn.sjtuxhw.top/images/6eaf1bec101ab70fe5ee26ae6686152654c2c0f1e575326fc79bf1ea2ee5c3e8.webp" alt="" width="800" height="460" loading="lazy"></noscript>
+<p>tips1. <strong>修改分支只是修改HEAD指向分支的指向！</strong></p>
+<p>一旦此时commit，那么master将停留在原处，只有testing和HEAD向前移动。</p>
+<p><strong>补充：<code>git log</code>默认不展示所有分支，如果想要展示所有分支，添加<code>--all</code>参数，所以可以这样设置参数来查看完整的分支信息：<code>git log --oneline --decorate --graph --all</code></strong></p>
+<p>tips2. <strong>修改分支可能会改变working directory中被追踪的文件，因为HEAD可能回到一个老的版本分支上！而HEAD严格定义为当前所处的分支位置，意味着working directory中所有追踪文件必须与HEAD指向的commit相同（不然你怎么编辑其他分支的文件？）</strong></p>
+<p>tips3. 这样可以完成分支分离(Divergent history)的操作（回到以前的版本，进行全新的提交即可）</p>
+<p>tips4. 可以同时创建、切换分支操作，但要记住在干什么：<code>git checkout -b newBranchName</code></p>
+<p>tips5. Git 2.23更新：可以使用<code>git switch [branchName / -c new / -(切换到上一次的分支指针)]</code></p>
+<p>tips6. 切换分支前，请确保working area、staging area中来自上一个分支未提交的更改及时清空，否则可能遇到冲突，git不会允许切换分支。（清空的方法可以是：amend补交等）</p>
+</blockquote>
+</li>
+<li>
+<p>Merging Branches：<code>git merge targetBranch</code>（一般切换到master上再做操作，因为合并master，<strong>让master成为main主分支最新的版本是业界约定俗成的</strong>）</p>
+<blockquote>
+<p><strong>合并情况一：“Fast-forward”，即要master合并的分支是master的直达的子分支</strong></p>
+<p>这种情况下一定不会出现合并冲突，只需将master向前移动若干commit即可，例如下面的例子：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAwCdASogAAkAPt1apkyxJSOiMAgCIBuJZQAAg+/Z/TYAAP7xCDy3HUicnM4GIGrG+4RbiFVY4AAA" alt="" width="1085" height="289" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/774394fd84e0f558b5cea7446702d44f1b88f4a7c4770087586d0ed3de595ff0.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAwCdASogAAkAPt1apkyxJSOiMAgCIBuJZQAAg+/Z/TYAAP7xCDy3HUicnM4GIGrG+4RbiFVY4AAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1085/289"><noscript><img src="https://cdn.sjtuxhw.top/images/774394fd84e0f558b5cea7446702d44f1b88f4a7c4770087586d0ed3de595ff0.webp" alt="" width="1085" height="289" loading="lazy"></noscript>
+<p>上面的过程只需执行<code>git checkout master; git merge hotfix</code>即可，</p>
+<p>现在即可删除多余的hotfix分支了。</p>
+<p><strong>合并情况二：“Common Ancester”，即要合并的两个分支有共同祖先结点</strong></p>
+<p>这种情况下，Git需要使用“<strong>三项合并</strong>”（three-way merge，即共同祖先、要合并的两个结点），生成并得到一个新commit（结点），它有两个父结点，就是刚刚合并的两个（为了防止结点丢失），现在就可以删除多余的分支指针了。</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAgCdASogAAcAPt1cp00xJSOiMAgCIBuJZQAAhAwAAP7xCC2BA4/svORD1oICaZbAAA==" alt="" width="1078" height="241" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d73018f3932333410311036d5d46bda8223256cfccbd4de68dbb9f769dd6269b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAgCdASogAAcAPt1cp00xJSOiMAgCIBuJZQAAhAwAAP7xCC2BA4/svORD1oICaZbAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1078/241"><noscript><img src="https://cdn.sjtuxhw.top/images/d73018f3932333410311036d5d46bda8223256cfccbd4de68dbb9f769dd6269b.webp" alt="" width="1078" height="241" loading="lazy"></noscript>
+<p>上面的过程只需执行<code>git checkout master; git merge iss53</code>即可</p>
+<p><strong>警告：情况二可能出现冲突（如果同一段代码不能协调合并），此时需要修改才能合并</strong></p>
+<p><strong>那么情况二什么时候不冲突呢？----> 涉及<code>three-way merge</code>的原理：</strong></p>
+<p><strong>通过“原件”（共同祖先结点）推断该采用谁的版本：如果文件的同一行中，三者都相同，则不变；如果文件的同一行中，一个分支与祖先结点相同，另一个更改了，那么合并后会保留更改的内容！如果三者都不相同，则会发生冲突。</strong></p>
+</blockquote>
+</li>
+<li>
+<p>Deleting Branches：<code>git branch -d branchName</code></p>
+</li>
+<li>
+<p>Query Branches：<code>git branch [-v/--merged(已合并/存在于当前HEAD所处分支上的)/--no-merged(其他分支上的)/--all]</code></p>
+<blockquote>
+<p>“*” 表示HEAD指针所指向的分支.</p>
+</blockquote>
+</li>
+<li>
+<p>Rename Branches：<code>git branch --move &#x3C;OLD_name> &#x3C;NEW_name> </code></p>
+<blockquote>
+<p>Remote: <code>git push --set-upstream &#x3C;remote> &#x3C;NEW_name></code>（不删除原名，相当于复制一个不同名的分支，需要手动删除旧名）</p>
+</blockquote>
+</li>
+</ol>
+<h3 id="32-common-branching-workflows">3.2 Common Branching Workflows</h3>
+<ul>
+<li>小项目的长期的分支建议：维护<code>master(稳定版的代码)</code>、<code>develop(测试版的代码，一旦可以稳定使用，就将master合并到这里)</code>、<code>topic(开发中的代码，确保没有bug、通过测试集，短期存在)</code></li>
+<li>大项目如果具备多种稳定版本，可以设置多个长期稳定的分支，根据需求来；</li>
+<li>多目标项目的分支建议：可以多设几个分支，来回切换工作，找合适的进行合并，不合适的丢弃；</li>
+</ul>
+<h3 id="33-remote-branches">3.3 Remote Branches</h3>
+<blockquote>
+<p>tips1. 参数<code>&#x3C;remote></code>可以是url，也可以是shortname</p>
+<p>tips2. <code>origin</code>作为shortname并不是特殊的，和master一样，只是创建时默认的名称而已</p>
+</blockquote>
+<ol>
+<li>
+<p>Query Branches：<code>git remote show &#x3C;remote></code></p>
+<blockquote>
+<p>更加好的方法是查询 <code>Remote-tracking branches</code>，终端无法更改这个分支，由git自动维护，精确指向<strong>上次对远程存储库进行操作的分支位置</strong>；</p>
+<p>所谓 <code>Remote-tracking branches</code>的形式是：<code>&#x3C;remote>/&#x3C;branchName></code>，表示在远程存储库中的<code>&#x3C;branchName></code>的位置；</p>
+<p>注意：除非手动同步，否则 <code>Remote-tracking branches</code>不会自动更新</p>
+</blockquote>
+</li>
+<li>
+<p>Synchronize  <code>Remote-tracking branches</code>：<code>git fetch &#x3C;remote></code></p>
+<blockquote>
+<p>注意：如果远程存储库已经在原来的基础上提交了一些commit，则在本地同步后会产生分叉，例如下图</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogAAcAPt1cpkyopSOisAgBEBuJZwC/ODBsAAD+8PZOx4jyD11eyFEAAAA=" alt="" width="1116" height="256" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/487739e0ca40e8ec56a2b8ec9784a3ce311dc2cd3f6f8b3f99ad6be672940160.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogAAcAPt1cpkyopSOisAgBEBuJZwC/ODBsAAD+8PZOx4jyD11eyFEAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1116/256"><noscript><img src="https://cdn.sjtuxhw.top/images/487739e0ca40e8ec56a2b8ec9784a3ce311dc2cd3f6f8b3f99ad6be672940160.webp" alt="" width="1116" height="256" loading="lazy"></noscript>
+<p>注意2：如果是从多个server上fetch，那么会有多种 <code>Remote-tracking branches</code>，位置视情况而定；</p>
+<p>注意3： <code>Remote-tracking branches</code>不能作为本地的HEAD的指向对象！如果不创建新的分支就将HEAD移动到这里，会出现“detached HEAD”的情况，可能造成commit的丢失！</p>
+</blockquote>
+</li>
+<li>
+<p>Pushing Branches（向远程存储库commit分支）：<code>git push &#x3C;remote> &#x3C;branch></code></p>
+<blockquote>
+<p>含义是：提取本地的branch分支上所有文件，复制到远程存储库上，并作为远程存储库的同名分支，同时，远程存储库的HEAD指针移动到当前的分支上；</p>
+<p><strong>知识补充：git的HEAD指针、分支信息存储于<code>.git/refs/heads</code>中，所以这条指令可以这么写：<code>git push &#x3C;remote> &#x3C;[refs/heads/]localBranchName:[...]remoteBranchName</code></strong></p>
+</blockquote>
+<blockquote>
+<p><strong>补充2：如果基于 <code>Remote-tracking branches</code>创建了一个分支（不是用hash/HEAD创建），则这个分支会自动跟踪远程的对应分支，并且这个本地的分支可以修改，称为<code>Tracking branch</code>。其主要作用是：告诉<code>git pull</code>具体的合并位置在哪。</strong></p>
+<p><strong>补充3：不建议使用<code>git pull</code>，因为这是<code>git fetch</code>+<code>git merge</code>，后者更易于理解，不易出错</strong></p>
+</blockquote>
+</li>
+<li>
+<p>Checking <code>tracking branches</code>：<code>git branch -vv</code></p>
+</li>
+<li>
+<p>Setting a normal branch as a <code>tracking branch</code>：<code>git branch -u &#x3C;remote/branch></code>（针对当前分支）</p>
+</li>
+<li>
+<p>Deleting Remote Branches：<code>git push &#x3C;remote> --delete &#x3C;branch></code></p>
+</li>
+</ol>
+<h3 id="34-rebasing">3.4 Rebasing</h3>
+<blockquote>
+<p><strong>In Git, there are two main ways to integrate changes from one branch into another: the <code>merge</code> and the <code>rebase</code>.</strong></p>
+<p>Usage: <code>git rebase targetBranch</code></p>
+</blockquote>
+<ol>
+<li>
+<p>In a nutshell: In the picture shown below, we take the patch of the change that was introduced in <code>C4</code> and reapply it on top of <code>C3</code>. In Git, this is called <em>rebasing</em>.</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASogAAYAPt1cpkyopSOiMAgBEBuJZwC/OC0HeMR4AAD+8PfdaDVmzaMl5OjjiV5paruAFm/iwAA=" alt="" width="1065" height="214" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/247688a16b33fabccae0b86c88ab9f72b22e36dca6c7f6fe95197e5e550db657.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASogAAYAPt1cpkyopSOiMAgBEBuJZwC/OC0HeMR4AAD+8PfdaDVmzaMl5OjjiV5paruAFm/iwAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1065/214"><noscript><img src="https://cdn.sjtuxhw.top/images/247688a16b33fabccae0b86c88ab9f72b22e36dca6c7f6fe95197e5e550db657.webp" alt="" width="1065" height="214" loading="lazy"></noscript>
+<blockquote>
+<p><code>git checkout experiment &#x26;&#x26; git rebase master</code></p>
+<p>算法原理：找到二者的公共祖先结点、找到祖先结点和这两个commit共三者的不同，将这些不同保存在临时文件中（<strong>这里的合并方式和merge是一样的</strong>），生成一个新的commit，作为targetBranch的子结点，同时将当前分支移动到新结点上，删除原分支。</p>
+</blockquote>
+</li>
+<li>
+<p>rebase和merge的区别：仅仅是rebase的历史记录呈现线性形状，比merge清晰一点而已；</p>
+<blockquote>
+<p>通常应用rebase的场景：可能是正在为一个不是自己维护的项目提交代码，为了防止维护者阅读和合并的麻烦，在提交前使用rebase合并。</p>
+<p>rebase<strong>严禁使用</strong>的场景：在远程公共存储库使用此命令，修改他人正在编辑的分支（否则可能造成一些重复的commit的问题）；</p>
+<p>从可读性、项目思路上说，应该多多使用rebase；</p>
+<p>从存储库保留历史、无论多乱也不篡改历史的角度说，应该多多使用merge。</p>
+<p><strong>总结：建议每次提交某个小分支前使用rebase提供良好阅读体验；但对已经提交过的部分不应该使用rebase.</strong></p>
+</blockquote>
+</li>
+</ol></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="AWIse" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-4ff926ea-c762-46c1-916a-ab3a4b4c7d74&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

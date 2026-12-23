@@ -1,0 +1,917 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="传统软件测试相关笔记。"><meta property="article:published_time" content="2026-08-03T00:00:00.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/base/software-test/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Software Test · SSRVodka's Blog"><meta property="og:description" content="传统软件测试相关笔记。"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/base/software-test/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Software Test","headline":"Software Test","description":"传统软件测试相关笔记。","url":"https://blog.sjtuxhw.top/knowledge/base/software-test/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T00:00:00.000Z"}</script><title>Software Test · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T00:00:00.000Z">Aug 3, 2026</time></div><h1>Software Test</h1><p class="page-intro">传统软件测试相关笔记。</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Testing/">Testing</a></li><li><a href="/tags/Software/">Software</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Fundamentals/SoftwareTest</p><ol><li><a href="/knowledge/base/software-test/" aria-current="page">Software Test</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-base">Fundamentals</a> / <a href="/knowledge/#category-base%2FSoftwareTest">SoftwareTest</a> / Software Test</nav><div class="prose"><h1 id="软件测试">软件测试</h1>
+<p>[TOC]</p>
+<h1 id="lecture-1-概述">Lecture 1. 概述</h1>
+<ul>
+<li>
+<p>需要软件测试的原因：</p>
+<ul>
+<li>Even good design cannot guarantee a perfect product;</li>
+<li>Need testing of all products including software.</li>
+</ul>
+</li>
+<li>
+<p>获得高质量软件的两个方法：</p>
+<ol>
+<li>项目进程管理
+<ul>
+<li>CMM (Capability Maturity Model for Software)：软件能力成熟度模型，是对组织软件过程能力的描述。CMM的核心是把软件开发视为一个过程，并根据这一原则对软件开发和维护进行过程监控和研究，以使其更加科学化、标准化，使企业能够更好的实现商业目标。它侧重于软件过程开发的管理及软件工程能力的改进与评估；</li>
+<li>PSP (<strong>Personal Software Processes</strong>)：即个人软件过程，被认为是由定性软件工程走向定量软件工程的标志。PSP 是一种可用于控制、管理和改进软件工程师个人工作方式的自我改善过程，是一个包括软件开发表格、指南和规程的结构化框架；</li>
+<li>TSP (<strong>Team Software Process</strong>)：
+<ul>
+<li>软件开发通常是以团队形式进行的，因此仅有 PSP 是不够的。CMU-SEI 又以 PSP 为基础，开发了 TSP（Team Software Processes），即小组软件过程。</li>
+<li>TSP 指导项目组中的成员如何有效规划和管理所面临的项目开发任务，并且使软件开发队伍始终以最佳状态来完成工作。</li>
+<li>TSP 实施集体管理与自我管理相结合的原则，最终目的在于指导开发人员如何在最少的时间内，以预定的费用生产出高质量的软件产品，所采用的方法是对小组开发过程进行定义、度量和改进。</li>
+<li>小组远不只是一群有才能的个人的集合。为了建立并保持高效率的工作关系，小组需要共同的目标，大家一致同意的行动计划和适当的领导，小组成员要在需要的时候乐于寻求帮助。</li>
+</ul>
+</li>
+<li>Engineering process;</li>
+</ul>
+</li>
+<li>软件测试：软件测试仍是保证软件质量和可靠性的重要手段！</li>
+</ol>
+</li>
+<li>
+<p>软件测试的定义：查找输入值以检查软件的过程 (process of finding input values to check against a software)；</p>
+<ul>
+<li>
+<p>测试用例包括测试值（test values）和期望结果（expected results）；</p>
+</li>
+<li>
+<p>从根本上说，测试就是从被测软件的输入域中选择有限的数值集，并根据测试输入，比较实际结果和预期结果；</p>
+</li>
+<li>
+<p>测试何时停止：覆盖率等指标；</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABwAwCdASogAAUAPt1cpkyxJSOiMAgCIBuJYwC/ODBi6m0fEAAA/vCBpU7opcnJFNJHJ9RmmELnBAAA" alt="" width="915" height="134" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/1460d0514fbaec4bfefc47e0e88272e53c6b90666a06ca7efffe1962ee916bf6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABwAwCdASogAAUAPt1cpkyxJSOiMAgCIBuJYwC/ODBi6m0fEAAA/vCBpU7opcnJFNJHJ9RmmELnBAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:915/134"><noscript><img src="https://cdn.sjtuxhw.top/images/1460d0514fbaec4bfefc47e0e88272e53c6b90666a06ca7efffe1962ee916bf6.webp" alt="" width="915" height="134" loading="lazy"></noscript>
+</li>
+</ul>
+<blockquote>
+<p>Debug（调试的定义）：通过已知的故障发现软件错误的过程；</p>
+</blockquote>
+</li>
+<li>
+<p>软件测试的目标：</p>
+<ul>
+<li>测试是以发现错误为目的执行程序的过程。
+<ul>
+<li>一个好的测试很有可能发现一个尚未发现的错误。</li>
+<li>一个成功的测试就是能发现一个尚未发现的错误。</li>
+<li>设计测试的目的是系统地发现不同类别的错误，并以最少的时间和精力完成测试。</li>
+</ul>
+</li>
+<li>证明软件功能似乎按照规范运行。</li>
+<li>性能要求似乎已得到满足。</li>
+<li>测试期间收集的数据能很好地说明软件的可靠性，并在一定程度上说明软件的质量。</li>
+</ul>
+</li>
+<li>
+<p>软件测试的可验证性：测试不能证明不存在缺陷，只能证明存在软件缺陷。</p>
+</li>
+<li>
+<p>软件测试的不完全精确性：“程序 P 是否符合规范 S” 的问题是不可判定的！</p>
+<ul>
+<li>每种测试技术都在准确性和计算成本之间做出了某种妥协事实；</li>
+<li>不准确并不是技术的限制。理论上不可能设计出完全精确的技术。</li>
+<li>每种实用技术都必须在某种程度上牺牲准确性；</li>
+</ul>
+</li>
+<li>
+<p>软件测试的前提：</p>
+<ul>
+<li>穷尽测试是不可能实现的。</li>
+<li>软件测试不能确保发现软件的所有错误。</li>
+<li>软件测试不能代替其他质量保证方法。</li>
+</ul>
+</li>
+<li>
+<p>相关术语</p>
+<ul>
+<li>错误（Error）：程序运行的 Mistake。倾向于传播；</li>
+<li>故障（Fault）：错误所导致的结果。近义词是 “缺陷”（defect）；</li>
+<li>失效（Failure）：系统或组件无法在规定的性能要求内执行其所需功能；</li>
+<li>事件（Incident）：当故障发生时，用户（或客户或测试人员）可能很容易发现，也可能不容易发现。事件是与故障相关的症状，提醒用户发生故障；</li>
+<li>例外（Exception）：导致程序暂停正常运行的事件。类型包括寻址异常、数据异常、操作异常、溢出异常、保护异常、下溢异常；</li>
+<li>异常（Anomaly）：在软件文档或操作中观察到的任何偏离基于先前已验证软件产品或参考文档的预期的情况；</li>
+</ul>
+<p>举例，下面是一个错误程序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// wrong implementation for example</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> numZero</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] arr) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // Effects (expected): If arr is null throw NullPointerException</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // else return the number of occurrences of 0 in arr</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> count</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    for</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> i</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">; i </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> arr.length; i</span><span style="color:#A0111F;--shiki-dark:#FF9492">++</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (arr[i] </span><span style="color:#A0111F;--shiki-dark:#FF9492">==</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    		count</span><span style="color:#A0111F;--shiki-dark:#FF9492">++</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> count;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<ul>
+<li>首先 <code>i = 1</code> 是软件缺陷（defect），这会导致软件运行出现错误（Error）。当且仅当 <code>arr.length > 0 &#x26;&#x26; arr[0] == 0</code> 时出现软件失效（failure）；</li>
+<li>对于测试集 <code>[4,6,0], expected 1</code>，软件没有 failure，但有 error（在第一轮循环时 i 不从 0 开始）；</li>
+<li>对于测试集 <code>[0,4,6], expected 1</code>，存在 <code>i</code> error，并且错误传播（propagates）给了 <code>count</code> 变量，引发 failure（返回值是 0），这对于测试集来说是一个 异常（anomaly）；</li>
+</ul>
+</li>
+<li>
+<p>错误状态（error state）：与执行正确程序的状态序列相比，执行中的第一个不同状态。</p>
+</li>
+<li>
+<p>RIPR Model：一个 failure 能被观察到的必要条件：</p>
+<ul>
+<li>Reachability：故障已到达；</li>
+<li>Infection：执行故障导致错误的程序状态（Error）；</li>
+<li>Propagation：受感染的状态必须导致程序输出或最终状态不正确（Fault）；</li>
+<li>Revealability 可揭示性：测试人员必须观察到程序状态不正确的部分；</li>
+</ul>
+</li>
+<li>
+<p>Myers Principles：软件测试基本原则；</p>
+<ul>
+<li>早期测试和持续测试；</li>
+<li>避免程序员自行测试软件；</li>
+<li>测试用例 = 输入数据 + 预期结果；</li>
+<li>测试用例应包括预期的（有效）输入数据和意外的（无效）输入数据；</li>
+<li>测试程序 = 应该做什么 + 不应该做什么；</li>
+<li>存在错误的概率与发现错误的概率成正比；</li>
+<li>全面检查每个测试结果；</li>
+<li>软件测试是一项最具创新性的工作；</li>
+</ul>
+</li>
+<li>
+<p>独立性原则（第三方测试）：软件测试应由独立于开发小组的小组执行；</p>
+</li>
+<li>
+<p>互补原则：</p>
+<ul>
+<li>根据测试计划完成所有测试用例；</li>
+<li>使用规定的测试用例生成方法；</li>
+<li>达到预期目标（如覆盖率标准）；</li>
+<li>绘制分析曲线，显示不同时间段的误差；</li>
+<li>应发现预期数量的错误；</li>
+</ul>
+</li>
+<li>
+<p>软件测试过程：</p>
+<ul>
+<li>设计测试计划；</li>
+<li>生成测试用例；</li>
+<li>建立测试环境；</li>
+<li>执行测试用例；</li>
+<li>评估测试结果；</li>
+<li>完成测试文档：测试计划、测试解释和测试报告；</li>
+</ul>
+</li>
+</ul>
+<h1 id="lecture-2-软件测试的数学知识">Lecture 2. 软件测试的数学知识</h1>
+<p>集合论、谓词逻辑、概率论、图论、有限状态机、Petri Net、状态图。</p>
+<p>需要熟悉的例子：</p>
+<p>三角形问题、NextDate 日期函数、佣金问题、SATM。</p>
+<h1 id="lecture-3-软件测试基本原理和方法">Lecture 3. 软件测试基本原理和方法</h1>
+<img src="data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASogAB0APt1eqU2rpSQiKA1RcBuJZwDImBif6epTZoAmZ5oAAP7w07Ctcv5BYSsePSrRX2765EpoCIfh/l5OyvIAAAA=" alt="" width="700" height="624" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/86d5137ee359c7c0473920e6d3d64aac2d3377af9d18f726df2b045972888e54.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASogAB0APt1eqU2rpSQiKA1RcBuJZwDImBif6epTZoAmZ5oAAP7w07Ctcv5BYSsePSrRX2765EpoCIfh/l5OyvIAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:700/624"><noscript><img src="https://cdn.sjtuxhw.top/images/86d5137ee359c7c0473920e6d3d64aac2d3377af9d18f726df2b045972888e54.webp" alt="" width="700" height="624" loading="lazy"></noscript>
+<h2 id="31-非执行核查-non-execution-based-verification">3.1 非执行核查 (Non-execution based Verification)</h2>
+<p>在不执行程序的情况下，测试人员可以使用一些工具来审查和分析规格说明和程序代码。</p>
+<h3 id="311-walk-through走查">3.1.1 Walk through（走查）</h3>
+<ul>
+<li>代码走查步骤：
+<ol>
+<li>组成一个走查测试小组；</li>
+<li>检查程序代码逻辑；</li>
+<li>生成测试用例，包括输入数据和预期结果；</li>
+<li>将数据输入程序代码，如果计算结果与预期结果不符，则查找错误；</li>
+<li>逐行检查代码；</li>
+</ol>
+</li>
+<li>走查原则：
+<ul>
+<li>走查小组的目标是发现错误，而不是纠正错误。</li>
+<li>领导走查的人负责指导团队其他成员学习代码。</li>
+<li>走查可以由团队成员编制的问题清单驱动，也可以由代码本身驱动，由团队成员在适当的时候提出他们所关注的问题。在这两种情况下，每个问题出现时都将进行讨论，并将其转化为需要解决的故障或需要在讨论中澄清的困惑点；</li>
+</ul>
+</li>
+</ul>
+<h3 id="312-inspection审查">3.1.2 Inspection（审查）</h3>
+<p>代码审查是一项比代码走查正式得多的活动，通常由一个四到六人的小组进行。步骤如下：</p>
+<ol>
+<li>概述：模块作者向审查团队介绍代码；</li>
+<li>准备：参与者尝试详细理解代码，并编制问题清单，按严重性（严重性）排序。在这一过程中，他们会得到一份潜在故障清单的帮助；</li>
+<li>审查：将对代码进行彻底检查，目的是通过全面覆盖代码来检测故障。在检查结束后的一天内，主持人会撰写一份细致的书面报告</li>
+<li>返工：代码负责人要解决书面报告中指出的所有故障和问题。（个人审查员问题电子表格）；</li>
+<li>跟进：主持人必须确保每个问题都已通过修复代码或澄清混淆点得到解决（审核报告电子表格）；</li>
+</ol>
+<p>原则：</p>
+<ul>
+<li>检查的一个重要结果是按严重程度划分的故障数量和种类。</li>
+<li>如果一个模块在检查中发现的故障数量明显多于系统中的其他模块，那么该模块就很有可能被重写。</li>
+<li>如果对两三个模块的检查发现了大量特定类型的错误，则可能需要（重新）检查其他模块是否存在类似错误。</li>
+<li>如果超过 5% 的检查材料必须返工，小组必须重新召集，进行全面的重新检查。</li>
+</ul>
+<h2 id="32-执行式核查-execution-based-verification">3.2 执行式核查 (Execution-based Verification)</h2>
+<p>使用测试用例执行程序，从执行中获取所有结果。</p>
+<p>模块测试有两种基本方法，各有其弱点：</p>
+<ul>
+<li>根据规范（specification）进行测试，也称为黑盒测试。</li>
+<li>根据代码（code）进行测试，也称为白盒测试。</li>
+</ul>
+<h3 id="321-黑盒测试">3.2.1 黑盒测试</h3>
+<p>试图验证模块是否符合指定的输入和输出，而忽略实际代码。此时很少有可能针对所有可能的输入情况（可能是大量模块）测试所有模块。</p>
+<p>黑盒测试因为是面向规约的测试，因此它的具体实施方法被统称为 <strong>“功能性测试”（Functional Test）</strong>；</p>
+<h4 id="等价类划分测试">等价类划分测试</h4>
+<p>试遍所有输入数据是不可能的。因此这种方法把程序的输入域划分成若干部分，然后从每个部分中选取少数代表性数据当作测试用例。</p>
+<blockquote>
+<p>输入的数据划分为有效等价类和无效等价类，输出也同样可以划分。</p>
+</blockquote>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAwCdASogAA4APt1cp0yopSOiMAgBEBuJaQAAW+jUvM/cXN8AAAD+8C8G7tHHtA6KccQY5CXQigAA" alt="" width="920" height="398" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/28de130bee53596a3b60d8049daccb21da1f3edcf1e5685355b7457a264f2ccb.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAwCdASogAA4APt1cp0yopSOiMAgBEBuJaQAAW+jUvM/cXN8AAAD+8C8G7tHHtA6KccQY5CXQigAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:920/398"><noscript><img src="https://cdn.sjtuxhw.top/images/28de130bee53596a3b60d8049daccb21da1f3edcf1e5685355b7457a264f2ccb.webp" alt="" width="920" height="398" loading="lazy"></noscript>
+<p>弱一般等价类测试：测试数取自变量的有效等价类数最多的；</p>
+<p>强一般等价类测试：测试数取自变量有效等价类之积；</p>
+<p>弱健壮等价类测试：测试数取自变量的等价类数最多的 + 覆盖自变量其他可能取值的数量（一般取两倍自变量数）；</p>
+<p>强健壮等价类测试（在弱健壮等价类测试的基础上，增添无效值的组合）：自变量为所有变量的所有等价类数之积（笛卡尔积）；</p>
+<ul>
+<li>
+<p>示例：三角形问题</p>
+<ul>
+<li>三角形问题：
+<ul>
+<li>输入：a,b,c三个边长；</li>
+<li>输出：三角形类型；</li>
+</ul>
+</li>
+<li>输出等价类:
+R1={等边三角形}
+R2={等腰三角形}
+R3={不等边三角形}
+R4={非三角形}</li>
+</ul>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASogAAgAPt1cp0yopSOiMAgBEBuJaQAAeyAA/vDiuzbaT7F25n4g/F5rRdNAAAAA" alt="" width="733" height="177" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/4f7282fbc9289adddccee1842e2861c9e3391c51175a7d6b1e0e65213627bd8c.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASogAAgAPt1cp0yopSOiMAgBEBuJaQAAeyAA/vDiuzbaT7F25n4g/F5rRdNAAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:733/177"><noscript><img src="https://cdn.sjtuxhw.top/images/4f7282fbc9289adddccee1842e2861c9e3391c51175a7d6b1e0e65213627bd8c.webp" alt="" width="733" height="177" loading="lazy"></noscript>
+</li>
+</ul>
+<h4 id="边界值测试">边界值测试</h4>
+<p>边界值分析法使被测程序在边界值及其附近运行，从而更有效地暴露程序中潜藏的错误，是等价类划分方法的一种补充。</p>
+<p>不仅根据输入条件，它还根据输出情况设计测试用例。</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAgCdASogAAsAAwBSJaQAAudU3EmiAaOIAAD++BioRjRwWBtbVA2M/rtcsdaV7AAAAA==" alt="" width="763" height="263" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f966d87f65499de64b4e550edf2e4cc1d93e10e72e1dd9606c5a0f72e6918d11.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAgCdASogAAsAAwBSJaQAAudU3EmiAaOIAAD++BioRjRwWBtbVA2M/rtcsdaV7AAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:763/263"><noscript><img src="https://cdn.sjtuxhw.top/images/f966d87f65499de64b4e550edf2e4cc1d93e10e72e1dd9606c5a0f72e6918d11.webp" alt="" width="763" height="263" loading="lazy"></noscript>
+<h4 id="判定表法">判定表法</h4>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASogAAoAPt1cp0yopSOiMAgBEBuJZAAAW8lmmQsYdpgA/u12eBkYiK4WJuf9SkqGzPIKwNdhCxLmwAAA" alt="" width="799" height="250" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/bd8fab42c8dac578be1221eee6a9418226342bf4a688fbf85a03c3f9dd014131.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASogAAoAPt1cp0yopSOiMAgBEBuJZAAAW8lmmQsYdpgA/u12eBkYiK4WJuf9SkqGzPIKwNdhCxLmwAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:799/250"><noscript><img src="https://cdn.sjtuxhw.top/images/bd8fab42c8dac578be1221eee6a9418226342bf4a688fbf85a03c3f9dd014131.webp" alt="" width="799" height="250" loading="lazy"></noscript>
+<p>如果条件换成：</p>
+<p>c1</p><div></div>&#x3C;b+c;   c2<div></div>&#x3C;a+c;   c3<div></div>&#x3C;a+b;   c4<div></div>=b;   c5<div></div>=c;   c6<div></div>=c;<p></p>
+<p>构造决策表的方法是一样的。</p>
+<ul>
+<li>
+<p>示例：Nextdate</p>
+<p>三种测试角度（部分情况略去）：</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASogAA0APt1iqUyopiQiMAgBEBuJZwC+SC0HzaBV2AAA/vAX29PMX+OJh9NJwcl5NzlNqvO9eNLYwAAA" alt="" width="874" height="364" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8eefde792c7aa8dabcb66e6d393bcd336a3baff7d2dc5f8fa2ecf6c47984fde9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASogAA0APt1iqUyopiQiMAgBEBuJZwC+SC0HzaBV2AAA/vAX29PMX+OJh9NJwcl5NzlNqvO9eNLYwAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:874/364"><noscript><img src="https://cdn.sjtuxhw.top/images/8eefde792c7aa8dabcb66e6d393bcd336a3baff7d2dc5f8fa2ecf6c47984fde9.webp" alt="" width="874" height="364" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASogAA0APt1ep00opSOiMAgBEBuJaQAAettdx+gAAP7wqri5vJGoMBS8iLhF15U8q83IAA==" alt="" width="910" height="362" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3313bf79133acbd49d21f86e78220596539e5acc069c88915449d286ed2dabfa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASogAA0APt1ep00opSOiMAgBEBuJaQAAettdx+gAAP7wqri5vJGoMBS8iLhF15U8q83IAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:910/362"><noscript><img src="https://cdn.sjtuxhw.top/images/3313bf79133acbd49d21f86e78220596539e5acc069c88915449d286ed2dabfa.webp" alt="" width="910" height="362" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAAwAPt1cpkyopSOiMAgBEBuJaQAAetDJSGAA/vCstrOh3e0CS1t30qgdqElwAAA=" alt="" width="918" height="340" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b99fbe251f7e19734017b792fa15fa4725138af5260cb92fdc0f3974446cb186.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAAwAPt1cpkyopSOiMAgBEBuJaQAAetDJSGAA/vCstrOh3e0CS1t30qgdqElwAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:918/340"><noscript><img src="https://cdn.sjtuxhw.top/images/b99fbe251f7e19734017b792fa15fa4725138af5260cb92fdc0f3974446cb186.webp" alt="" width="918" height="340" loading="lazy"></noscript>
+<p>从第一次的 256个测试规则到现在的 13个测试规则，测试等价类的完备性是一样的。</p>
+</li>
+</ul>
+<p>因此：<strong>测试用例越多，并不能增加测试的完备性。而通过分析与合并，使用尽可能少的测试用例来达到测试完备性要求，正是测试技术研究的核心内容和目标</strong>。</p>
+<p>功能测试指导方针：</p>
+<ul>
+<li>如果变量引用的是物理量，可采用边界值分析和等价类测试；</li>
+<li>如果变量是独立的，可采用边界值分析和等价类测试；</li>
+<li>如果变量不是独立的，可采用决策表测试；</li>
+<li>如果可保证是单缺陷假设，可采用边界值分析和健壮性测试；</li>
+<li>如果可保证是多缺陷假设，可采用最坏情况测试、健壮最坏情况测试和决策表测试；</li>
+<li>如果程序包含大量例外处理，可采用健壮性测试和决策表测试；</li>
+<li>如果变量引用的是逻辑量，可采用等价类测试和决策表测试。</li>
+</ul>
+<h4 id="错误猜测法">错误猜测法</h4>
+<p>DDDD</p>
+<h3 id="322-白盒测试">3.2.2 白盒测试</h3>
+<p>也称为逻辑驱动或路径导向测试（logic-driven, or path-oriented testing）。测试代码中的每条路径通常是不可行的，即使是简单的流程图。此外，对每条路径进行测试也有可能找不到现存的故障，因为例如，故障在于选择路径的决策标准。</p>
+<p>白盒测试中一般是面向代码的（根据程序内部逻辑结构进行测试），因此多是结构性测试。</p>
+<blockquote>
+<p>Q1. 白盒测试 vs 黑盒测试</p>
+<p>黑盒测试：从用户观点出发，按规格说明书要求的输入数据与输出数据的对应关系设计测试用例。因此它是根据程序外部特征进行测试。</p>
+<p>白盒测试：根据程序内部逻辑结构进行测试。</p>
+<p>这两类测试方法是从完全不同的起点出发，并且是两个完全对立的出发点。这两类方法各有侧重，在测试的实践中都是有效和实用的。在进行单元测试时大都采用白盒测试，而在系统测试中采用黑盒测试。</p>
+<p>Q2. 有了“黑盒”测试，为什么还要“白盒”测试？</p>
+<p>黑盒测试是从用户的观点出发，根据程序外部特性进行的测试。如果外部特性本身有问题或规格说明的规定有误，用黑盒测试方法是发现不了的。</p>
+<p>黑盒测试只能观察软件的外部表现，即使软件的输入输出都是正确的，却并不能说明软件就是正确的（例如内存泄漏、误差累积、错误的方法得到正确答案，等等）；</p>
+</blockquote>
+<p>结构性测试的决策标准：</p>
+<ul>
+<li>语句覆盖：<strong>每个可执行语句都走一遍即可，即测试用例要覆盖所有的语句</strong>；</li>
+<li>分支覆盖（判定覆盖）：确保每个分支点（如果是逻辑运算组成，则不关心运算式内部，只关心判定的分支点）都要设定 True 和 False 的两种案例；</li>
+<li>条件覆盖：每个分支点如果由逻辑运算表达式组成，要求每个最小元素（变量）必须能在测试用例中分别满足一次 True 和 False（允许一个测试集同时满足）；</li>
+<li>判定/条件覆盖：分支覆盖 + 条件覆盖（运算式的值 True 和 False 设置两个测试集，然后每个最小元素分别满足）；</li>
+<li>条件组合覆盖：在 判定 / 条件覆盖的基础上，不允许一个测试集同时满足，需要为每个满足情况单独设计测试集（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>）；</li>
+<li>路径覆盖：确保每条不同的路径都至少测试一次。</li>
+</ul>
+<img src="data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASogAAoAPt1cpkyopSOoMAgBEBuJaQAAeyAA/vEFIZrPTjoAAAA=" alt="" width="914" height="276" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b7b55f7cfec17d23e6b6c3fe86a06d3b3f51c44249a3c12943b72fba5adbd61b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASogAAoAPt1cpkyopSOoMAgBEBuJaQAAeyAA/vEFIZrPTjoAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:914/276"><noscript><img src="https://cdn.sjtuxhw.top/images/b7b55f7cfec17d23e6b6c3fe86a06d3b3f51c44249a3c12943b72fba5adbd61b.webp" alt="" width="914" height="276" loading="lazy"></noscript>
+<p>语句覆盖和路径覆盖的区别：前者只需要让测试集经过所有代码行就行。后者则需要遍历所有可能的执行分支情况。</p>
+<h4 id="路径测试">路径测试</h4>
+<p>程序控制流图：是一种有向图，其中的节点表示语句，边表示控制流。</p>
+<p>DD-路径：是程序图中的最小独立路径，不能被包括在其它 DD-路径之中。</p>
+<p>DD-路径图：是一种压缩图，其中的一个节点（理解为编译原理中的 Basic Block），对应程序中的语句片段。</p>
+<ul>
+<li><strong>节点表示程序图的 DD 路径；边表示连续 DD 路径之间的控制流</strong>。</li>
+</ul>
+<p>定理：对于给定的程序，可以使用多种不同的程序流图，所有这些程序流图，都可以简化为唯一的 DD-路径图。</p>
+<img src="data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQBACdASogABIAPtFWpkyoJKOiMAwBABoJZwAAQsMNDNfuLDicd7r0ywNNrhb2AAD+59aY/tycnXBsphGmnY967b305+pdgb4JVrDB9/PkgIAA" alt="" width="831" height="480" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2c44e135f354bd17e2d4f4bef4e725f1cc3ecdd8b35795ad12252736d63971fa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQBACdASogABIAPtFWpkyoJKOiMAwBABoJZwAAQsMNDNfuLDicd7r0ywNNrhb2AAD+59aY/tycnXBsphGmnY967b305+pdgb4JVrDB9/PkgIAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:831/480"><noscript><img src="https://cdn.sjtuxhw.top/images/2c44e135f354bd17e2d4f4bef4e725f1cc3ecdd8b35795ad12252736d63971fa.webp" alt="" width="831" height="480" loading="lazy"></noscript>
+<p>基路径的概念与方法：</p>
+<ul>
+<li>基：向量空间的概念，向量空间的基是相互独立的一组向量，基“覆盖”整个向量空间。使得该空间中的任何其它向量都可以用基向量表示；</li>
+<li>基路径：程序图中相互独立的一组路径，使得该程序中的所有路径都可以用基路径表示。</li>
+</ul>
+<p>圈复杂度：是一种为程序逻辑复杂性提供定量测度的软件度量，将该度量用于计算程序的基本的基本路径数目。</p>
+<p>基本路径：<strong>必须从起始点到终止点的路径</strong>。</p>
+<ul>
+<li>
+<p>包含一条其他基本路径不曾用到的边。或至少引入一个新处理语句或者新判断的程序通路；</p>
+</li>
+<li>
+<p>—对于循环而言，基本路径应包含不执行循环和执行一次循环的路径；</p>
+</li>
+</ul>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAgCdASogAAsAPt1cpkyrpSOiMAgBcBuJZwAAfqoAAP7wrRVUXgIL/vy0OI+jvIZMUJltVllQjLlc37LT6wAA" alt="" width="957" height="328" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0447ebcbaad246a1242b5a1f1ce683fdda7689fe7ea6f80fd278932e2201e984.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAgCdASogAAsAPt1cpkyrpSOiMAgBcBuJZwAAfqoAAP7wrRVUXgIL/vy0OI+jvIZMUJltVllQjLlc37LT6wAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:957/328"><noscript><img src="https://cdn.sjtuxhw.top/images/0447ebcbaad246a1242b5a1f1ce683fdda7689fe7ea6f80fd278932e2201e984.webp" alt="" width="957" height="328" loading="lazy"></noscript>
+<blockquote>
+<p>注：上图 “连接区域数” 描述不准确，应该称为 “连通分支数”；</p>
+</blockquote>
+<p>基本复杂度 和 基于路径测试的讨论：</p>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASogAAwAPt1gp00opaOiMAgBEBuJZ2M+VpATjcQsKUgAAP7wrFdX4JeAcLgDTcjLqa1+ONxuOgy0oQAMAAA=" alt="" width="913" height="329" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/fcb02e0a43017eb303fa8abb9be49ef56982620c97dd277b7df7e5de47a83c87.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASogAAwAPt1gp00opaOiMAgBEBuJZ2M+VpATjcQsKUgAAP7wrFdX4JeAcLgDTcjLqa1+ONxuOgy0oQAMAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:913/329"><noscript><img src="https://cdn.sjtuxhw.top/images/fcb02e0a43017eb303fa8abb9be49ef56982620c97dd277b7df7e5de47a83c87.webp" alt="" width="913" height="329" loading="lazy"></noscript>
+<h4 id="数据流测试">数据流测试</h4>
+<p>数据流测试是从关注程序中数据及其使用的角度，来设计测试用例的。类似一种路径测试覆盖，但关心的是数据变量而不是程序结构。</p>
+<p>对于程序P，有程序图G（P），V是程序中变量的集合，节点表示语句片，边表示节点序列。</p>
+<p>节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>∈</mo><mi>G</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">n\in G(P)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">)</span></span></span></span> 是变量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">v \in V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 的定义节点，记做 <code>DEF(v, n)</code>，当且仅当变量 v 的值有对应节点 n 的语句片处定义。</p>
+<p>节点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>∈</mo><mi>G</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">n\in G(P)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mclose">)</span></span></span></span> 是变量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">v\in V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span> 的使用节点，记做 <code>USE(v, n)</code>，当且仅当变量 v 的值在对应节点 n 的语句片处使用。</p>
+<p>使用节点 <code>USE(v, n)</code> 是一个谓词使用（记做 P-use），当且仅当语句 n 是谓词语句；否则， <code>USE(v, n)</code> 是计算使用（记做 C-use）。</p>
+<p>关于变量 v 的定义-使用路径（记做 du-path）是 <code>PATHS(P)</code> 中的路径，使得对某个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">v\in V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span>， 存在定义节点 <code>DEF(v, m)</code> 和使用节点 <code>USE(v, n)</code>，使得 m 和 n 是该路径的起始和终止节点。</p>
+<p>关于变量 v 的定义清除路径（记做 dc-path）是 <code>PATHS(P)</code> 中的 du-path，且该路径中没有其它节点是 v 的定义节点。</p>
+<p>定义-使用路径测试覆盖指标：</p>
+<ul>
+<li>
+<p>全定义准则：每个定义节点到（任意一个）一个使用的定义清除路径。</p>
+</li>
+<li>
+<p>全使用准则：每个定义节点到所有使用节点以及后续节点的定义清除路径。</p>
+</li>
+<li>
+<p>全谓词使用/部分计算使用准则：每个定义节点到所有谓词使用的定义清除路径，若无谓词使用，至少有一个计算使用的定义清除路径。</p>
+</li>
+<li>
+<p>全计算使用/部分谓词使用准则：每个定义节点到所有计算使用的定义清除路径，若无计算使用，至少有一个谓词使用的定义清除路径。</p>
+</li>
+<li>
+<p>全定义-使用路径准则：每个定义节点到所有使用节点以及后续节点的定义清除路径。包括有一次环路和或无环路的路径。</p>
+<blockquote>
+<p>相较于 “全使用准则”，如果循环中有 DEF，那么每次循环的 DEF-USE 都需要给一个测试用例。</p>
+</blockquote>
+</li>
+</ul>
+<p>举例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">x </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">print</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(x)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">while</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> x </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    x </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> x </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    print</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(x)</span></span></code></pre>
+<ul>
+<li>全定义准则：测试集只需要覆盖到第 1、2 行和第 4、5 行一次的（每个定义结点的任意一个定义清除路径）即可；</li>
+<li>全使用准则：测试集需要覆盖 <code>&#x3C;1,2>, &#x3C;1,2,3>, &#x3C;4,5>, &#x3C;4,5,3></code> 即可；</li>
+<li>全谓词使用/部分计算使用准则：测试集需要覆盖 <code>&#x3C;1,2,3>, &#x3C;4,5,3></code> 即可；</li>
+<li>全计算使用/部分谓词使用准则：测试集需要覆盖 <code>&#x3C;1,2>, &#x3C;4,5></code> 即可；</li>
+</ul>
+<p>基于程序片的测试：</p>
+<p>定义：给定一个程序 P 和 P 中的一个变量集合 V，变量集合 V 在语句 n 上的一个片，记做 <code>S(V, n)</code>，是 P 中对 V 中的变量值作出贡献的所有语句（编号）的集合。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">x </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">y </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">print</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(x)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">while</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> x </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    x </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> x </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    y </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> y </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 2</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    print</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(x, y)</span></span></code></pre>
+<p>仍然以上面的程序为例，</p>
+<ul>
+<li><code>S(x, 1) = {1}</code>;</li>
+<li><code>S(x, 3) = {1}</code>;</li>
+<li><code>S(x, 4) = {1,4,5}</code>;</li>
+<li><code>S(x, 5) = {1,4,5}</code>;</li>
+<li><code>S(x, 7) = {1,4,5}</code>;</li>
+<li><code>S(y, 2) = {2}</code>;</li>
+<li><code>S(y, 6) = {1,2,4,5,6}</code>;</li>
+<li><code>S(y, 7) = {1,2,4,5,6}</code>;</li>
+</ul>
+<h4 id="用于方法评估的指标">用于方法评估的指标</h4>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASogAAwAPt1cpkyopSOiMAgBEBuJaQAAidpG2ejJgAD+8Gf3DF0M8xh7VIWcdFUAAAA=" alt="" width="1711" height="643" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/48ca1ebd2cac2177b3be5add67f36233910cb4c5f4820b263e40f3ed8d6d23ec.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASogAAwAPt1cpkyopSOiMAgBEBuJaQAAidpG2ejJgAD+8Gf3DF0M8xh7VIWcdFUAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1711/643"><noscript><img src="https://cdn.sjtuxhw.top/images/48ca1ebd2cac2177b3be5add67f36233910cb4c5f4820b263e40f3ed8d6d23ec.webp" alt="" width="1711" height="643" loading="lazy"></noscript>
+<h2 id="33-形式化验证-formal-verification">3.3 形式化验证 (Formal Verification)</h2>
+<p>使用数学方法严格证明产品的正确性（满足其规格要求）。</p>
+<h2 id="34-基于生命周期的测试">3.4 基于生命周期的测试</h2>
+<h4 id="单元测试集成测试系统测试">单元测试，集成测试，系统测试</h4>
+<p>从传统瀑布模型的观点:</p>
+<ul>
+<li>单元测试: 面向详细设计，完成对软件独立模块的测试。</li>
+<li>集成测试：面向概要设计，完成软件模块之间的组合测试。</li>
+<li>系统测试：面向需求分析，完成系统的功能测试。</li>
+</ul>
+<p>实际上单元测试可以视为集成测试的特例。</p>
+<p><strong>集成测试和系统测试区别</strong>：</p>
+<ul>
+<li>集成测试需要了解程序的结构，是一种结构化的测试方法，有路径覆盖的含义。</li>
+<li>系统测试不需要了解程序的结构，是一种黑盒的测试方法，是功能覆盖的意义。</li>
+<li>集成测试是由软件开发人员完成的；而系统测试往往是需要用户的参与的。</li>
+</ul>
+<p><strong>集成测试方法</strong>：</p>
+<ul>
+<li>
+<p>自顶向下集成：从主程序(顶层)开始，所有下层程序都以“桩程序”出现。完成顶层测试后，以真实程序代替“桩程序”，向下进行下一层测试。</p>
+<blockquote>
+<p>桩程序”(stub)：模拟被调用程序的代码。一般以表格形式存在。</p>
+</blockquote>
+</li>
+<li>
+<p>自底向上集成：从程序的最下层节点（叶子）开始，通过编写“驱动器”完成测试，然后以真实程序代替 “驱动器”，向上进行上一层测试。</p>
+<blockquote>
+<p>“驱动器”：模拟对测试节点的调用驱动。</p>
+</blockquote>
+</li>
+<li>
+<p>三明治集成：是自顶向下和自底向上测试的组合，即可以同时从顶和底向中间层集成，可以减少桩程序和驱动器的数量。</p>
+</li>
+<li>
+<p>大爆炸测试：不分层次，将所有单元放在一起编译，并进行一次性测试。</p>
+</li>
+</ul>
+<p><strong>基于调用图的集成</strong>：</p>
+<p>下面以这个 SATM 系统为例（左图为模块图，右图为调用图）：</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAQAwCdASogAAwAPt1cpkyrpSOiMAgBcBuJaQAAetDngAAA/vD1rXVNwcwhChAAAAA=" alt="" width="666" height="251" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/01cc6bfdec83becd852cf1d4f34f41392a8aa2db3255c8271b95d84cecd109e4.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAQAwCdASogAAwAPt1cpkyrpSOiMAgBcBuJaQAAetDngAAA/vD1rXVNwcwhChAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:666/251"><noscript><img src="https://cdn.sjtuxhw.top/images/01cc6bfdec83becd852cf1d4f34f41392a8aa2db3255c8271b95d84cecd109e4.webp" alt="" width="666" height="251" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQBQCdASogABoAPtVYo0ywpSMiN/VYAhAaiWkAAC32YeyMPmArrEkNElM12td7Y+GAAP7vwxzeb2LxWpgp6LC59HLj9rZ053OUKAAA" alt="" width="639" height="524" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/4cf68f57d48da5dde8c5852428ab66fbfb13931cf966c74e9c98925ba10d9f72.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQBQCdASogABoAPtVYo0ywpSMiN/VYAhAaiWkAAC32YeyMPmArrEkNElM12td7Y+GAAP7vwxzeb2LxWpgp6LC59HLj9rZ053OUKAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:639/524"><noscript><img src="https://cdn.sjtuxhw.top/images/4cf68f57d48da5dde8c5852428ab66fbfb13931cf966c74e9c98925ba10d9f72.webp" alt="" width="639" height="524" loading="lazy"></noscript></div>
+<ul>
+<li>
+<p>成对集成：为减少桩程序和驱动器的开发，可采用调用对的测试方法。以上面的图为例，就是**调用图中边的数量**；</p>
+</li>
+<li>
+<p>相邻集成：为减少测试的数量，以相邻节点为集合，进行测试。以上面的图为例，就是**除去叶子节点的所有节点的相邻集合的相连边数**，如下图，共 10 个。</p>
+<blockquote>
+<p>相邻节点：包括所有直接前驱和所有直接后继节点。</p>
+</blockquote>
+<img src="data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBQCdASogABoAPs1So0ynpKMiN/qoAPAZiWUAAFu1AV/ePqQWXBJq88uwYVMfyhBIAP71E5wPJOXYrPQEZF/8flnqBsOy9yn5vGjbGPlO7fMteSfMx6C8AAA=" alt="" width="649" height="519" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/66589b8534431a1cd83fc1be716361f975640b0e00d10a6d0a953638a0fd52ce.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBQCdASogABoAPs1So0ynpKMiN/qoAPAZiWUAAFu1AV/ePqQWXBJq88uwYVMfyhBIAP71E5wPJOXYrPQEZF/8flnqBsOy9yn5vGjbGPlO7fMteSfMx6C8AAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:649/519"><noscript><img src="https://cdn.sjtuxhw.top/images/66589b8534431a1cd83fc1be716361f975640b0e00d10a6d0a953638a0fd52ce.webp" alt="" width="649" height="519" loading="lazy"></noscript>
+</li>
+</ul>
+<p><strong>基于路径的集成</strong>：</p>
+<p>在面向结构的测试中，我们经常采用路径覆盖的方法，在集成测试中，我们也有类似的概念。</p>
+<p>定义：</p>
+<ul>
+<li>程序中的源节点是程序开始或重新开始处的语句片段。</li>
+<li>汇节点是程序执行结束处的语句片断。</li>
+<li>模块执行路径是以源节点开始，以汇节点结束的一系列语句，中间没有汇节点。</li>
+<li>消息是一种程序设计语言机制，通过它，一个单元将控制转移给另一个单元。</li>
+<li>MM-路径是穿插出现模块执行路径和消息的序列。</li>
+</ul>
+<img src="data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAwBACdASogABcAPsVOnkynpCKiN+gA8BiJZwDNhDJQdjlhiAlDeInNPMgA/vcN49zJVEXgRmLw5zoGswIF2iKAOGaRfF1AAAA=" alt="" width="669" height="489" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/46c2b75bcda2cecbeeb9e70b200c7814fc00307e3c39efdb99c7a364bbdcc611.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAwBACdASogABcAPsVOnkynpCKiN+gA8BiJZwDNhDJQdjlhiAlDeInNPMgA/vcN49zJVEXgRmLw5zoGswIF2iKAOGaRfF1AAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:669/489"><noscript><img src="https://cdn.sjtuxhw.top/images/46c2b75bcda2cecbeeb9e70b200c7814fc00307e3c39efdb99c7a364bbdcc611.webp" alt="" width="669" height="489" loading="lazy"></noscript>
+<p>如上图，连接节点的细黑线表示可能的模块执行路径。可能的模块执行路径有 7 条：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>MEP（A，1）=&#x3C;1,2,3,6></span></span>
+<span class="line"><span>MEP（A，2）=&#x3C;1,2,4></span></span>
+<span class="line"><span>MEP（A，3）=&#x3C;5,6></span></span>
+<span class="line"><span>MEP（B，1）=&#x3C;1,2></span></span>
+<span class="line"><span>MEP（B，2）=&#x3C;3,4></span></span>
+<span class="line"><span>MEP（C，1）=&#x3C;1,2,4,5></span></span>
+<span class="line"><span>MEP（C，2）=&#x3C;1,3,4,5></span></span></code></pre>
+<p>上面粗黑线的 MM-路径可以表示为（实线箭头表示消息，返回由虚线箭头表示）：</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogABMAPt1mrFEopSQjqAgBEBuJaQAAPPR73hAA/vEFr35bUQLTYj00fr4mbqAAAAA=" alt="" width="481" height="288" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/afa4725e6a6b12c8f848848dddb20f8d12f92907ef6e2bf964b1545a7a9a5de5.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogABMAPt1mrFEopSQjqAgBEBuJaQAAPPR73hAA/vEFr35bUQLTYj00fr4mbqAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:481/288"><noscript><img src="https://cdn.sjtuxhw.top/images/afa4725e6a6b12c8f848848dddb20f8d12f92907ef6e2bf964b1545a7a9a5de5.webp" alt="" width="481" height="288" loading="lazy"></noscript>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>策略</th><th>对接口的测试能力</th><th>对交互功能的测试能力</th><th>故障分离辨别力</th></tr></thead><tbody><tr><td>功能分解</td><td>满意但有可能不可靠</td><td>有限单元对</td><td>好，尤其是有故障单元</td></tr><tr><td>调用图</td><td>满意</td><td>有限单元对</td><td>好，尤其是有故障单元</td></tr><tr><td>MM-路径</td><td>优秀</td><td>全部单元</td><td>优秀，尤其对有故障单元执行路径</td></tr></tbody></table></div>
+<p>补充：MM-路径的圈复杂度计算同 DD-路径：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>G</mi><mo stretchy="false">)</mo><mo>=</mo><mi>e</mi><mo>−</mo><mi>n</mi><mo>+</mo><mn>2</mn><mi>p</mi></mrow><annotation encoding="application/x-tex">V(G)=e-n+2p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mopen">(</span><span class="mord mathnormal">G</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">p</span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 为边数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 为节点数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 为连通分支数。</p>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQBACdASogABMAPtFap0yoJaQiMAwBABoJaQAAW+um6iScOojf//wejYJzTgAA/vICikjfVxWisgfFIyoHfAAAAAA=" alt="" width="1435" height="831" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/56c0a35472ecb23ae95857f180e162f7ab22b41007991434404e41ca4a1819eb.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQBACdASogABMAPtFap0yoJaQiMAwBABoJaQAAW+um6iScOojf//wejYJzTgAA/vICikjfVxWisgfFIyoHfAAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1435/831"><noscript><img src="https://cdn.sjtuxhw.top/images/56c0a35472ecb23ae95857f180e162f7ab22b41007991434404e41ca4a1819eb.webp" alt="" width="1435" height="831" loading="lazy"></noscript>
+<h4 id="瀑布模型-vs-敏捷开发">瀑布模型 vs 敏捷开发</h4>
+<p>瀑布模型优点：</p>
+<ul>
+<li>瀑布模型框架非常适合层次管理结构；</li>
+<li>每个阶段都有明确的产物，便于进行项目管理；</li>
+<li>详细设计中分工明确，可以并行工作，缩短周期；</li>
+</ul>
+<p>缺点：</p>
+<ul>
+<li>需求规格说明与系统测试之间周期很长，无法加入客户反馈；</li>
+<li>模型几乎排除了综合可能，最先发生在集成测试；</li>
+<li>单元级别大规模并行开发可能会受到人员数量限制；</li>
+<li>开发人员需要对系统“完美”理解；</li>
+</ul>
+<p>瀑布模型变体：</p>
+<ul>
+<li>增量开发模型：是将一个软件产品分成若干次产品进行提交，每一次新的软件产品的提交，都是在上次软件产品的基础上，增加新的软件功能，直到全部满足客户的需求为止；</li>
+<li>演化开发模型：演化开发模型是在需求分析之前，首先提供给客户或用户一个最终产品的原型（部分主要功能的软件）；</li>
+<li>螺旋模型：它与瀑布模型和快速原型模型十分相似。但重要的是，它在每个阶段都增加了风险分析和验证这两个重要的步骤。</li>
+</ul>
+<blockquote>
+<p>这三种派生模型的好处，是增加了迭代开发的方法，而不是将成功的风险全部放在了最后阶段！</p>
+<p>在这样的开发模型中，**回归测试**就成为一种重要的测试方法。</p>
+</blockquote>
+<p>敏捷开发与测试：</p>
+<ul>
+<li>是软件开发⽅法的⼀个很⼤的范畴，包括 Scrum、极限编程（XP）、测试驱动（TDD）、适应性软件开发、结对编程等；</li>
+</ul>
+<img src="data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACQBACdASogABQAPt1gqU4opaOiMBgIARAbiWYAACnUcwV9HpIJdpe7sPXQRCAA/vTfvzLbJvfiRRAv+4Gq35J5MpkShyJDr9cWzAIbL5rfrTiIrtrjyS9pbqXO2m3k3YWWq1D7EgAAAA==" alt="" width="820" height="508" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/cd66096bf27be99c7e03027a358a7a35a48d7d70d91836fb4c9f5dd1e46b5220.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACQBACdASogABQAPt1gqU4opaOiMBgIARAbiWYAACnUcwV9HpIJdpe7sPXQRCAA/vTfvzLbJvfiRRAv+4Gq35J5MpkShyJDr9cWzAIbL5rfrTiIrtrjyS9pbqXO2m3k3YWWq1D7EgAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:820/508"><noscript><img src="https://cdn.sjtuxhw.top/images/cd66096bf27be99c7e03027a358a7a35a48d7d70d91836fb4c9f5dd1e46b5220.webp" alt="" width="820" height="508" loading="lazy"></noscript>
+<p>敏捷开发 vs 瀑布模型</p>
+<img src="data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAwCdASogABQAPt1iq08opaQiKAqpEBuJZQDDcBEcS1HASOZm70MIAP7wJ4QQ1pCG5oJ9kSb4Au+p74sMYqiIE9mgtDug5GAAAA==" alt="" width="935" height="577" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a89ea4a60b8fc821ce9fb71ac8a7c876e2e36d490d0919d99094860534ea97a7.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAwCdASogABQAPt1iq08opaQiKAqpEBuJZQDDcBEcS1HASOZm70MIAP7wJ4QQ1pCG5oJ9kSb4Au+p74sMYqiIE9mgtDug5GAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:935/577"><noscript><img src="https://cdn.sjtuxhw.top/images/a89ea4a60b8fc821ce9fb71ac8a7c876e2e36d490d0919d99094860534ea97a7.webp" alt="" width="935" height="577" loading="lazy"></noscript>
+<p>极限编程：</p>
+<p>现场客户（On-site Customer）、计划游戏（Planning Game）、系统隐喻（System Metaphor）、简单设计（Simple Design）、代码集体所有（Collective Code Ownership）、结对编程（Pair Programming）、测试驱动（Test-driven）、小型发布（Small Releases）、重构（Refactoring）、持续集成（Continuous integration）、每周40小时工作制（40-hour Weeks）、代码规范（Coding Standards）</p>
+<h4 id="自动测试">自动测试</h4>
+<ul>
+<li>
+<p>背景：软件是⼀个不断迭代的开发过程，回归测试是软件测试的重要内容。但是，实际执⾏情况却不尽如⼈意，其主要原因是目前的回归测试通常都是⼿⼯测试 。</p>
+</li>
+<li>
+<p>问题：</p>
+<img src="data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAwCdASogABMAPt1iqU+opSOiKAqpEBuJZwDKABXitkb4a4oKQMAA/vAwonL9fS9Kx8VVXRKW+esF4QtZktpE/oAAAA==" alt="" width="844" height="500" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ba8db696b19390e961b1ec4fa139d2eed52c2a26d48c8eae963116732c1f2f61.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAwCdASogABMAPt1iqU+opSOiKAqpEBuJZwDKABXitkb4a4oKQMAA/vAwonL9fS9Kx8VVXRKW+esF4QtZktpE/oAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:844/500"><noscript><img src="https://cdn.sjtuxhw.top/images/ba8db696b19390e961b1ec4fa139d2eed52c2a26d48c8eae963116732c1f2f61.webp" alt="" width="844" height="500" loading="lazy"></noscript>
+</li>
+<li>
+<p>方案：</p>
+<img src="data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASogAA8APt1cp00opSOiMAgBEBuJYgCdMoAEu0ULe4F8AP7vJCNb85493LNR+nViz7oHZHH4OmAshgIMfGFv2B8Vz/JREFxqNMDKmt9MAAA=" alt="" width="955" height="434" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/87966ccd61ba565bbdd306d3c5eec0f02ace9e6ad3a352dfb9044572e1f1557e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASogAA8APt1cp00opSOiMAgBEBuJYgCdMoAEu0ULe4F8AP7vJCNb85493LNR+nViz7oHZHH4OmAshgIMfGFv2B8Vz/JREFxqNMDKmt9MAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:955/434"><noscript><img src="https://cdn.sjtuxhw.top/images/87966ccd61ba565bbdd306d3c5eec0f02ace9e6ad3a352dfb9044572e1f1557e.webp" alt="" width="955" height="434" loading="lazy"></noscript>
+<ul>
+<li>测试用例生成：测试用例是最小的业务分支，它规定了需要操作的对象、步骤、动作和需要使用的数据。测试用例是可复用的，因此在测试用例中的数据应是参数化的，由此测试用例产⽣的测试脚本也是可复用的。</li>
+<li>脚本生成器：脚本的维护是自动测试系统中维护⼯作量最⼤的部分。在自动回归测试框架中，自动脚本⽣成器可以自动产⽣健壮的、结构化的、易于维护的脚本。</li>
+<li>业务流管理器：自动测试执⾏的实际上是⼀个⼀个的业务流，业务流是由测试用例串联起来的，自动回归测试框架提供以下特性：
+<ul>
+<li>业务流管理器可以选择测试用例来组成业务流；</li>
+<li>在业务流中可支持条件分支，形成树状的业务流；</li>
+<li>提供业务流管理功能，可以新增、删除、修改业务流；</li>
+<li>支持在⼀个业务流中对同⼀个测试用例的多次引用；</li>
+</ul>
+</li>
+<li>数据管理器：数据管理器提供为测试用例指定数据的功能。满⾜以下要求：
+<ul>
+<li>可以在数据管理器上选择需要配置的业务流；</li>
+<li>选择业务流后，可以选择指定的测试用例；</li>
+<li>可以显示测试用例所有参数的列表，并提供赋值功能；</li>
+<li>提供业务流中测试用例间数据映射功能；</li>
+<li>支持同⼀个业务流中多次使用同⼀个测试用例的数据配置；</li>
+</ul>
+</li>
+<li>测试调度器：
+<ul>
+<li>配置业务流的执⾏时间，支持预约测试；</li>
+<li>可选择业务流执⾏；</li>
+<li>执⾏测试；</li>
+<li>判断并记录测试结果；</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="34-其他测试方法">3.4 其他测试方法</h2>
+<h3 id="341-去伪存真测试-def-use-test">3.4.1 去伪存真测试 (Def-use Test)</h3>
+<p>基于数据流的适当性标准</p>
+<ul>
+<li>所有定义标准：每个定义到某些可达到的用途；</li>
+<li>所有用途标准：每个可达用途的定义；</li>
+<li>所有定义使用标准：每个可达到用途的每个定义；</li>
+</ul>
+<h3 id="342-变异测试-mutation-test">3.4.2 变异测试 (Mutation Test)</h3>
+<p>一种特殊的白盒测试，其实更准确地说是 “测试增强技术”。用于检验测试集质量，指导测试人员创建更充分有效的测试集。</p>
+<h4 id="概念预览">概念预览</h4>
+<ul>
+<li>Error Seeding：引入人工故障以估计实际故障数；</li>
+<li>程序突变测试：区分原始程序和突变程序；</li>
+<li>合格程序员假设（Competent programmer assumption）：突变体接近程序；</li>
+<li>耦合效应假设（Coupling effect assumption）：简单错误和复杂错误是耦合的；</li>
+</ul>
+<h4 id="形式定义">形式定义</h4>
+<p>假设程序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 目标是满足功能需求集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>R</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>R</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>R</mi><mi>n</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">R=\{R_1,R_2,\ldots,R_n\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span>，记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>P</mi><mo separator="true">,</mo><mi>R</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(P,R)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span></span></span></span>；设一个含有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个测试的集合 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 用于测试 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 是否满足所有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 中的需求。</p>
+<p>现在如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 中每个测试都通过了，那么我们问：<strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 已经足够好了吗？<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 是否被彻底测试了？也就是说测试集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 充足（adequate）吗？</strong></p>
+<p>为了检查 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 是否足够好，我们对原程序进行变异（将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 更改为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span>，称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 的一个变异体，mutant）再次进行测试。如果存在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">t\in T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 使得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo mathvariant="normal">≠</mo><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(t)\ne P^\prime(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span>，则称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 区分开了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span>，或者说 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 杀死了（killed）<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span>（从生物学角度比喻），反之称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 在这次变异测试中存活下来（live）了。</p>
+<p>现在我们可以严格定义一个测试集是否 “充足”：</p>
+<p>如果在所有输入域（input domain）中的所有测试（理论上可能是无限个，实际可能没法取遍）都没法将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 区分开，则称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 是等价的（这通常只是客观存在，我们可能没法测试出来，或者也可以通过阅读代码逻辑然后形式化验证等价，也很费时间）。如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 不等价，但是测试集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 并没办法将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 区分开，则称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 是不充分的（inadequate）；</p>
+<blockquote>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 的不等价性 vs 存活的变异体，会告诉测试人员应该如何改进这个测试集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>；</p>
+</blockquote>
+<h4 id="测试步骤">测试步骤</h4>
+<p>给定一个程序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 以及已经覆盖其所有需求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 的测试集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>，我们用下面的变异测试步骤来提升 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 的充分性：</p>
+<ol>
+<li>从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 创建一个有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 个变异体的变异程序集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>M</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>M</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>M</mi><mi>k</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">M=\{M_1,M_2,\ldots,M_k\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span>（如何自动化创建？参见后文 “步骤补充”）；</li>
+<li>对每个变异体 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">M_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，如果存在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">t\in T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 使得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo mathvariant="normal">≠</mo><mi>P</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M_i(t)\ne P(i)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">i</span><span class="mclose">)</span></span></span></span>，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">M_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 被杀死，则将它从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 中移除；</li>
+<li>上一步结束后，假设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 中还剩有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">k_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 个存活的变异体。如果：
+<ul>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k-k_1=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>（变异体全部嘎了），则称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 对于这个变异集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 是充分的；</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><msub><mi>k</mi><mn>1</mn></msub><mo>></mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k-k_1\gt0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，则定义变异分数 (mutation score, MS)：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><msub><mi>k</mi><mn>1</mn></msub><mrow><mi>k</mi><mo>−</mo><mi>e</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">MS=\dfrac{k_1}{k-e}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1408em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">e</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 是等价的变异体的数量（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≤</mo><mi>k</mi><mo>−</mo><msub><mi>k</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">e\le k-k_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>）；</li>
+</ul>
+</li>
+</ol>
+<p><strong>变异测试改进步骤</strong>：</p>
+<ol>
+<li>如果变异分数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">MS=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，则需要其他技术 / 更换变异程序集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> 并重做上述步骤来改进；</li>
+<li>如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mo>&#x3C;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">MS\lt1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，我们需要设计一个新的测试用例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span>，需要能够杀死至少一个原来的存活体（如何自动化地找？参见后文 “步骤补充”），并将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 加入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>，然后重写执行上述步骤计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">MS</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span>；</li>
+</ol>
+<h4 id="变异测试应用示例">变异测试应用示例</h4>
+<p><strong>改进测试质量、检查软件错误</strong>：与任何测试增强技术一样，我们不能保证为区分活突变体而进行的测试一定能发现 P 中尚未发现的错误。然而，经验研究发现，这是所有正式测试增强技术中最强大的一种。一个简单的例子说明了利用突变的测试增强技术如何发现错误。</p>
+<blockquote>
+<p>假设一个程序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> foo</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> x</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, y){</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (x</span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">y);</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	// 正确应该是 x+y</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>（这个程序相对于原来正确的程序就可以看作一个变异体）然后对应的测试集：<code>T={ t1: &#x3C;x=1, y=0>, t2: &#x3C;x=-1, y=0>}</code>，并没有检查出程序的问题，并且看起来这个测试集已经覆盖了之前基于数据流/基于控制流的测试指标，应该很“完善”了。这个时候我们通过变异测试就能找到测试集的本身不严谨的问题。将错误的实现视作正确的（因为本身是不知道是否有问题），从本身出发生成 k=3 个变异体：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> foo</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> x</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, y){</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // return (x+y);	// M1</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // return (x-0);	// M2</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // return (0-y);	// M3</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>t (test case)</th><th>foo(t)</th><th>M1(t)</th><th>M2(t)</th><th>M3(t)</th><th>R(foo)(t) 根据预期 R 的响应</th></tr></thead><tbody><tr><td>t1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>t2</td><td>-1</td><td>-1</td><td>-1</td><td>0</td><td>-1</td></tr><tr><td>State</td><td>N/A</td><td>Live</td><td>Live</td><td>Killed</td><td>N/A</td></tr></tbody></table></div>
+<p>计算变异分数：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>2</mn><mn>3</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">MS=\dfrac{2}{3}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>；</p>
+<p>现在我们需要优化测试集质量，于是找到了一个 distinguished M1 变异体的新测试用例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup><mo>:</mo><mtext> </mtext><mo stretchy="false">⟨</mo><mi>x</mi><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo stretchy="false">⟩</mo></mrow><annotation encoding="application/x-tex">t^\star:\space\langle x=1,y=1\rangle</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⟨</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">⟩</span></span></span></span>；</p>
+<p>然后再次计算变异分数：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>t (test case)</th><th>foo(t)</th><th>M1(t)</th><th>M2(t)</th><th>R(foo)(t) 根据预期 R 的响应</th></tr></thead><tbody><tr><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span></td><td>0</td><td>2</td><td>1</td><td>2</td></tr><tr><td>State</td><td>N/A</td><td>Killed</td><td>Killed</td><td>N/A</td></tr></tbody></table></div>
+<p>现在注意到，<code>foo</code> 和按照软件需求规约预取的 <code>R(foo)</code> 输出不同了！这意味着新添的测试用例找到了程序的错误。</p>
+<p>于是定义，如果存在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 使得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo mathvariant="normal">≠</mo><mi>P</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P^\prime(t)\ne P(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> 且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo mathvariant="normal">≠</mo><mi>R</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(t)\ne R(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R(t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mopen">(</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> 是根据软件实际需求得出的结果，那么称 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 为 <strong>error revealing mutant</strong>（揭示错误的变异体）。</p>
+<p>通俗地说，“如果存在一个变异体，使得任意一个测试用例将原程序和变异体区分开的同时，能发现原程序不符合预取响应”，那么称这个变异体为揭示错误的变异体。像上表中 <code>M1</code> 和 <code>M2</code> 都是揭示错误的变异体。</p>
+</blockquote>
+<h4 id="步骤补充">步骤补充</h4>
+<p><strong>如何自动化地找新的测试用例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 来区分变异体</strong>：上面我们讨论了变异测试的步骤。那么在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mo>&#x3C;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">MS\lt1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 时如何找到新变异体来迭代呢？一般符合条件的测试用例需要满足下面的条件：</p>
+<ol>
+<li>可达性：测试用例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 执行时需要覆盖到变异语句 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 。因为变异体 M 内其他语句与 P 相同，如果测试用例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 不能执行 M 中的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 语句，则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 在 P 和 M 上的运行结果必然一致，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 不能 Kill 变异体；</li>
+<li>传染性：测试用例 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>t</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">⋆</span></span></span></span></span></span></span></span></span></span></span> 在执行完 P 和 M 的语句 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 后程序状态不一致（这样才有机会看到变异体被 killed）；</li>
+<li>传播性：执行完语句 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 后的不一致的程序状态将导致程序 P 和 M 的输出不一致（最终真的被 killed 了，也就是区分出来了）；</li>
+</ol>
+<p><strong>如何自动化地判断变异体和原程序是否等价？</strong></p>
+<p>很遗憾，没办法自动化地判断。识别变异体是否与原程序等价，需要人工判断（通常很耗时）。研究表明自动化构建变异体时大约有 5% 的变异体是与原程序等价的。但是简单的情况我们需要学会识别（指考试时），例如：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAwCdASogAA8APt1cp0yopSOiMAgBEBuJaQAAetC9cgAA/vDO7U7Xw7O9xe/NlpAAAA==" alt="" width="477" height="226" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/af6cc56885a99c789339a846ed6f7ccb33092686094b35e8a73d1aa506be7282.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAwCdASogAA8APt1cp0yopSOiMAgBEBuJaQAAetC9cgAA/vDO7U7Xw7O9xe/NlpAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:477/226"><noscript><img src="https://cdn.sjtuxhw.top/images/af6cc56885a99c789339a846ed6f7ccb33092686094b35e8a73d1aa506be7282.webp" alt="" width="477" height="226" loading="lazy"></noscript>
+<p><strong>如何自动化地构建变异体？</strong></p>
+<p>人们一般使用变异算子（mutation operators）来构造变异体。例如：</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAwCdASogABEAPt1kqlEopSOiqAgBEBuJaQAAL638qo+zKZ7CAAD+3q9lLeZFRVvMAP+dfCk44JB+HOAAAA==" alt="" width="863" height="462" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3d984df56cdc8f12e62e2cf09324ba0e3c938848bfb2abe68c5e95ab9ff818f2.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAwCdASogABEAPt1kqlEopSOiqAgBEBuJaQAAL638qo+zKZ7CAAD+3q9lLeZFRVvMAP+dfCk44JB+HOAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:863/462"><noscript><img src="https://cdn.sjtuxhw.top/images/3d984df56cdc8f12e62e2cf09324ba0e3c938848bfb2abe68c5e95ab9ff818f2.webp" alt="" width="863" height="462" loading="lazy"></noscript>
+<p>一般变异算子会根据它改变位置数量来分类，first-order/higher-order mutation operator（一阶或高阶变异算子）。</p>
+<p>一般情况下，人们只使用一阶变异算子来生成变异体，处于以下考量：</p>
+<ol>
+<li>降低测试成本；</li>
+<li>大多数高阶变异体更容易被 killed（对 test adequate 的标准更低，参见后文 “<strong>变异耦合效应</strong>”）；</li>
+</ol>
+<h4 id="合格程序员假设-competent-programmer-hypothesis-cph">合格程序员假设 Competent programmer hypothesis (CPH)</h4>
+<ul>
+<li>CPH 指出，在给定问题陈述的情况下，程序员编写的程序 P 属于正确程序集合的一般邻域。</li>
+<li>对 CPH 的一种极端解释是，当要求程序员编写一个程序，在给定账号的情况下找出账户余额时，程序员不太可能编写一个将钱存入账户的程序。当然，虽然这种情况不太可能出现，但狡猾的程序员肯定会编写这样的程序。</li>
+<li>对 CPH 更合理的解释是，为满足一组要求而编写的程序与正确程序之间会有一些突变。</li>
+<li>CPH 假设程序员知道解决当前问题的算法，如果不知道，也会在编写程序之前找到。</li>
+<li>因此，可以肯定的是，当被要求编写一个对数字列表进行排序的程序时，合格的程序员至少知道并使用一种排序算法。错误导致的程序可以通过应用一种或多种一阶突变来纠正。</li>
+</ul>
+<h4 id="耦合效应-coupling-effect">耦合效应 Coupling effect</h4>
+<ul>
+<li>DeMillo、Lipton 和 Sayward 对耦合效应作了如下解释： “仅以简单错误区分所有与正确程序不同的程序的测试数据是如此敏感，以至于它也能隐含地区分更复杂的错误”。</li>
+<li>换一种说法，还是 DeMillo、Lipton 和 Sayward 的说法：“…通过耦合效应，看似简单的测试可能相当敏感”。</li>
+<li>对于某些输入，非等价突变体会迫使被测程序的状态空间发生轻微扰动。这种扰动发生在突变点，并有可能感染整个程序的状态。</li>
+<li>在分析突变体与其母体的行为时，我们会发现复杂的故障。</li>
+</ul>
+<h4 id="总结">总结</h4>
+<ul>
+<li>突变测试是评估和改进测试的最有力技术。</li>
+<li>与任何其他测试评估技术一样，突变必须在良好工具的帮助下逐步应用。</li>
+<li>等效突变体的识别是一个不可判定的问题—类似于在基于控制或数据流的测试评估中识别不可行路径。</li>
+<li>虽然突变测试通常被推荐用于单元测试，但如果仔细和循序渐进地进行，它也可用于评估系统和其他类型的测试，并应用于整个应用程序的测试。
+<ul>
+<li>第 1 步：确定对应用程序安全可靠运行至关重要的一组应用程序单元 U。对 U 中的每个单元重复以下步骤。</li>
+<li>第 2 步：选择一小组突变算子。这一选择最好以 Eric Wong 或 Jeff Offutt 定义的算子为指导。</li>
+<li>第 3 步：将算子应用于选定的单元。</li>
+<li>第 4 步：使用生成的突变体评估 T 的适当性。如有必要，增强 T。</li>
+<li>第 5 步：对下一个单元重复第 3 和第 4 步，直到考虑完所有单元。</li>
+<li>现在，我们已经对 T 进行了评估，或许还对其进行了改进。注意增量测试和受限突变的使用（即使用有限的高效突变算子集）。</li>
+</ul>
+</li>
+<li>突变测试是一种强烈推荐用于保证高可用性、安全可靠系统质量的技术。</li>
+</ul>
+<h3 id="343-回归测试-regression-test">3.4.3 回归测试 (Regression Test)</h3>
+<h4 id="概念速览">概念速览</h4>
+<p>先开发第一版软件，对第一版进行充分测试，然后修改软件；现在需要测试第 2 版。如何测试第二版？</p>
+<p>可用的方法：</p>
+<ul>
+<li>从头开始重新测试整个软件；</li>
+<li>只测试更改的部分，忽略未更改的部分，因为它们已经过测试；</li>
+<li>修改是否会对软件中未更改的部分产生不利影响？可能会的。因此需要回归测试。</li>
+</ul>
+<p>回归测试的目标：对修改后的程序执行软件维护任务，使人确信修改是正确的，没有对程序中未改变的部分产生不利影响。</p>
+<h4 id="背景和前提">背景和前提</h4>
+<p>在软件⽣命周期中的任何⼀个阶段，只要软件发⽣了修改和改变，就可能给该软件带来问题。</p>
+<ul>
+<li>对问题的修改被遗漏；</li>
+<li>所做的修改只修正了错误的外在表现；</li>
+<li>导致软件未被修改的部分产⽣出新的问题。</li>
+</ul>
+<p>因此，每当软件发⽣变化时，我们就必须重新测试现有的功能，以便确定软件修改是否达到了预期的目的，检查修改是否损害了原有的正常功能。同时，还需要补充新的测试用例来测试新的或被修改了的功能。为了验证修改的正确性及其影响，就需要进⾏回归测试。</p>
+<h4 id="定义">定义</h4>
+<p>测试用例库： 对于⼀个软件开发项目来说，项目的测试组在实施测试的过程中，会将所开发的测试用例保存到 “测试用例库”中，并对其进⾏维护和管理 。</p>
+<p>基线测试用例库 ：当得到⼀个软件的基线版本时，用于基线版本测试的所有测试用例就形成了基线测试用例库。</p>
+<p>测试用例库的维护：随着软件的升级，软件的功能和应用接⼝以及软件的实现都可能发⽣了演变，测试用例库中的⼀些测试用例就可能会失去针对性和有效性，⽽另⼀些测试用例可能会变得过时，甚⾄完全不能运⾏。为了保证测试用例库中测试用例的有效性，必须对测试用例库进⾏维护。</p>
+<ul>
+<li>删除过时的测试用例；</li>
+<li>改进不受控制的测试用例；</li>
+<li>删除冗余的测试用例；</li>
+<li>增添新的测试用例；</li>
+</ul>
+<h4 id="方法">方法</h4>
+<p>思路 1：TEST-ALL Approach（再测试全部用例）。上一版本的所有有效测试，以及为测试新增功能而创建的新测试。</p>
+<ul>
+<li>适用场景：当你想确保新版本适用于为前一版本开发的所有测试和任何新测试时，最好采用此法。</li>
+<li>缺陷：但是，如果运行测试的资源有限，又必须在截止日期前完成测试怎么办？如果既无法运行所有测试，又无法在截止日期前完成测试，该怎么办？</li>
+<li>总结：再测试全部用例具有最低的遗漏回归错误的风险，但是测试成本最⾼。</li>
+</ul>
+<p>思路 2：子集选取测试。从原始测试集 T 中选择一个子集 Tr，使得针对 Tr 成功执行修改后的代码 P’ 意味着从原始代码 P 继承到 P’ 的所有功能都完好无损。</p>
+<blockquote>
+<p>有几种实践上比较场景，但并不能 100% 保证测试完全的常用回归测试测试集选取手段：</p>
+<ul>
+<li>基于风险选择测试：首先运⾏最重要的、关键的和可疑的测试，逐步降低风险值，直⾄满⾜回归测试要求；</li>
+<li>基于操作剖面选择测试：测试用例是基于软件操作剖面开发的，优先选择那些针对最重要或最频繁使用功能的测试用例；</li>
+<li>再测试修改的部分：当测试者对修改的局部有⾜够的信⼼时，可以通过等价性分析，识别软件的修改情况并分析修改的影响，将回归测试局限于被改变的模块和它的接⼝上。</li>
+</ul>
+</blockquote>
+<p>于是选取子集的回归测试的测试方法是：</p>
+<ol>
+<li>识别出软件中被修改的部分。</li>
+<li>从原基线测试用例库 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 中，排除所有不再适用的测试用例，确定那些对新的软件版本依然有效的测试用例，其结果是建立⼀个新的基线测试用例库 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">T_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。</li>
+<li>依据⼀定的策略从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">T_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中选择测试用例测试被修改的软件。</li>
+<li>如果必要，⽣成新的测试用例集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">T_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，用于测试 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">T_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> ⽆法充分测试的软件部分。</li>
+<li>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">T_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 执⾏修改后的软件。</li>
+<li>第(2)和第(3)步测试，验证修改是否破坏了现有的功能，第(4)和第(5)步测试验证修改⼯作本身。</li>
+</ol>
+<p>现在问题转变为如何选取这样的测试子集，同时兼顾代价不增多、测试集质量不减少的特点。</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogABAAPt1iqUyopiQiMAgBEBuJaQAAetEHxcAA/vCtechDaBYFrLno/1CI3+LyvHndAbnQAAA=" alt="" width="876" height="440" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/4809818ccb27bc1574397322c5d8df8bb45e455294a401b552ff4d404da66e30.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogABAAPt1iqUyopiQiMAgBEBuJaQAAetEHxcAA/vCtechDaBYFrLno/1CI3+LyvHndAbnQAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:876/440"><noscript><img src="https://cdn.sjtuxhw.top/images/4809818ccb27bc1574397322c5d8df8bb45e455294a401b552ff4d404da66e30.webp" alt="" width="876" height="440" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogABMAPt1orFCopaQjqAgBEBuJZwDIXBeKp/AA/vD1SzTSzDGKwGEp7A/IKwFZYMsNs0gAAAA=" alt="" width="842" height="487" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a3324fa7eb917edb710f1b49842162effb21017b8bae7a730da8f6d15a220341.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogABMAPt1orFCopaQjqAgBEBuJZwDIXBeKp/AA/vD1SzTSzDGKwGEp7A/IKwFZYMsNs0gAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:842/487"><noscript><img src="https://cdn.sjtuxhw.top/images/a3324fa7eb917edb710f1b49842162effb21017b8bae7a730da8f6d15a220341.webp" alt="" width="842" height="487" loading="lazy"></noscript></div>
+<h4 id="回归测试用例选择方案-itest-selection-using-execution-trace-and-execution-slice">回归测试用例选择方案 I：Test selection using execution trace and execution slice</h4>
+<ol>
+<li>给定 P 和测试集 T，为 T 中的每个测试找出 P 的执行轨迹。</li>
+<li>从 P 的 CFG 中每个节点的执行轨迹中提取测试向量。</li>
+<li>为 P 和 P’ CFG 中的每个节点构建语法树。这一步可在构建 P 和 P’ 的 CFG 时执行。</li>
+<li>遍历 CFG 并确定适合 P’ 回归测试的 T 子集。</li>
+</ol>
+<p>举个例子，假设程序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>main() {</span></span>
+<span class="line"><span>	int x,y,p;</span></span>
+<span class="line"><span>	input (x, y);</span></span>
+<span class="line"><span>	if (x &#x3C; y)</span></span>
+<span class="line"><span>		p = g1(x, y);</span></span>
+<span class="line"><span>	else</span></span>
+<span class="line"><span>		p = g2(x, y);</span></span>
+<span class="line"><span>	output (p);</span></span>
+<span class="line"><span>	end</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>int g1(int a, b) {</span></span>
+<span class="line"><span>	int a, b;</span></span>
+<span class="line"><span>	if (a + 1 == b)</span></span>
+<span class="line"><span>		return (a*a);</span></span>
+<span class="line"><span>	else</span></span>
+<span class="line"><span>		return (b*b);</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>int g2(int a, b) {</span></span>
+<span class="line"><span>	int a, b;</span></span>
+<span class="line"><span>	if (a == (b + 1))</span></span>
+<span class="line"><span>		return (b*b);</span></span>
+<span class="line"><span>	else</span></span>
+<span class="line"><span>		return (a*a);</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>它们对应的 CFG 如下图，以及同时构建的语法树也如下图：</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogABQAPt1orVEopaQjqAgBEBuJaQAAPbXQAAD+8OUw8QnQMaPZAAAA" alt="" width="694" height="426" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c26aad834edcb1142dd0f7837d9f12d5c6c3358a3ca9d206df37caff8303dabd.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogABQAPt1orVEopaQjqAgBEBuJaQAAPbXQAAD+8OUw8QnQMaPZAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:694/426"><noscript><img src="https://cdn.sjtuxhw.top/images/c26aad834edcb1142dd0f7837d9f12d5c6c3358a3ca9d206df37caff8303dabd.webp" alt="" width="694" height="426" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogABIAPt1orFCopiQiqAgBEBuJaQAAPbVcAAD+8Qbszdh/vFJ4AAAA" alt="" width="700" height="404" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/1f8b7a950150eed24b3f0d1e97b7c7121528856b8ebea1604cb3452abd144b54.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogABIAPt1orFCopiQiqAgBEBuJaQAAPbVcAAD+8Qbszdh/vFJ4AAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:700/404"><noscript><img src="https://cdn.sjtuxhw.top/images/1f8b7a950150eed24b3f0d1e97b7c7121528856b8ebea1604cb3452abd144b54.webp" alt="" width="700" height="404" loading="lazy"></noscript></div>
+<p>假设有测试集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span>（如下图所示），那么对应的 Execution Trace 如下图（return 后重写一遍 node）：</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASogABMAPt1kqU+opaiiKAqpEBuJaQAAO3uVjsoMAAD+8NRY9ZB8RG85ja7ZwJ/zAAA=" alt="" width="695" height="408" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ef233423946006c01f7c522852e6785db38bc42e3029ffae0a861358d949c533.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASogABMAPt1kqU+opaiiKAqpEBuJaQAAO3uVjsoMAAD+8NRY9ZB8RG85ja7ZwJ/zAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:695/408"><noscript><img src="https://cdn.sjtuxhw.top/images/ef233423946006c01f7c522852e6785db38bc42e3029ffae0a861358d949c533.webp" alt="" width="695" height="408" loading="lazy"></noscript>
+<p>然后根据 execution trace 可以对每个节点写出 test vector：</p>
+<img src="data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASogAAwAPt1cpkyopSOlsAgBEBuJaQAAeyAA/vDfe8q3cQl4AAA=" alt="" width="583" height="219" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a51bd405b8b38b532c1ce485307e8959664e85561acbd831f8ff7151c7fdc373.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASogAAwAPt1cpkyopSOlsAgBEBuJaQAAeyAA/vDfe8q3cQl4AAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:583/219"><noscript><img src="https://cdn.sjtuxhw.top/images/a51bd405b8b38b532c1ce485307e8959664e85561acbd831f8ff7151c7fdc373.webp" alt="" width="583" height="219" loading="lazy"></noscript>
+<p>在得到上面信息后，对修改后的程序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 执行下面的算法（来获得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 的子集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">T^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 以便对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 回归测试）：</p>
+<img src="data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAAAwAwCdASogAAgAPt1apkyopSOiMAgBEBuJaQAAetDldHwAAP7wlZKBSBd2lAAA" alt="" width="537" height="131" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7b8ed005376e17749ba790559fd30cfab5795bcdaee1e6fa4085bcf868be4214.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAAAwAwCdASogAAgAPt1apkyopSOiMAgBEBuJaQAAetDldHwAAP7wlZKBSBd2lAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:537/131"><noscript><img src="https://cdn.sjtuxhw.top/images/7b8ed005376e17749ba790559fd30cfab5795bcdaee1e6fa4085bcf868be4214.webp" alt="" width="537" height="131" loading="lazy"></noscript>
+<p>其中 <code>SelectTests</code> 算法中心思想是：使用**递归下降**（<strong>recursive descent</strong>，见编译原理）过程，从各自的 START 节点开始遍历两个 CFG。</p>
+<p>下降过程并行进行，并对相应的节点进行比较。如果发现 CFG(P) 中的两个节点 N 和 CFG( P’) 中的 N’ 在语法上不同，则将 test (N) 中的所有测试添加到 T’ 中（请看 test vector 表）。</p>
+<p>例如如果更改后的 <code>g1</code> 如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>int g1(int a, b) {</span></span>
+<span class="line"><span>	int a, b;</span></span>
+<span class="line"><span>	if (a - 1 == b) # 这行更改了</span></span>
+<span class="line"><span>		return a*a;</span></span>
+<span class="line"><span>	else</span></span>
+<span class="line"><span>		return b*b;</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>可以对照 CFG 发现更改的是节点 1，因此查看 test vector 表，<code>g1 - 1</code> 对应的有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>t</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">t_1,t_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8095em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 两个测试，因此回归测试选取的测试集是：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo mathvariant="normal">′</mo></msup><mo>=</mo><mo stretchy="false">{</mo><msub><mi>t</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>t</mi><mn>3</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">T^\prime=\{t_1,t_3\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span>（这里没有必要生成新的测试用例，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span> 的覆盖指标仍然能满足要求，也就是新的基线测试用例库 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><msup><mi>T</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">T_0=T^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span>，直接将选取的子集进行测试即可。否则还要根据白盒测试覆盖指标继续生成测试）；</p>
+<h4 id="回归测试用例选择方案-iitest-selection-using-test-minimization">回归测试用例选择方案 II：Test selection using test minimization</h4>
+<p>假设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 包含两个函数 <code>main</code> 和 <code>f</code>，基线测试集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>t</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">T=\{t_1,t_2\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span> 中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 可覆盖 <code>main</code>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">t_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 可覆盖 <code>main, f</code>；</p>
+<p>假设修改后的程序 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 只对 <code>f</code> 修改，那么显然回归测试的测试子集 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">T^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 不需要包含 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7651em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。这里我们用了 “<strong>function coverage</strong>” 来最小化回归测试集的选择。</p>
+<p>更一般地，test-minimization 可以基于 P 中各种 testable entities 的覆盖率来进行，例如语句、判定、def-use 链，等等。</p>
+<p>一般步骤如下：</p>
+<ol>
+<li>确定用于最小化测试的可测试实体类型。设 e1、e2、…ek 为 P 中的 k 个 TE 类型的可测试实体。</li>
+<li>针对测试集 T 的所有元素执行 P，并针对 T 中的每个测试 t 确定这 k 个可测试实体中哪一个被覆盖。</li>
+<li>找到 T 的最小子集 T’，使得 T’ 中至少有一个测试覆盖了每个可测试实体。</li>
+</ol>
+<p>例如，如果上面 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span> 的 CFG 如下，我们选取 <strong>basic block</strong> 作为关注的 testable entity。假设修改 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo mathvariant="normal">′</mo></msup></mrow><annotation encoding="application/x-tex">P^\prime</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span> 只对 <code>f1</code>（basic block 1/2/3 均更改）进行，并且没有改变 CFG：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAABQAwCdASogABkAPt1mp1AopaMiqAqpEBuJaQAAOsvEwHh3gAD+8PK7Ro+1GM2+0ZPfOrmWGgAAAA==" alt="" width="331" height="259" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/269b35ce1f2cec6cad12de8f52d141d6b8a19d322548a397b88c9a57b685f01e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAABQAwCdASogABkAPt1mp1AopaMiqAqpEBuJaQAAOsvEwHh3gAD+8PK7Ro+1GM2+0ZPfOrmWGgAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:331/259"><noscript><img src="https://cdn.sjtuxhw.top/images/269b35ce1f2cec6cad12de8f52d141d6b8a19d322548a397b88c9a57b685f01e.webp" alt="" width="331" height="259" loading="lazy"></noscript>
+<p>那么列出每个测试集涉及到的 basic block：</p>
+<ul>
+<li>t1: main: 1, 2, 3. f1: 1, 3</li>
+<li>t2: main: 1, 3. f1: 1, 3</li>
+<li>t3: main: 1, 3. f1: 1, 2, 3</li>
+</ul>
+<p>会发现只需要选择 <code>{t1, t3}</code> 即可覆盖所有更改的 basic blocks 了。</p>
+<h4 id="回归测试用例选择方案-iiitest-selection-using-test-prioritization">回归测试用例选择方案 III：Test selection using test prioritization</h4>
+<p>注意到上一种方法可能丢弃掉一些测试集，如果那些丢弃掉的测试集恰好能揭示更改后程序的错误怎么办？</p>
+<p>如果对软件有更高的要求，可以使用这个加强测试方法：test prioritization；</p>
+<p>它的核心思想是：测试的优先级是根据某些标准（criteria）确定的。例如，覆盖所选可测试实体数量最多的测试可被赋予最高优先级，覆盖范围次之的测试可被赋予更高的优先级，依此类推。</p>
+<p>一般步骤如下：</p>
+<ol>
+<li>确定用于最小化测试的可测试实体类型。设 e1、e2、…ek 为 P 中的 k 个 TE 类型的可测试实体。</li>
+<li>针对测试集 T 的所有元素和 T 中的每个测试 t 执行 P。</li>
+<li>将 T 中的测试按各自的覆盖率顺序排列。覆盖率最大的测试优先级最高，依次类推。</li>
+</ol>
+<p>一旦确定了测试的优先级，就可以选择使用所有测试进行回归测试或使用测试子集。</p>
+<blockquote>
+<p>选择取决于几个因素，如用于回归测试的可用资源和所需的产品质量。</p>
+<p>无论如何，只有经过仔细考虑后才会放弃测试，这不仅取决于所使用的覆盖标准。</p>
+</blockquote>
+<h3 id="344-故障统计-fault-statistics">3.4.4 故障统计 (Fault Statistics)</h3>
+<p>故障统计为确定是否继续测试产品模块或是否对其重新编码提供了有用的衡量标准。</p>
+<ul>
+<li>必须记录通过执行和非执行技术检测到的故障数量。</li>
+<li>通过代码检查发现的不同类型故障（如误解设计、初始化不当、变量使用不一致等故障）的数据可纳入检查清单，供以后审查同一产品和未来产品时使用。</li>
+</ul>
+<p>“Bug 标志重捕法”！</p>
+<h3 id="345-可靠性分析-reliability-analysis">3.4.5 可靠性分析 (Reliability Analysis)</h3>
+<p>可靠性分析使用基于统计的技术来估算还存在多少故障，以及需要继续测试多长时间。</p>
+<p>可靠性分析还可应用于实施和集成阶段。</p>
+<h3 id="346-无尘室技术-clean-room-technique">3.4.6 无尘室技术 (Clean-Room Technique)</h3>
+<p>无尘室技术是几种不同软件开发技术的组合。</p>
+<ul>
+<li>在这种技术下，一个模块在通过检查或另一种非执行审查（如代码演练或检查）之前不会编译。</li>
+<li>相关指标是测试故障率，即每千行代码（KLOC）检测到的故障总数。</li>
+</ul></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="ZsRKet" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-b63ba847-6d7f-4ce0-877a-5b9508d26f0f&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

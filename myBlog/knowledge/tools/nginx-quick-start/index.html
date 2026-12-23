@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="Nginx 的安装、常用命令与配置示例"><meta property="article:published_time" content="2026-08-03T08:29:46.088Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/nginx-quick-start/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Nginx Quick Start · SSRVodka's Blog"><meta property="og:description" content="Nginx 的安装、常用命令与配置示例"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/nginx-quick-start/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Nginx Quick Start","headline":"Nginx Quick Start","description":"Nginx 的安装、常用命令与配置示例","url":"https://blog.sjtuxhw.top/knowledge/tools/nginx-quick-start/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.088Z"}</script><title>Nginx Quick Start · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.088Z">Aug 3, 2026</time></div><h1>Nginx Quick Start</h1><p class="page-intro">Nginx 的安装、常用命令与配置示例</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Nginx/">Nginx</a></li><li><a href="/tags/Web/">Web</a></li><li><a href="/tags/Linux/">Linux</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/NginX</p><ol><li><a href="/knowledge/tools/nginx-quick-start/" aria-current="page">Nginx Quick Start</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FNginX">NginX</a> / Nginx Quick Start</nav><div class="prose"><h1 id="nginx">Nginx</h1>
+<p>[TOC]</p>
+<hr>
+<h3 id="1-基本概念">1. 基本概念</h3>
+<ul>
+<li>
+<p>定义：高性能HTTP/反向代理WEB服务器（占用内存少、并发能力强，专为性能优化开发）</p>
+</li>
+<li>
+<p>反向代理：由服务器使用，局域网中的客户端请求外部服务器时，会被反向代理服务器代理，反向代理服务器会根据请求种类的不同（协议、域名等）、真实服务器的负载不同（负载均衡）来选择将请求信息发送给对应的服务器（或者直接回复），来完成某些需求</p>
+<p>常见应用：Nginx、apache等应用隐藏服务器、负载均衡；</p>
+<blockquote>
+<p>正向代理：由客户端使用，局域网内客户端访问公网中的服务器时，依赖代理服务器访问，公网服务器无法知晓客户端（浏览器可以配置）；</p>
+<p>常见应用：隐藏客户端IP，加速器，VPN等</p>
+</blockquote>
+</li>
+<li>
+<p>负载均衡</p>
+</li>
+<li>
+<p>动静分离：为加快网页解析速度，不同服务器解析动态/静态页面；</p>
+</li>
+</ul>
+<h3 id="2-安装">2. 安装</h3>
+<blockquote>
+<p><code>sudo apt update &#x26;&#x26; sudo apt install nginx</code></p>
+</blockquote>
+<h3 id="3-常用命令">3. 常用命令</h3>
+<ul>
+<li>
+<p>日志存放位置：<code>/var/log/nginx</code></p>
+</li>
+<li>
+<p>全局配置文件：<code>/etc/nginx/nginx.conf</code>、默认：<code>/etc/nginx/conf.d/default.conf</code></p>
+<blockquote>
+<p>全局设置：</p>
+<p><code>worker_processes N</code>：可处理并发数量</p>
+<p>event设置：</p>
+<p><code>worker_connections N</code>：支持最大连接数</p>
+<p>http设置（最常用）：</p>
+<ul>
+<li>http全局块：文件引入、MIME-TYPE定义、日志定义、连接超时时间定义、单链接请求数上限定义等；</li>
+<li>server块：虚拟主机设置内容；</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>建议将设置文件分开书写，再include，便于维护和管理</strong></p>
+</blockquote>
+</li>
+<li>
+<p>查看版本：<code>nginx -v</code></p>
+</li>
+<li>
+<p>立即停止服务：<code>nginx -s stop</code></p>
+</li>
+<li>
+<p>执行结束当前请求再停止：<code>nginx -s quit</code></p>
+</li>
+<li>
+<p>启动服务：<code>nginx</code></p>
+</li>
+<li>
+<p>重载服务：<code>nginx -s reload</code></p>
+</li>
+<li>
+<p>测试配置文件：<code>ngnix -t</code></p>
+</li>
+<li>
+<p>服务自启动开启和关闭的管理请使用systemctl</p>
+</li>
+</ul>
+<h3 id="4-应用示例">4. 应用示例</h3>
+<ul>
+<li>
+<p>配置静态页面</p>
+<blockquote>
+<p>配置server块即可：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="nginx"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">server</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    listen </span><span style="color:#023B95;--shiki-dark:#91CBFF">80</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;				</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 监听端口，[IPv4:]port</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    server_name </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">testHost;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 服务名，可以配置成主机名（$hostname）或域名，输入http://testHost:80会访问这个服务块</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 可选，配置访问日志的位置</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    access_log </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/var/log/nginx/host.access.log </span><span style="color:#023B95;--shiki-dark:#91CBFF">main</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 位置指向，表示“网页中作为根目录‘/’的主机上的映射目录是‘/home/files/’”,并且网页的首页可以是index1.html、index2.html、index3.html</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    location</span><span style="color:#702C00;--shiki-dark:#FFB757"> / </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        root </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/home/files;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        index </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">index1.html index2.html index3.html;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><strong>可以同时管理多个静态网页，写多个不同的server即可</strong></p>
+</blockquote>
+</li>
+<li>
+<p>配置HTTP反向代理</p>
+<blockquote>
+<p>server中使用关键字<code>proxy_pass</code></p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="nginx"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">server</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    listen </span><span style="color:#023B95;--shiki-dark:#91CBFF">80</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    server_name </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">testHost2;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    location</span><span style="color:#702C00;--shiki-dark:#FFB757"> /some/path/ </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        # 情况一：代理仅设置到端口号——用户访问进入http://localhost/some/path/...时，只会代理到http://localhost:8080/some/path/...</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        proxy_pass </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">http://localhost:8080;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        # 情况二：代理设置到具体路径，则会进入http://localhost:8080/other/path/...</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        proxy_pass </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">http://localhost:8080/other/path/;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        # 一般情况下，使用反向代理后，服务器无法获取用户的精确信息（例如精确IP等追加的header信息，可以设置信息送往后端服务器）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        # Nginx 主机IP和端口</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        proxy_set_header </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Host $http_host;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        # 用户端的真实IP</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        proxy_set_header </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">X-Real-IP $remote_addr;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        proxy_set_header </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">X-Forwarded-For $proxy_add_x_forwarded_for;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+</blockquote>
+</li>
+<li>
+<p>配置HTTPS</p>
+<blockquote>
+<p>HTTPS 协议是由HTTP 加上TLS/SSL 协议构建的可进行加密传输、身份认证的网络协议，主要通过数字证书、加密算法、非对称密钥等技术完成互联网数据传输加密，实现互联网传输安全保护。</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="5-最佳实践和规范">5. 最佳实践和规范</h3>
+<ul>
+<li>为每个域名创建一个独立的配置文件，便于维护服务器。</li>
+<li>Nginx 服务器配置文件被储存在<code>/etc/nginx/sites-available</code>目录下。在<code>/etc/nginx/sites-enabled</code>目录下的配置文件都将被 Nginx 使用。（因为引入了文件目录）</li>
+<li>最佳推荐是使用标准的命名方式。例如，如果你的域名是<code>mydomain.com</code>，那么配置文件应该被命名为<code>/etc/nginx/sites-available/mydomain.com.conf</code></li>
+<li>尽量提升配置可重用性。如果你在域名服务器配置块中有可重用的配置段，把这些配置段摘出来，做成一小段可重用的配置，即便它们不为一个特定的服务器服务；</li>
+</ul></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z14DaSi" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-d3f857e9-e577-4d07-ac81-00980f62c728&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

@@ -1,0 +1,844 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="Java 线程同步、垃圾回收与服务发现机制"><meta property="article:published_time" content="2026-08-03T08:29:46.045Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/java-concurrency-and-garbage-collection/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Java Concurrency and Garbage Collection · SSRVodka's Blog"><meta property="og:description" content="Java 线程同步、垃圾回收与服务发现机制"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/java-concurrency-and-garbage-collection/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Java Concurrency and Garbage Collection","headline":"Java Concurrency and Garbage Collection","description":"Java 线程同步、垃圾回收与服务发现机制","url":"https://blog.sjtuxhw.top/knowledge/tools/java-concurrency-and-garbage-collection/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.045Z"}</script><title>Java Concurrency and Garbage Collection · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.045Z">Aug 3, 2026</time></div><h1>Java Concurrency and Garbage Collection</h1><p class="page-intro">Java 线程同步、垃圾回收与服务发现机制</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Java/">Java</a></li><li><a href="/tags/Concurrency/">Concurrency</a></li><li><a href="/tags/JVM/">JVM</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/Java/advance2</p><ol><li><a href="/knowledge/tools/java-concurrency-and-garbage-collection/" aria-current="page">Java Concurrency and Garbage Collection</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FJava">Java</a> / <a href="/knowledge/#category-tools%2FJava%2Fadvance2">advance2</a> / Java Concurrency and Garbage Collection</nav><div class="prose"><h1 id="java-进阶三垃圾回收并发jdni--spi">Java 进阶（三）：垃圾回收、并发、JDNI &#x26; SPI</h1>
+<h1 id="chapter-7-java-concurrent">Chapter 7. Java Concurrent</h1>
+<h2 id="71-usage">7.1 Usage</h2>
+<p>读者回忆一下在计算机系统课程中学习的关于 thread 和 process 的知识，最好能够在心中对比一下在 C/C++ 中使用线程和进程。</p>
+<p>我们本节的目的是在 Java 中使用线程。两种方法：</p>
+<ul>
+<li>使用 <code>Runnable</code> Interface：
+<ol>
+<li>重写 <code>public void run()</code> 方法；</li>
+<li>将这个类的实例作为 <code>Thread</code>  类型的构造参数。构造完成后启动 <code>Thread#start()</code> 即可；</li>
+</ol>
+</li>
+<li>继承于 <code>Thread</code> Class；
+<ol>
+<li>重写 <code>public void run()</code> 方法；</li>
+<li>直接启动：<code>Thread#start()</code>；</li>
+</ol>
+</li>
+</ul>
+<p>注意，我们需要特别处理 <code>InterruptedException</code>：</p>
+<ul>
+<li>
+<p>Java 多线程程序中，我们应该总是考虑这种 exception。这意味着外部有人正在希望以一种优雅的方式结束当前线程（就是对当前线程对象 <code>Thread#interrupt()</code>），并且可能正在通过 <code>Thread#join()</code> 等待；</p>
+</li>
+<li>
+<p>不应该在捕获这个异常的时候直接抛出另外一种异常（混淆原因），或者直接忽略（外部线程可能正在等待结束！）；</p>
+</li>
+<li>
+<p>根据方法自身的含义，一般有两种解决方案：</p>
+<ol>
+<li>继续向上传播这个异常（当你的方法本身就是一个耗时操作 / 网络操作或者其他情况）；</li>
+<li>捕获这个异常、设置当前线程被 interrupted 的 flag（方便 log 溯源）：<code>Thread.currentThread.interrupt()</code>，并且准备结束；</li>
+</ol>
+<p>然后处理当前类中需要回收 / 处理的资源。无论是哪一种方法，都需要遵循当前方法的语义：“调用它出现 <code>InterruptException</code> 这种情况是否合理？”</p>
+</li>
+</ul>
+<h2 id="72-synchronized-methods">7.2 Synchronized Methods</h2>
+<p>Java 线程中的设定和 C/C++ 是类似的，它也会共享线程间的资源，不过 Java 没有指针，只是通过引用共享的。因此会遇到和 C/C++ 一样的问题。</p>
+<p>就以共享静态变量为例，多线程同时操作共享静态变量会导致未定义的行为（race condition）。</p>
+<p>在 C/C++ 中，一般会通过设立临界区（信号量 semaphore）或互斥锁（mutex）来锁定共享变量，确保同一时间只有一个/指定数量的线程可以访问。</p>
+<p>在 Java 中，提供了一种修饰方法的关键字 <code>synchronized</code>，其作用是：</p>
+<ol>
+<li>
+<p>被该关键字修饰的方法，其所在的类型的任意一个对象，只能被一个线程调用被这个关键字修饰的方法。</p>
+<p>也就是说，相当于在这个方法的类上设一个互斥锁（被称为 intrinsic lock 固有锁，或者 monitor lock），把这个类中所有被 <code>synchroized</code> 修饰的方法锁住；</p>
+</li>
+<li>
+<p>当一个线程退出了一个对象的 synchronized 方法，则会与这个对象其他的 synchronized 方法建立一个 happens-before relationship，以确保对象被使用的状态能被所有线程知道；</p>
+</li>
+</ol>
+<p>如果 <code>synchronized</code> 修饰在静态方法上，那么锁住的就是与 intrinsic lock 关联的 class 实例，而不是它的实例的实例。也就是对这个类中静态域的访问会被控制，需要与实例方法的 <code>synchronized</code> 区分开。</p>
+<p>Java 甚至支持到 statement 细粒度的 <code>synchronized</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> addName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String name) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 这里保护实例属性的并发访问（this）</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 如果需要保护静态成员，则需要将关键字定义在静态方法上</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 或者括号内使用 Class 元类型的实例</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    synchronized</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        lastName </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        nameCount</span><span style="color:#A0111F;--shiki-dark:#FF9492">++</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">; </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    } </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    nameList.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">add</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name); </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h2 id="73-reentrant-synchronization">7.3 Reentrant Synchronization</h2>
+<p>Java 中提供了一类可重入锁，可以让获得锁的同一个线程多次访问临界资源：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 注意，如果需要保护类的静态成员，则应该将锁也定义为静态成员</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Lock</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> lock</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ReentrantLock</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">lock.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">lock</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    //更新对象状态</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    //捕获异常，并在必须时恢复不变性条件</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">} </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">e</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">   e.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">printStackTrace</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">} </span><span style="color:#A0111F;--shiki-dark:#FF9492">finally</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">   lock.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">unlock</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h2 id="74-atomic-access--keyword-volatile">7.4 Atomic Access &#x26; Keyword <code>volatile</code></h2>
+<p>Java 中原生的单步原子访问操作包含：</p>
+<ul>
+<li>
+<p>针对引用变量的读写、大多数基本类型的读 <strong>或</strong> 写（除了 <code>long</code> / <code>double</code>）；</p>
+</li>
+<li>
+<p>被 <code>volatile</code> 关键字修饰的所有变量的读 <strong>或</strong> 写（包括 <code>long</code> 和 <code>double</code>）；</p>
+<blockquote>
+<p><code>volatile</code> 的本质是，程序在访问一个被它修饰的变量后，会**直接进入 main memory 读取，而不会使用寄存器 / 线程本地缓存**；相当于告诉 JVM 这个变量可能会在当前线程的控制流以外的地方被更改。</p>
+<p>它会确保当一个线程修改了一个变量时，其他线程能够立即看到这个修改。</p>
+<p>底层是通过禁止指令重排序和 memory barrier（如 x86-64 的 <code>fence</code> 族指令） 等机制来实现的。</p>
+</blockquote>
+</li>
+</ul>
+<p>Java 的原子访问操作可以：</p>
+<ul>
+<li>保证多线程操作一个数据时值不会错误的改变（写操作字节码指令会一次性执行完），降低 memory inconsistency 的风险；</li>
+<li>保证各个线程总是能读到关于这个值最新情况（读操作字节码指令会读到最新的情况并且一次性执行完）；</li>
+</ul>
+<p>那么，<strong>为什么 Java 既然有内置 <code>Atomic</code> Classes、锁、synchronous 关键字等等同步机制，为什么还需要 volatile 关键字</strong>？</p>
+<p>问出这个问题就说明你将 “多线程原子操作”（也称 “同步”）和这里的 “单步原子访问操作” 的概念混淆了。</p>
+<ul>
+<li>单步原子操作是指，Java 中的一条基本字节码指令（例如读一次内存、写一次内存）会不会被 CPU（其他线程）从中间打断、打乱；</li>
+<li>多线程原子操作通常讨论的是一条/一系列 Java 代码的执行（例如从获取内存中的共享变量值到自增写回的这个流程）会不会被 CPU（其他线程）从中间打断；</li>
+</ul>
+<p>我们发现，满足单步原子访问操作是满足多线程原子操作的必要不充分条件。因此底层在实现多线程同步机制时，一定已经实现了单步原子访问的操作（及时刷到内存中）。</p>
+<p>单步的原子操作是**由语言本身以及硬件指令的特征决定**。在 Java 中，为了保证灵活性还向上提供了 <code>volatile</code> 关键字，相当于告诉 JVM 和 CPU，被它修饰的变量一是不能放在寄存器中/缓存下来，二是它需要满足单步原子操作（不能乱序执行）。</p>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABQAwCdASogAA0APt1apkyopSOiMAgBEBuJYwDCgC0Hla7JgAD+8JiOxE6y/YCkpdTp4MJZfsOkaTjSdsR7f24AAAA=" alt="" width="1080" height="426" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/65c33b1a46dd924b7b5daf47ea4ee095339b3902f3eceb8104461b93e3c5dae1.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABQAwCdASogAA0APt1apkyopSOiMAgBEBuJYwDCgC0Hla7JgAD+8JiOxE6y/YCkpdTp4MJZfsOkaTjSdsR7f24AAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1080/426"><noscript><img src="https://cdn.sjtuxhw.top/images/65c33b1a46dd924b7b5daf47ea4ee095339b3902f3eceb8104461b93e3c5dae1.webp" alt="" width="1080" height="426" loading="lazy"></noscript>
+<p>而多线程原子操作则需要开发者按照程序语义，利用同步机制手动指定代码片段的临界区，即同一时刻的访问控制。</p>
+<p>总结一下，你只需要记住这些：</p>
+<ul>
+<li><code>volatile</code> 保证 Java 多线程对某个变量的读、写是及时的（不使用寄存器、不使用线程缓存、禁止指令乱序），一定能被下一条指令 / 其他线程感知到；</li>
+<li>其他的同步操作，保证 Java 代码片段执行期间的临界特性（不会有另一个线程同时执行相同代码）；</li>
+<li>为共享变量加锁（或者其他同步机制）之后，就不再需要 <code>volatile</code> 关键字了（后者是前者的必要不充分条件）；</li>
+</ul>
+<p>因此，只有在没有多线程同步的需求（<code>volatile</code> 不保证同一线程对变量的一系列操作是原子的），但是又要保证对某一个变量的读和写是准确、及时的时候，可以使用 <code>volatile</code> 关键字，例如状态标志、简单的布尔变量等，这样不需要加锁，规避了死锁以及性能问题。</p>
+<blockquote>
+<p>注意：C/C++ 中的 <code>volatile</code> 关键字的含义与 Java 有些差异。</p>
+<p>它只是告诉 Compiler 不要优化被修饰的变量，并且把它放在内存中，每次读写都直接对内存操作。常用在嵌入式 / 绕过编译器进行内存映射等场景中。</p>
+<p>这里没有单步原子操作的说法，因为 C/C++ 编译结束后直接就是机器码。</p>
+</blockquote>
+<h2 id="75-dead-lock-starvation-live-lock">7.5 Dead Lock, Starvation, Live Lock</h2>
+<p>无论是死锁还是活锁，都是指多个线程之间因互相请求访问资源而导致程序无法继续执行的情况。</p>
+<p>它们的不同点是：</p>
+<p>对于死锁，它发生的情况是多个线程或进程在互相等待对方释放资源时，自己又不会主动释放自己占有的资源，导致程序永远无法继续的情况。</p>
+<blockquote>
+<p>例如，假设一个程序的两个线程 A 和 B，A 先获得了一个资源 X 并给它上锁，B 获得了另一个资源 Y 也给它上了锁。但是接下来 B 需要资源 X 才能继续、A 又需要 Y 才能继续。所以二者相互等待对方释放资源锁，造成了死锁；</p>
+</blockquote>
+<p>对于活锁，线程并不会阻塞在原地，而是反复地在释放资源和获取资源间横跳，这主要是因为程序有处理资源访问冲突的机制，但是两个存在活锁的线程相互处理访问冲突的时候又造成了访问冲突，也无法继续下去。</p>
+<blockquote>
+<p>例如一个程序的线程 A 和 B，假设 A 先获得了一个资源 X 并给它上锁，B 获得了另一个资源 Y 也给它上了锁。A 想要获取资源 Y 的时候发现 B 占用了，于是 A 主动释放了资源 X 给 B，自己去获取资源 Y；但是此时 B 也主动释放了 Y 资源，去获取 X 资源，双方只是调换了资源持有的顺序，仍然无法继续执行。</p>
+</blockquote>
+<p>线程饥饿是指，因为共享资源调度策略的问题，造成某些线程一直无法获得执行的机会而近乎停止执行，而另一些线程则一直占用共享资源不释放。</p>
+<h2 id="76-condition-variable-in-java-guarded-blocks">7.6 Condition Variable in Java: Guarded Blocks</h2>
+<p>在 Java 中，和 C/C++ 的 condition variable 对应的、在 blocks 前通过某些方式检查（例如轮询）一些条件再决定执行的，线程动作同步的术语被称为 guarded block。</p>
+<p>Java 中被 <code>synchrounous</code> 修饰的方法可用 <code>Object#wait()</code> 和 <code>Object#notify*() / notifyAll()</code> 来实现与 condition variable 相似的效果。</p>
+<ul>
+<li><code>Object#wait()</code>：此时会设置等待的信息、放锁并且挂起当前线程（不是 spin lock）；</li>
+<li><code>Object#notify / notifyAll()</code>：另一个线程可以通过访问当前对象的这两个方法来唤醒等待在 intrinsic lock 上的线程，把锁交给它们；</li>
+</ul>
+<p>我们可以利用 guarded blocks 模仿 condition variable 的做法实现生产者消费者模式。</p>
+<h2 id="77-immutable-objects">7.7 Immutable Objects</h2>
+<p>在很多实际情况下，不可变数据类型的好处：</p>
+<ul>
+<li>
+<p>复制构造时，不是引用传递，因此是深拷贝。这样使用起来和基本类型一样方便，但是又不用担心改错源数据（非引用链接）；</p>
+</li>
+<li>
+<p>确保数据在多线程情况下无需同步，线程安全！</p>
+</li>
+</ul>
+<p>我们在 Java Bean &#x26; Record 一节已经讨论过。不可变类的定义：一个类满足如下三个条件：</p>
+<ul>
+<li>类型中的每个数据域都是 私有的、常量的（<code>private</code>，<code>final</code>）；</li>
+<li>每个数据域都只能通过 <code>getter</code> 方法获取，不能有任何 <code>setter</code> 方法，并且没有“返回值是指向可变数据域的引用”的 <code>getter</code> 方法；</li>
+<li>必须存在公有构造函数，并且构造函数内初始化各个数据域（常量只能这么做）；</li>
+<li>Object 基类继承函数 <code>equals</code> 返回 <code>true</code> 当且仅当类中的每个数据域都相等；</li>
+<li>Object 基类继承函数 <code>hashCode</code> 在类中的每个数据域都相等时，一定返回一样的值；</li>
+<li>Object 基类继承函数 <code>toString</code> 最好包含 类名 和 每个数据域的名称和值；</li>
+</ul>
+<p><strong>因此如果有一个类数据域都私有、没有修改器方法，但有一个方法：返回内部一个可变数据域的引用（例如数组），则这个类也是可变类</strong>；</p>
+<h2 id="78-high-level-concurrency-objects">7.8 High Level Concurrency Objects</h2>
+<p>Java 中包装了一些高级并发对象：</p>
+<h3 id="781-lock-objects">7.8.1 Lock Objects</h3>
+<p>Lock Objects：对常见的并发场景提供了简单的保护；</p>
+<blockquote>
+<p>例如 <code>ReentrantLock</code>（可重入锁），</p>
+<p>可以使用 <code>tryLock()</code> 获取锁、<code>unlock()</code> 释放锁。</p>
+<p>和 Intrinsic Lock 机制很相似（包括持有规则、通过关联的 Condition 对象 notify/wait）相比更好的一点是 “允许 try”，也就是获取锁不成功的话还可以回到获取锁前的执行状态。</p>
+</blockquote>
+<h3 id="782-executors">7.8.2 Executors</h3>
+<blockquote>
+<p>创建一个新的线程可以通过继承 Thread 类或者实现 Runnable 接口来实现，这两种方式创建的线程在运行结束后会被虚拟机销毁，进行垃圾回收，如果线程数量过多，频繁的创建和销毁线程会浪费资源，降低效率。而线程池的引入就很好解决了上述问题，线程池可以更好的创建、维护、管理线程的生命周期，做到复用，提高资源的使用效率，也避免了开发人员滥用 new 关键字创建线程的不规范行为。</p>
+<p>在实际生产中，一般企业内部会规定编码规范。例如 Aliyun 指出，线程资源必须通过线程池提供，不允许在应用中显式的创建线程。如果不使用线程池，有可能造成系统创建大量同类线程而导致消耗完内存或者“过度切换”的问题。</p>
+</blockquote>
+<p>Executors：为启动、管理线程提供了更高级的 API，可以使用线程池机制为大规模并发应用提供支持；</p>
+<p>将线程创建、管理的工作从应用业务逻辑中剥离。Java 中的 Executor 就是来包装这个的接口。</p>
+<p>其中，有一些框架 / 库可以实现 Executor 接口。例如：</p>
+<ul>
+<li>Thread Pools：线程池，最常见的对于 Executor 的 implementation；</li>
+<li>Fork/Join：一个利用多处理器资源的 Executor 实现框架。</li>
+</ul>
+<p><code>Executor</code> 接口只有一个：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> execute</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(java.lang.Runnable runnable);</span></span></code></pre>
+<p>不需要自行创建 <code>Thread</code>，而是将 Runnable 类放到 Executor 中，让它帮你启动和管理。</p>
+<p>类似地，还有 <code>ExecutorService</code> 接口，提供了比 <code>Executor</code> 更灵活的线程提交方式：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> ExecutorService</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> java.util.concurrent.</span><span style="color:#023B95;--shiki-dark:#91CBFF">Executor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, java.lang.</span><span style="color:#023B95;--shiki-dark:#91CBFF">AutoCloseable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+<p>类似 <code>Executor</code>，不过它不仅仅允许你提交 <code>Runnable</code> 对象，还允许使用 <code>Callable</code>，并使用 <code>Future&#x3C;T></code> 来异步获取返回值，可以通过返回的 <code>Future</code> 对象了解、管理 Runnable/Callable 的执行状态：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Future</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;?></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> submit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Runnable runnable);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Future</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> submit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Runnable runnable, T t);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Future</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> submit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Callable</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> callable);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 同时启动多个 callable 对象</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">List</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Future</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">>></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> invokeAll</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Collection</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;?</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> extends Callable</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">>></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> collection) throws InterruptedException;</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 等待终止</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> awaitTermination</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> l, TimeUnit timeUnit) throws InterruptedException;</span></span></code></pre>
+<p>在 <code>ExecutorService</code> 基础上继续包装 <code>ScheduledExecutorService</code>，允许对线程启动提供调度 delay 的时间：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">ScheduledFuture</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">V</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> schedule</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Callable</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">V</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> callable, </span><span style="color:#A0111F;--shiki-dark:#FF9492">long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> l, TimeUnit timeUnit);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">ScheduledFuture</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;?></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> schedule</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Runnable runnable, </span><span style="color:#A0111F;--shiki-dark:#FF9492">long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> l, TimeUnit timeUnit);</span></span></code></pre>
+<h4 id="a-implementation-threadpoolexecutor">A. Implementation: <code>ThreadPoolExecutor</code></h4>
+<p>Thread Pool 线程池，是 <code>Executor</code> 的一种实现，用的最多的是 <code>ThreadPoolExecutor</code> 类型。</p>
+<ul>
+<li>
+<p><code>ThreadPoolExecutor</code> 类型继承：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAgCdASogABMAPt1mp1ArpawqKAqpgBuJaQAAOswoQAD+74OkDS7zb8lbW727QbvUP1dD2wAAAA==" alt="" width="1508" height="878" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/55754d3f570ab9697faab9483ac0fa4e44dc9e1e824d6c715a30aec0ce0d250d.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAgCdASogABMAPt1mp1ArpawqKAqpgBuJaQAAOswoQAD+74OkDS7zb8lbW727QbvUP1dD2wAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1508/878"><noscript><img src="https://cdn.sjtuxhw.top/images/55754d3f570ab9697faab9483ac0fa4e44dc9e1e824d6c715a30aec0ce0d250d.webp" alt="" width="1508" height="878" loading="lazy"></noscript>
+</li>
+<li>
+<p><code>ThreadPoolExecutor</code> 状态维护：运行状态 (<code>runState</code>) 和线程数量 (<code>workerCount</code>) 放在同一个 Atomic Integer 中，高 3 位保存 <code>runState</code>，低 29 位保存 <code>workerCount</code>，二者同时取出避免数据不一致或者频繁占用锁资源。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> AtomicInteger</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ctl</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> AtomicInteger</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">ctlOf</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RUNNING, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">));</span></span></code></pre>
+</li>
+<li>
+<p><code>runState</code>：共有 5 种：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>运行状态</th><th>状态描述</th></tr></thead><tbody><tr><td>RUNNING</td><td>运行状态。能接收新提交的任务，也能处理阻塞队列中的任务</td></tr><tr><td>SHUTDOWN</td><td>准备关闭状态。不接受新提交的任务，但能处理阻塞队列中的任务</td></tr><tr><td>STOP</td><td>停止状态。所有正在执行的任务会被终止，不接受新提交任务、队列中存在的任务</td></tr><tr><td>TIDYING</td><td>空闲状态。所有任务都已经结束，并且当前有效线程数（<code>workerCount</code>）为 0</td></tr><tr><td>TERMINATED</td><td>终止状态。在空闲状态下才能终止，标识不再使用</td></tr></tbody></table></div>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogAAgAPt1cpkyopSOiMAgBEBuJZWkfV5kTu8AA/vCB9l3sQ2fnb+V7c6k44AVIbKWXLd+RgAA=" alt="" width="1141" height="273" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3f790ccf775f9bff7ddc50e8aa58f5f07900df066d3043d5e9d6045373f443fd.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogAAgAPt1cpkyopSOiMAgBEBuJZWkfV5kTu8AA/vCB9l3sQ2fnb+V7c6k44AVIbKWXLd+RgAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1141/273"><noscript><img src="https://cdn.sjtuxhw.top/images/3f790ccf775f9bff7ddc50e8aa58f5f07900df066d3043d5e9d6045373f443fd.webp" alt="" width="1141" height="273" loading="lazy"></noscript>
+</li>
+<li>
+<p><code>execute</code> Control Flow：</p>
+<ol>
+<li>首先检测线程池运行状态，如果不是 <code>RUNNING</code>，则直接拒绝；</li>
+<li>如果 <code>workerCount &#x3C; corePoolSize</code>，则创建并启动一个线程来执行新提交的任务；</li>
+<li>如果 <code>workerCount >= corePoolSize</code>，且线程池内的阻塞队列未满，则将任务添加到该阻塞队列中；</li>
+<li>如果 <code>workerCount >= corePoolSize &#x26;&#x26; workerCount &#x3C; maximumPoolSize</code>，且线程池内的阻塞队列已满，则创建并启动一个线程来执行新提交的任务；</li>
+<li>如果 <code>workerCount >= maximumPoolSize</code>，并且线程池内的阻塞队列已满，则根据拒绝策略来处理该任务，默认的处理方式是直接抛异常。</li>
+</ol>
+</li>
+<li>
+<p>拒绝策略（饱和策略）：</p>
+<ul>
+<li><strong><code>AbortPolicy</code></strong>：默认策略，抛出异常 <code>RejectedExecutionException</code>，拒绝执行；</li>
+<li><strong><code>CallerRunsPolicy</code></strong>：调用执行自己的线程运行任务，也就是直接在调用 <code>execute</code> 方法的线程中运行 (run) 被拒绝的任务，如果执行程序已关闭，则会丢弃该任务。因此这种策略会降低对于新任务提交速度，影响程序的整体性能。如果您的应用程序可以承受此延迟并且要求任何一个任务请求都要被执行的话，你可以选择这个策略；</li>
+<li><strong><code>DiscardPolicy</code></strong>：不处理新任务，直接丢弃掉；</li>
+<li><strong><code>DiscardOldestPolicy</code></strong>：此策略将丢弃最早的未处理的任务请求。</li>
+</ul>
+</li>
+</ul>
+<p>使用 <code>ThreadPoolExecutor</code> 一般配合 fixed thread pool 的策略。好处是可以让应用 degraded gracefully。</p>
+<p>不过 <code>Executor</code> 本身也提供了一些快速创建的工厂方法，帮助在一些场景下简化代码逻辑：</p>
+<ul>
+<li>
+<p>使用 <code>newFixedThreadPool</code> 创建固定的线程数的线程池（同时最多只有指定的线程数正在执行）；</p>
+</li>
+<li>
+<p>使用 <code>newSingleThreadExecutor</code> 单个线程实例的 executor，一次执行一个线程；</p>
+</li>
+<li>
+<p>使用 <code>newCachedThreadPool</code> 创建可动态调整线程数的线程池，可以应对多个短期 tasks；</p>
+<blockquote>
+<p>创建一个可缓存的线程池，调用 <code>execute</code> 将重用以前构造的线程（如果线程可用）。如果没有可用的线程，则创建一个新线程并添加到池中。终止并从缓存中移除那些已有 60 秒钟未被使用的线程；</p>
+</blockquote>
+</li>
+<li>
+<p><code>newScheduledThreadPool</code> 创建一个支持定时及周期性的任务执行的线程池，多数情况下可用来替代 Timer 类；</p>
+</li>
+</ul>
+<aside class="callout callout-warning">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3ZM12 9v5M12 18h.01"></path></svg>WARNING</p>
+<p>但是在实际生产实践中，我们不建议使用 <code>Executors</code> 来创建线程池。建议使用 <code>ThreadPoolExecutor</code> 构造函数的方式，因为后者的处理方式让开发者更加明确线程池的运行规则，规避资源耗尽的风险。</p>
+<p>再强调一次。项目中创建多线程时，使用上面的方法线程池创建方式，无论是单一、可变、定长都有一定问题，原因是：</p>
+<ul>
+<li><code>FixedThreadPool</code> 和 <code>SingleThreadExecutor</code> 底层使用有界阻塞队列 <code>LinkedBlockingQueue</code>；</li>
+<li><code>CachedThreadPool</code>：底层使用的是同步队列 <code>SynchronousQueue</code>；</li>
+<li><code>ScheduledThreadPool</code> 和 <code>SingleThreadScheduledExecutor</code>：使用的无界的延迟阻塞队列<code>DelayedWorkQueue</code>；</li>
+</ul>
+<p>这些队列的最大长度为都是 <code>Integer.MAX_VALUE</code>，可能会堆积大量请求导致 OOM（为什么**网络请求场景下，队列越长越有可能 OOM**，请参见 “计算机系统工程 - 拥塞控制”）。</p>
+</aside>
+<p>所以实际生产环境中开发者会根据需求手动定制 <code>ThreadPoolExecutor</code> 的 7 个参数，来自定义线程池。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 线程池的核心线程数</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> corePoolSize</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 30</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 能容纳的最大线程数</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> maximumPoolSize</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 200</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 空闲线程存活时间</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> keepAliveTime</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0L</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 空闲线程存活时间 单位</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> TimeUnit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> unit</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> TimeUnit.MILLISECONDS;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 创建线程的工厂类,自定义线程名称</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> threadName</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "thread-local-pool-%d"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ThreadFactory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> namedThreadFactory</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ThreadFactoryBuilder</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setNameFormat</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(threadName).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 存放提交但未执行任务的队列</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> BlockingQueue</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Runnable</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">threadFactory</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> LinkedBlockingQueue&#x3C;>(</span><span style="color:#023B95;--shiki-dark:#91CBFF">1024</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 等待队列满后的拒绝策略</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RejectedExecutionHandler</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> handler</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ThreadPoolExecutor.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">AbortPolicy</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 定义线程池</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ExecutorService</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> pool</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ThreadPoolExecutor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(corePoolSize, maximumPoolSize, keepAliveTime, unit, threadFactory, namedThreadFactory, handler);</span></span></code></pre>
+<h4 id="b-implementation-forkjointask">B. Implementation: <code>ForkJoinTask</code></h4>
+<p>而 Fork/Join 框架是针对 <code>ExecutorService</code> 接口的实现。它可以充分利用多处理器的优势，为那些可以拆成小块递归的任务设计，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>if (my portion of the work is small enough) </span></span>
+<span class="line"><span>    do the work directly </span></span>
+<span class="line"><span>else </span></span>
+<span class="line"><span>    split my work into two pieces </span></span>
+<span class="line"><span>    invoke the two pieces and wait for the results </span></span></code></pre>
+<p>在 <code>ForkJoinTask</code> 子类（<code>RecursiveTask</code> 有返回值、<code>RecursiveAction</code> 无返回值）中定义这些任务。</p>
+<h3 id="783-other-utilities">7.8.3 Other Utilities</h3>
+<h4 id="concurrent-collections">Concurrent Collections</h4>
+<p>Concurrent Collections：更容易地管理大规模数据，减少 <code>synchronization</code> 次数；</p>
+<h4 id="atomic-variables">Atomic Variables</h4>
+<p>Atomic Variables：针对变量粒度的同步机制，可以在一定程度上避免 data inconsistency；</p>
+<p>All classes have get and set methods that work like reads and writes on volatile variables</p>
+<h4 id="virtual-threads">Virtual Threads</h4>
+<p>Java 中是一类轻量级线程解决方案。让线程创建、调度、管理的开销最小化。</p>
+<p>Virtual Threads 是 Java Thread 的实例，这与任何 OS thread 是相互独立的。</p>
+<p>当 virtual threads 内部调用了阻塞的 I/O 操作后，会立即被 JVM 挂起；</p>
+<p>virtual threads 有一个有限的 call stack，并且只能执行一个 HTTP client 请求 / JDBC 查询。这对一些异步的耗时任务比较合适，但是不适合 CPU intensive tasks；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Thread</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> virtualThread</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Thread.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">ofVirtual</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">start</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // Code to be executed by the virtual thread</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">});</span></span></code></pre>
+<p>所以 Virtual Threads 不是说会比普通线程更快，而是说比普通线程更具可扩展性（provide scale），这在高并发、每次请求处理耗时的服务器网络应用中能提升吞吐量。</p>
+<p><code>ThreadLocalRandom</code>：为多线程提供高效的伪随机数生成方案；</p>
+<h1 id="chapter-8-java-garbage-collection">Chapter 8. Java Garbage Collection</h1>
+<p>本章，我们将先从 “为什么需要垃圾回收”、“垃圾回收的思路是什么”（8.1）出发，先介绍现存的主流语言（Python/JavaScript 等）甚至操作系统（Android）究竟采用了哪些垃圾回收方式（8.2 ~ 8.7），然后再来看看 Java 语言自己是怎么做垃圾回收的（8.8 ~ 8.9）。</p>
+<h2 id="81-problem-definition">8.1 Problem Definition</h2>
+<h3 id="811-why--how">8.1.1 Why &#x26; How</h3>
+<p>通常情况下，无论是什么语言，在运行时想要分配空间，要么放在栈上、要么放在堆上。</p>
+<p>栈上分配的变量全权由编译器管理（如果你写过编译器，请回想一下令人讨厌的 global frame size），这也是绝大多数语言的（解释型语言则是解释器）共性；</p>
+<p>但是部分语言的有一部分空间是分配在堆上的。例如 tiger 语言中，我们初始化数组/结构体，它调用的 runtime function 底层由 C++ 实现，最终就是分配在堆上的。</p>
+<p>如果这类使用堆空间的语言，在运行时不及时释放堆空间，可能会导致堆溢出的问题。由于像 tiger 这样的语言不涉及底层的结构（包括 Python、Java 等等），没有指针的概念，自然也没办法自己释放，或者这种语言的定位就是不需要开发者来释放（所谓 “内存安全”），那么还需要借助**运行时机制**来管理堆空间。</p>
+<p>垃圾回收的基本原理就是，当一个被分配的地址没办法被当前的任何指针/变量访问到（not reachable），那么就需要运行时工具帮助释放这片空间，使得它能够被重新分配和使用。</p>
+<blockquote>
+<p>更准确一点，其实应该进行 liveness analysis（就像前面设计编译器时做的），但是运行时显然不方便做这种静态分析（运行时难以看出）。因此人们通常使用可达性（reachability）来代替 liveness 进行分析，只不过 reachability 可能没有 liveness 那么及时 / 精确（还可能出现一些问题，后面讨论）。</p>
+<p>也就是说，如果存活，一定可达（这是由各个语言的编译器保证的）。</p>
+</blockquote>
+<p>于是，垃圾回收的过程就是，从当前已知存活的变量开始（例如当前栈帧上、寄存器中正在使用的变量），递归地去搜索可达的内存区域，再把分配过、但不可达的内存释放即可。</p>
+<blockquote>
+<p>我们通常使用有向图去描述 “两个存活变量间的可达关系”：结点表示程序当前栈上/寄存器中正在使用的变量 和 堆上分配的记录，边表示地址指针；</p>
+</blockquote>
+<p>所以，<strong>几乎所有自动 GC 都遵循一个理念：按照某个策略预定的时间（定时策略），释放不再继续使用的（标记策略）引用类型变量所占用的空间</strong>；</p>
+<blockquote>
+<p>为什么加上了 “定时”：运行时是动态的，总不能只回收一次，或者一直回收；</p>
+</blockquote>
+<h3 id="812-gc-metrics">8.1.2 GC Metrics</h3>
+<p>另外还有一点需要注意的是，GC 通常会伴随一段时间的 STW（stop-the-world，时停），此时段间，无论这个语言是单线程还是多线程的，都需要全部暂停等待 GC 的处理。</p>
+<p>这样的 STW 在大多数 GC 算法中都是必要的，不过有长有短（取决于具体算法）。这主要是因为 GC 在运行时总有一些数据需要确保 synchronization，防止并发的回收造成数据不安全的问题。我将 STW 的时长称为 <strong>GC 算法的时延（GC latency）</strong>；</p>
+<p>还有一点需要明确的是，我们引入 GC 是为了防止内存泄漏。而 “内存泄漏” 这个概念本身**并不是<strong>说没有回收完所有的不再使用的空间就是泄漏了，而是</strong>没有及时的回收不再使用的堆空间，引发的一系列问题，包括堆溢出**。</p>
+<p>所以重点在于 “及时” 而不是 “全部”。也就是说，一个 GC 算法可以不需要在一次回收过程清理掉全部的垃圾，而是只需要确保及时就行。</p>
+<p>于是我们还可以定义 <strong>GC throughput</strong>，即一次 GC 操作中，单位时间内回收记录的数量，这个指标能间接反映这个 GC 算法的效率，以及它究竟是否 “及时”。</p>
+<h2 id="82-mark--swap">8.2 Mark &#x26; Swap</h2>
+<p>一种 GC 策略是 “标记清除”（Mark-And-Swap，标记策略）+ 溢出清理（定时策略）：</p>
+<ul>
+<li>
+<p>Mark：从可达有向图的根结点（已知存活的变量）开始遍历，将遇到的所有结点全部标记一遍；</p>
+</li>
+<li>
+<p>Swap：将整个堆扫描一遍，把没有标记的结点放到 free list 中（相当于释放），并且清空所有标记（为下一轮 GC 准备）；</p>
+</li>
+<li>
+<p>程序在 GC 开始时 freeze，在 GC 结束时 resume，从 free list 中分配堆空间；</p>
+</li>
+<li>
+<p>程序只有在 free list 为空时才进行 GC；</p>
+</li>
+</ul>
+<blockquote>
+<p>目前正在使用这个策略的语言有 JavaScript；</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>Mark phase:</span></span>
+<span class="line"><span>    for each root v</span></span>
+<span class="line"><span>    	DFS(v)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Sweep phase:</span></span>
+<span class="line"><span>    p &#x3C;- first address in heap</span></span>
+<span class="line"><span>    while p &#x3C; last address in heap</span></span>
+<span class="line"><span>    	if record p is marked</span></span>
+<span class="line"><span>    		unmark p</span></span>
+<span class="line"><span>    	else let f1 be the first field in p</span></span>
+<span class="line"><span>    		p.f1 &#x3C;- freelist</span></span>
+<span class="line"><span>    		freelist &#x3C;- p</span></span>
+<span class="line"><span>    	p &#x3C;- p + (size of record p)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>function DFS(x)</span></span>
+<span class="line"><span>	if x is a pointer and points to record y</span></span>
+<span class="line"><span>		if record y is not marked</span></span>
+<span class="line"><span>			mark y</span></span>
+<span class="line"><span>		for each field fi of record y</span></span>
+<span class="line"><span>			DFS(y.fi)</span></span></code></pre>
+<p>这样做的优缺点：</p>
+<ul>
+<li>
+<p>优点：算法简单便于实现，很多情况下确实是有效的（满了就回收全部的垃圾）；</p>
+</li>
+<li>
+<p>缺点：性能不佳（扫描全堆，throughput 不大），而且需要经常打断程序执行流先做垃圾回收，程序效率不佳（总体 STW 很长）。</p>
+</li>
+</ul>
+<p>分析一下：</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mi>c</mi><mn>1</mn></msub><mi>R</mi><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><mi>H</mi></mrow><annotation encoding="application/x-tex">T=c_1R+c_2H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span>（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 为可达变量数、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> 为堆大小），每次增长 free list entry 数量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>−</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">H-R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span>，因此总体均摊时间：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>T</mi><mo stretchy="true">‾</mo></mover><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><msub><mi>c</mi><mn>1</mn></msub><mi>R</mi><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><mi>H</mi></mrow><mrow><mi>H</mi><mo>−</mo><mi>R</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\overline{T}=\dfrac{c_1R+c_2H}{H-R}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>；</p>
+<p>于是我们知道：当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 很接近的时候，GC 的性能会很差。因此我们的改进是，在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>R</mi><mi>H</mi></mfrac></mstyle><mo>></mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\dfrac{R}{H}\gt0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span> 的时候建议 OS 增大当前进程的堆的大小；</p>
+<p>第二个改进，是考虑到如果只使用 DFS 函数调用递归很可能导致栈溢出（因为堆本身是很大的），考虑引入 显式的栈来实现 DFS；</p>
+<blockquote>
+<p>更有技巧一点的话，还有 pointer reversal 这类优化的方法。但是本文的主题不是讨论这些算法，因此略过，感兴趣的读者可以自行搜索。</p>
+</blockquote>
+<p>第三个改进，对于 free list，我们可以模仿 Memory Allocation 的 aggregation list，管理多个 free list 并按照列表的大小来分类；</p>
+<h2 id="83-reference-count">8.3 Reference Count</h2>
+<p>还有一类常见的 GC 策略是 “引用计数”（标记策略）+ 分配时清理（定时策略）；</p>
+<blockquote>
+<p>目前使用这种 GC 策略的语言有 Python、Swift 等等；</p>
+</blockquote>
+<p>这里我们对每一个在堆上的 record 维护一个额外的字段（<code>ref_cnt</code>）表明当前有多少变量指向它。</p>
+<p>然后在赋值、作用域变化等等情况时更新变量对应的值就行。</p>
+<blockquote>
+<p>举个例子，例如 record <code>x</code> 的某个 field <code>x.fi</code> 原本是 <code>z</code>（是堆上的 record）赋值为 <code>y</code>（另一个堆上的 record）此时：</p>
+<ul>
+<li>读写 <code>y</code> 的 reference count 使其增加；</li>
+<li>读写 <code>z</code> 的 reference count 使其减少；</li>
+<li>检查 <code>z</code> 的 reference count 如果是 0，则将 <code>z</code> 加入 freelist；</li>
+<li>而 <code>z</code> 中的字段（例如 <code>z.fi</code>）如果是堆上的指针，则推迟到 <code>z</code> 所在的地址被从 free list 分配出去时再减小 reference count；</li>
+</ul>
+</blockquote>
+<p>于是相较于同步的 Mark-and-Swap，引用计数的好处是：</p>
+<ul>
+<li>避免了批量、递归的检查回收操作，将部分的更新引用计数操作推迟到分配时（批处理提升了 GC throughput）；</li>
+<li>不需要频繁进行全堆扫描，提升了程序执行效率（压缩了 STW 的时长）；</li>
+</ul>
+<p>只不过引用计数还引入了一些问题：</p>
+<ul>
+<li>
+<p>循环引用：相互引用的变量无法让 <code>ref_cnt</code> 减为 0（信息不充分会导致回收不充分）；</p>
+<blockquote>
+<p>解决方法 1：引入语义层面的语法特性，例如**弱引用（Weak References）**，当内存压力比较大的时候，将这种弱引用视为没有引用。</p>
+<p>但是这相当于把难题丢给了开发者，容易导致程序运行时错误的出现（例如使用一个被释放了的弱引用变量）；</p>
+<p>解决方法 2：进行简单的 cycle detection，对某些容易成环的地方进行特殊检查，及时除环；</p>
+<p>解决方法 3：与 mark &#x26; swap 结合（occasional），补上全局信息，但 mark 操作很昂贵；</p>
+</blockquote>
+</li>
+<li>
+<p>内存访问性能问题：例如 <code>x.fi &#x3C;- p</code> 这个语句在加上引用计数的 GC 后，会变成 3 次内存访问，性能可能更差些：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>z &#x3C;- x.fi</span></span>
+<span class="line"><span>c &#x3C;- z.count</span></span>
+<span class="line"><span>c &#x3C;- c – 1</span></span>
+<span class="line"><span>z.count &#x3C;- c</span></span>
+<span class="line"><span>if c = 0 call putOnFreelist</span></span>
+<span class="line"><span>x.fi &#x3C;- p</span></span>
+<span class="line"><span>c &#x3C;- p.count</span></span>
+<span class="line"><span>c &#x3C;- c + 1</span></span>
+<span class="line"><span>p.count &#x3C;- c</span></span></code></pre>
+</li>
+</ul>
+<p>正因为这两个问题，我们常常在一些 GC 学术原型中才能见到它，实际使用这种方法会出现一些难以避免的性能问题。但是不可否认的是，这种方法（思路）真的很简单和显然，所以它也被常常应用到其他的领域和方面。例如 file table 维护文件打开状态时使用、虚拟页和物理页的映射时物理页维护引用计数、C++ 的智能指针 <code>shared_ptr</code> 等等。</p>
+<h2 id="84-copy-collection">8.4 Copy Collection</h2>
+<p>这类 GC 策略比较新，有些现代的应用（例如 Android 10+）就在使用这种 GC 策略。内容如下：</p>
+<ul>
+<li>
+<p>将 heap 拆成两个部分：from-space &#x26; to-space；</p>
+<p>from-space 专门存放分配的内容，to-space 专门管理回收的内容；</p>
+</li>
+<li>
+<p>两个 space 都有一个 <code>limit</code> 指针表示该区域结尾；</p>
+</li>
+<li>
+<p><code>next</code> 表示该区域接下来要插入的位置，分配内存就是向 <code>next</code> 后面追加可达的 entry；</p>
+</li>
+<li>
+<p>如果 <code>next</code> 到 <code>limit</code> 的位置，证明当前的 semi-space 满了，我们从 <code>root</code> 根结点（目前肯定存活的）开始，将所有可达结点 copy 到另一个 semi-space 中（<code>next</code> 也移过去了），相当于丢弃了不可达结点、变相进行了一次 GC；</p>
+</li>
+</ul>
+<p>这样做有几点好处：</p>
+<ul>
+<li>不需要特地进行 mark + sweep 了，操作更简单，降低了时间复杂度，一次 copy 足矣（进一步降低 STW 长度）；</li>
+<li>每次 copy 都相当于整理出了连续的空闲堆空间，方便分配、减小了 external fragments，最大化 memory utilization；</li>
+</ul>
+<p>相比于 mark-and-sweep 也有坏处：</p>
+<ul>
+<li>如果大部分变量存活时间很长（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>∼</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">R\sim H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span>），会导致内存拷贝过多，overhead 很大；</li>
+<li>一半的空间利用率低下；</li>
+</ul>
+<p>实现 Copy Collection 的算法是 Cheney’s algorithm：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAgCdASogABUAPt1kqE+opayiKAqpkBuJaQAAO30RAAD+8NQ2Gguc2OMT+PcII4/ri9gpvboAAA==" alt="" width="1036" height="677" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0a1c708c184c519458ee1f8d427dac37373941af91ce8ff1170a9814f7e7fa27.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAgCdASogABUAPt1kqE+opayiKAqpkBuJaQAAO30RAAD+8NQ2Gguc2OMT+PcII4/ri9gpvboAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1036/677"><noscript><img src="https://cdn.sjtuxhw.top/images/0a1c708c184c519458ee1f8d427dac37373941af91ce8ff1170a9814f7e7fa27.webp" alt="" width="1036" height="677" loading="lazy"></noscript>
+<blockquote>
+<p>解释一下算法：</p>
+<p>把当前准备切走的一边称为 from-space，另一边称为 to-space；</p>
+<p>每个被分配的 entry（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>）的第一个字段（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">f_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>）保存指向当前分配对象自己的指针（只有在移动更新时指向新的对应的 entry），其他字段（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">f_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>）存放正常被分配的数据；</p>
+<p><code>Forward(p)</code> 函数的含义是将 <code>p</code> 指针对应的结点数据完全移动到 to-space（如果已经完成移动则什么也不做）；</p>
+<p>主函数的算法就是从根结点开始（先 forward 根结点）BFS 遍历结点、更新 <code>scan</code>，遍历到的直接调用 <code>Forward</code> 转移。同时需要更新拿在手上的指针，保证上层应用无感；</p>
+</blockquote>
+<p>这种算法有些优缺点：</p>
+<ul>
+<li>优点：不引入额外数据结构（没有额外的栈、不需要 reversal pointers）；</li>
+<li>缺点：影响原来程序的 locality！无法充分利用局部性（不相干的 record 可能被复制到一起），这会降低每次 GC 后的程序执行效率；</li>
+</ul>
+<p>因此我们作出优化：<strong>Semi-depth-first Algorithm</strong>，这也是 Copy Collection 最常见的实现方法：</p>
+<img src="data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogAA4APt1apkyxJSOiMAgCIBuJaQAAetDDQAD+8PRtKX7YCLbbbIAA" alt="" width="862" height="370" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a0e31b6e0998ab98d42c56f68b9fcbbe66b4fb9c1b3e5da73e93da0f4cfe7aa1.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogAA4APt1apkyxJSOiMAgCIBuJaQAAetDDQAD+8PRtKX7YCLbbbIAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:862/370"><noscript><img src="https://cdn.sjtuxhw.top/images/a0e31b6e0998ab98d42c56f68b9fcbbe66b4fb9c1b3e5da73e93da0f4cfe7aa1.webp" alt="" width="862" height="370" loading="lazy"></noscript>
+<p>这个算法的思路是 DFS，所以主函数省略了（就是对每个 root 结点调用 <code>Forward</code> 然后结束）。这个 <code>Forward</code> 函数我们在 Cheney’s Algorithm 中见过类似的结构，就是如果当前 entry（由 <code>p</code> 指向）完全移到 to-space（第一字段已经在 to-space 了），那么就直接返回，否则调用 <code>chase</code> 迁移；</p>
+<p>主要看 <code>Chase(p)</code> 的做法。<code>q</code> 和 <code>next</code> 有点像算法里的左右指针，<code>q</code> 表示当前正在迁移的 entry 的开头，<code>next</code> 则表示正在迁移的 entry 的结尾；</p>
+<p>而 <code>r</code> 和 <code>p</code> 又像一对前后指针，<code>p</code> 表示当前正在 copy 的节点，<code>r</code> 则是一轮 semi-DFS 从根到叶遍历的指针；</p>
+<p>中间 <code>for</code> 循环的作用是把要 copy 的 <code>p</code> 指向的 entry 的每个字段都复制到 to-space 中。同时 <code>Chase</code> 还需要考虑 <code>p</code> entry 中指向 from-space（分配在堆上但没迁移的 entry）的指针。</p>
+<blockquote>
+<p>为什么 <code>Chase</code> 需要考虑 <code>p</code> 中的指向 from-space 的指针？因为这里是 DFS，不能直接结束对 <code>p</code> 的迁移，否则就变成 BFS 了（Cheney’s Algorithm）；应该像这样一直沿树边递归到底；</p>
+</blockquote>
+<p>一轮 semi-DFS 后，如果 <code>p</code> 有多个 field 都指向堆，那么默认是先 copy 当前 <code>p</code> entry 中的最后一个 from-space 分配的地址，方便 <code>repeat</code> 循环递归（DFS）地移动 from-space 中分配的 entries；</p>
+<blockquote>
+<p>为啥是 copy 最后一个？因为递归过程一次只能保存一个，这也是算法称为 “semi-DFS” 的原因（没有完全遵循 DFS 的遍历方法）。更清楚一点，我们可以看下面的比较图（注意到 4、6 是最后才访问的）：</p>
+<img src="data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASogAAsALqVut1ujKKioiICkSgCdMoAGqFZN4TAiDWjAAP72OuSewAMlcPXTDH6D59wIMRmu8/T51hoag+xCAAAA" alt="" width="962" height="344" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/996f68fc4bd46293b7679feefa8a68b27be11d621af6069a7d4e403db50d9d76.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASogAAsALqVut1ujKKioiICkSgCdMoAGqFZN4TAiDWjAAP72OuSewAMlcPXTDH6D59wIMRmu8/T51hoag+xCAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:962/344"><noscript><img src="https://cdn.sjtuxhw.top/images/996f68fc4bd46293b7679feefa8a68b27be11d621af6069a7d4e403db50d9d76.webp" alt="" width="962" height="344" loading="lazy"></noscript>
+<p>例如 <code>1 -> 2 -> 5</code> 后，一轮 semi-DFS 结束，虽然看到了 <code>4</code> 对应的 record，但也只是更新了 <code>2</code> 的 record 的指针，并没有 copy <code>4</code> 的 record 到 to-space；随后递归回溯到 <code>1</code> 再继续；</p>
+</blockquote>
+<h3 id="optimizations">Optimizations?</h3>
+<p>注意到，copy collection 对于堆空间的浪费还是很严重的，因为每次只使用一半的堆空间（另一边必须是无效的）。于是一个很简单的优化是，底层使用 <code>mmap</code> 来处理对堆空间的分配。我们可以让另一半（不在使用的 to-space）在 copy 前是 unmap 的状态（未分配物理页），这样能更充分地利用机器资源。</p>
+<blockquote>
+<p>但这么做也有点问题，在 GC collector 进行 copy collection 的途中可能出现物理内存猛增的情况；</p>
+<p>但这确实能缓解在除了 GC 阶段以外的其他时间里内存不够用的情况。</p>
+</blockquote>
+<p>注意到 Copy Collection 的均摊开销主要在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><msub><mi>c</mi><mn>3</mn></msub><mi>R</mi></mrow><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>H</mi><mn>2</mn></mfrac></mstyle><mo>−</mo><mi>R</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{c_3R}{\dfrac{H}{2}-R}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:3.2967em;vertical-align:-1.9363em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.11em;"><span class="pstrut" style="height:3.3603em;"></span><span class="mord"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-3.5903em;"><span class="pstrut" style="height:3.3603em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-4.0373em;"><span class="pstrut" style="height:3.3603em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.9363em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 左右（<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>3</mn></msub><mo>∼</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">c_3\sim10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> 为存活记录的大小）；那么我们如何降低上述内存使用，并且继续提升整体 GC 性能呢？</p>
+<h2 id="85-general-collection-generations">8.5 General Collection (Generations)</h2>
+<h3 id="851-design">8.5.1 Design</h3>
+<p>一般情况下，GC 的 throughput 和 latency 是相互制约的，例如我想要确保 throughput 很大，一般需要扫描更多的信息来进行批处理，但扫描更多的信息会导致 latency 的延长。</p>
+<p>但是这种 GC 的策略相较于前面几种方法，可以同时提升 throughput、降低 latency。主要是人们有以下的特性的观察（不是准确和普适的定律，而是经验假设）：</p>
+<ul>
+<li>堆上新创建的对象通常更容易先死去；</li>
+<li>堆上存活的时间越长的对象通常更不容易死去；</li>
+</ul>
+<blockquote>
+<p>堆上存活时间长的越长，短的越可能更短。也许可以用马太效应解释；</p>
+</blockquote>
+<p>基于这个特性，人们提出了 general collection 的 GC 策略（分代）：</p>
+<ul>
+<li>
+<p>将 heap 分为若干区域 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub><mo separator="true">,</mo><mtext> </mtext><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><mtext> </mtext><msub><mi>G</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_0,\space G_1,\space G_2,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span>，编号从小到大存放的是创建对象的由新到旧（新生代 ~ 持久代）。被分配的对象首先被放入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>；</p>
+</li>
+<li>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_0,G_1,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span>  这些代（generations）一般使用 Marking 的思路（给数据标记）；</p>
+</li>
+<li>
+<p>GC collector 重点回收 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 区域的对象。同时需要关注 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_1,G_2,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span> 中指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 区域的指针（如果存在，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的这个区域就不能释放）；</p>
+<blockquote>
+<p>其实 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_1,G_2,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span> 中有指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 区域的指针 这件事本身就很罕见。主要是因为根据经验假设，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 只有很少一部分新生对象会进入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">G_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 以及更旧的代（10%-20%），而 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">G_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中的指针更普遍的是指向自己代或者更旧的代（因为先定义再使用嘛），更少有指向新一代的指针。</p>
+<p>相反的情况，如果 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中的数据有些指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_1,G_2,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span> 区域的指针，那么它们可以立即被释放；</p>
+</blockquote>
+</li>
+<li>
+<p>每次 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 未能清空 N 次（N 一般是 2~3 左右，应该看不同应用场景）的部分会转移到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">G_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，并且更旧的代同理，依次进行；也正因如此，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_0,G_1,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span> 各代间的大小差距最好是指数级的；</p>
+</li>
+</ul>
+<p>这样做带来的好处是，每次回收只需要扫描原先 20% 左右的区域，但是能回收率能达到 80%，不仅减小了 latency（扫描的区域少了），而且增大了 throughput（单位时间回收的量增多了），极大提升 GC 效率。</p>
+<p>这种策略的均摊时间开销：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><msub><mi>c</mi><mn>3</mn></msub><mi>R</mi></mrow><mrow><mi>H</mi><mo>−</mo><mi>R</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{c_3R}{H-R}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>（和 Copy Collection 相比，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mi>H</mi><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{H}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span>）；并且通常情况下，由于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 本身不大，因此很多情况都有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>></mo><mn>10</mn><mi>R</mi></mrow><annotation encoding="application/x-tex">H\gt10R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">10</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span>，也就是说一般情况的均摊复杂度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>1</mn><mn>9</mn></mfrac></mstyle><msub><mi>c</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">\dfrac{1}{9}c_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（相对于前面的策略效率提升了 10 倍，如果只考虑 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的话）！</p>
+<p>可是，如果涉及更旧代的回收，时间开销还是很大的（例如如果只有两代，并且做一次 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">G_0,G_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 回收，就相当于扫描了整个堆）。不过好在需要回收旧代的频率并不是很高。</p>
+<h3 id="852-patch-ways-of-remembering">8.5.2 Patch: Ways of Remembering</h3>
+<p>现在回过头看一下，如果使用 general collection，有个问题是我们 “同时需要关注 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>G</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo></mrow><annotation encoding="application/x-tex">G_1,G_2,\ldots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span></span></span></span> 中指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 区域的指针”。</p>
+<p>虽然就像前面说的，这种情况很罕见，但还是需要考虑的，例如堆上分配的结构体在它被分配的很久以后突然更新了一个字段，这种情况就可能出现上述罕见的现象。于是我们需要单独保存一些旧代中有指针指向新代的信息（不然 GC collector 很难判断 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">G</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中会不会出现上述罕见情况，而且全表扫描太慢了）。</p>
+<p>为了解决这个问题，人们首先想出了借助一个 Remembered List 的方法：每次更新被分配 entry 的某个字段时，向这个 list 中加入一条更新的记录。这种方法有个问题，就是实际上可用的堆的空间一般很大，平均需要记录的更新数据可能会达到数个 MB，这对于一个内存中的列表而言开销已经比较大了。</p>
+<p>于是人们想使用 Remembered Set 来存放，因为它的去重性质，我们可以在分配的 object <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 中使用 1 个 bit 来记录它是否已在 remembered set 中；</p>
+<p>以上两种方法的粒度都是对象（很细），免不了占用比较大的内存资源。</p>
+<p>于是人们提出了粗粒度的信息存放方案（<strong>Card Marking</strong>，比较主流的实现方案）：</p>
+<ul>
+<li>将内存分为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span> bytes 大小的内存区域，称为 logical cards（逻辑卡片）；</li>
+<li>一个对象可以占据一个卡片的一部分，或者从卡片中间区域开始占据到后面的卡片；</li>
+<li>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 地址在分配后被更新时，包含这个地址的卡片会被标记；</li>
+<li>可以用更小的 list（byte index 向右移动了 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 位）来保存 mark 的情况；</li>
+</ul>
+<p>具体实现就是在每次更新 object 时打桩（在 <code>obj.f = a</code> 的后面加上代码，判断如果确实是 <code>G1</code> 指向 <code>G0</code> 的情况，则从 card 对应的 list 中取出并更新）；</p>
+<p>坏处：不清楚在这片区域的 cross generation pointer 具体在哪里，还需要在这片区域内继续查找（空间换时间）；</p>
+<p>另一种方法是用 Page 的粒度来管理这个信息（<strong>Page Marking</strong>）：</p>
+<ul>
+<li>就像 card marking，不过 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span> 是页表大小；</li>
+<li>更新一个分配的 object 相当于 makes the page dirty；</li>
+<li>用户态程序可以在每次 GC 后标记 write-protected；</li>
+</ul>
+<p>这样相当于把 card marking 的打桩操作变成了用户态的 fault handler。但实际上开销也不小（毕竟需要进出内核以及用户态 handler）；</p>
+<h2 id="86-incremental-collection">8.6 Incremental Collection</h2>
+<p>这里还有个更加复杂的回收策略，和实际应用结合得比较紧密。</p>
+<p>这个策略着重关注于优化 STW 时长（latency）这个指标，希望 GC 让应用停止的时间尽可能短（尤其是在涉及 UI 前台类型/端侧的语言中，不希望用户感受到卡顿）；</p>
+<p>比如对于数十 GB 的内存而言，同步的 Mark &#x26; Swap 的 STW 可能在百毫秒级别，这对后台程序 / 服务器应用而言不那么关心，但是如果是端侧设备 / 浏览器 / 游戏设备 / 精确的嵌入式设备呢？这个问题就很突出了。</p>
+<p>这个时候，两种思路：</p>
+<ul>
+<li>让 GC 回收程序和应用并发执行（从根本上极大缩短甚至基本消灭 STW）；</li>
+<li>让 GC 回收程序按应用执行的情况增量地回收（通过减少需要扫描的数据量，也能极大缩短 STW）；</li>
+</ul>
+<p>这时我们需要引入一些概念：</p>
+<ul>
+<li>
+<p>Collector：专门收集不再使用的分配的空间并释放；</p>
+</li>
+<li>
+<p>Mutator：改变 reachable data 的关联图；</p>
+<blockquote>
+<p>将应用中改变 reachable 关系的逻辑抽象出来，它就是之前阻碍 GC collector 并发，也是 STW 出现的主要原因；</p>
+</blockquote>
+</li>
+<li>
+<p>Incremental Collection：只有 Mutator 需要 Collector 回收时才进行回收（调用式关系）；</p>
+</li>
+<li>
+<p>Concurrent Collection：在 Mutator 执行期间 Collector 并发执行（后台服务关系）；</p>
+</li>
+</ul>
+<p>现在介绍一种 Incremental Collection 的实现模型：<strong>Tricolor Marking（三色标记模型）</strong>；</p>
+<p>任意一个被分配的记录只会处于 3 种颜色中：</p>
+<ul>
+<li>White: not visited by GC；</li>
+<li>Grey: visited by GC, but its children are not；</li>
+<li>Black: visited by GC, so as its children；</li>
+</ul>
+<p>算法如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>procedure tricolor-marking:</span></span>
+<span class="line"><span>set root object gray // visit</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>while they are any gray objects:</span></span>
+<span class="line"><span>	select a gray record p</span></span>
+<span class="line"><span>	for each field fi of p:</span></span>
+<span class="line"><span>		if fi.p is white:</span></span>
+<span class="line"><span>			color fi.p gray		// visit first time (可以用栈压入来实现)</span></span>
+<span class="line"><span>	color record p black		// visit second time (可以用栈弹出来实现)</span></span></code></pre>
+<blockquote>
+<p>这里是 BFS 性质的遍历所以使用栈数据结构。可以类比，Copy Collection 中的 Cheney’s Algorithm，可以使用队列数据结构来实现；</p>
+</blockquote>
+<p>这里注意几个**算法不变量（Invariants）**，它们是构建 Incremental Collection 的根本原理：</p>
+<ul>
+<li>不存在黑结点直接指向白结点的情况。如果有就说明黑色结点对应的对象并没有处理完全，出现了数据不一致的问题；</li>
+<li>灰结点一定在 collector 的数据结构（fringe）中，意味着正在处理；</li>
+</ul>
+<p>现在，我们希望在 tricolor marking 的基础上引入 incremental collection，就意味着，被分配的 object 在 GC 结束后继续留有标记，交给 mutator 执行。</p>
+<p>过一段时间后，再次进入 GC 执行算法时，可能就会出现上述算法不变量的违反。</p>
+<p>例如，已经染黑的结点（GC 完全扫描的结点）在上一轮 GC 结束后，被 mutator 追加了白色结点（上一轮 GC 结束后才分配的），这个时候就违反了第一个 invariant。</p>
+<p>于是！所谓的 incremental collection 做增量回收，就是通过在 runtime 分配堆空间时，采取措施保证 invariants 的成立（在 mutator 运行时，而非 collector 运行时），对变化的部分进行 GC 检查。</p>
+<p>基本的思路还是，针对基本的读写操作进行打桩（barriers）：</p>
+<ul>
+<li>
+<p>Method 1 (Dijkstra, Lamport)：向黑结点 object 写入指针 field （插入白结点）时染灰（纳入 GC 管理中）；</p>
+</li>
+<li>
+<p>Method 2 (Steele)：向黑结点 object 写入指针 field （插入白结点）时将父黑结点染灰（dirty，让之前的结点重新放入 GC fringe、表示需要重新扫描）；</p>
+<p>(Boehm, Demers, Shenker) 改进是把 black 结点的页改成 write-protected，page fault handler 更改权限为 writable，并且标记为灰色（但这么做也有性能问题）；</p>
+</li>
+<li>
+<p>Method 3 (Baker)：在读灰结点 object 的白子结点时提前将该白结点染灰（纳入 GC 管理），这样 mutator 永远无法获得一个不受 GC 管理的指针了！因此就不会出现 invariant 的违反问题；</p>
+<p>(Appel, Ellis, Li) 改进还是利用 page fault，但这个时候直接从灰结点开始进行一次 GC，染成黑色-灰色的结点；</p>
+</li>
+</ul>
+<p>于是，我们基于 Copy Collection 的 Cheney’s Algorithm 实现一个 Incremental Collection 算法 (read)：<strong>Baker’s Algorithm</strong>；</p>
+<p>基本前提：应用（mutator）和 GC（collector）处于同一线程中；</p>
+<p>定时策略：仅 allocate memory 时交互进行；</p>
+<img src="data:image/webp;base64,UklGRvoAAABXRUJQVlA4WAoAAAAQAAAAHwAADgAAQUxQSK8AAAAFuQpE9D80kCJJciRJ/oC16AERAyCs/mUB4AjcP2ICJuDhoy+IYtEnASroCUovQo4kCAQhghAIAQoCQcQI4D/OmGo4l1U24wyi4cMUIa6rmqRATN3NlKHu7opgd2Q03VUI6q5qwA0EEZWBICqXr+RaUIAgIDCYBEF3XSVmmonrd6Cg7rNVYaaZBjoUAdl1XalmmsKMM2F1/UNimhkykT/MANZFoJNADM0gRK6gQDABAFZQOCAkAAAAsAIAnQEqIAAPAD7dXKZMqKUjojAIARAbiWkAAHsgAP7yoQAA" alt="" width="601" height="274" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6a0d809c1098b59c47d75c5104f4188474f6bb1c62c2dbfb67b64c5277a6ea69.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRvoAAABXRUJQVlA4WAoAAAAQAAAAHwAADgAAQUxQSK8AAAAFuQpE9D80kCJJciRJ/oC16AERAyCs/mUB4AjcP2ICJuDhoy+IYtEnASroCUovQo4kCAQhghAIAQoCQcQI4D/OmGo4l1U24wyi4cMUIa6rmqRATN3NlKHu7opgd2Q03VUI6q5qwA0EEZWBICqXr+RaUIAgIDCYBEF3XSVmmonrd6Cg7rNVYaaZBjoUAdl1XalmmsKMM2F1/UNimhkykT/MANZFoJNADM0gRK6gQDABAFZQOCAkAAAAsAIAnQEqIAAPAD7dXKZMqKUjojAIARAbiWkAAHsgAP7yoQAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:601/274"><noscript><img src="https://cdn.sjtuxhw.top/images/6a0d809c1098b59c47d75c5104f4188474f6bb1c62c2dbfb67b64c5277a6ea69.webp" alt="" width="601" height="274" loading="lazy"></noscript>
+<p>仍然把 heap 分为 from-space 和 to-space 两个部分；</p>
+<p>GC 过程仍然从堆内存满了后开始，但不是一次性做完，而是每次 allocation 时增量地做一点；步骤如下：</p>
+<ol>
+<li>
+<p>当堆（from-space）满后，交换二者角色，现在 from-space 变成空的一边；并且立即 forward root 结点到 from-space；</p>
+<img src="data:image/webp;base64,UklGRv4AAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSJgAAAABuTJE9D80ciNJciTpsf7yYjTzMvjb0WlLX1sIcALc8xETMAEfvvPBR0+fPP1/73jL9Q/z3Vevnz0/f/HNI/Qn6wZzzs78GUUQGrbzstFRpRYt12c72+pQSsl1s51teEkiogvWZjDXRVlG5nZrCWU12lC0uS1ErG0l7LFdEDL39RiPZn+0EMzI5b/B2prcjmnxahvT8rdzC1ZQOCBAAAAAMAMAnQEqIAANAD7dXqZMqKUjojAIARAbiWMAATTCE/0dwAD+/DxJk1knjC9igZs+ePJsfn2DTQQ5t9yuQAAAAA==" alt="" width="906" height="355" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7b14e0684287923392764c62f0db8b310b39d289b965d48be0f6af2530742b90.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRv4AAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSJgAAAABuTJE9D80ciNJciTpsf7yYjTzMvjb0WlLX1sIcALc8xETMAEfvvPBR0+fPP1/73jL9Q/z3Vevnz0/f/HNI/Qn6wZzzs78GUUQGrbzstFRpRYt12c72+pQSsl1s51teEkiogvWZjDXRVlG5nZrCWU12lC0uS1ErG0l7LFdEDL39RiPZn+0EMzI5b/B2prcjmnxahvT8rdzC1ZQOCBAAAAAMAMAnQEqIAANAD7dXqZMqKUjojAIARAbiWMAATTCE/0dwAD+/DxJk1knjC9igZs+ePJsfn2DTQQ5t9yuQAAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:906/355"><noscript><img src="https://cdn.sjtuxhw.top/images/7b14e0684287923392764c62f0db8b310b39d289b965d48be0f6af2530742b90.webp" alt="" width="906" height="355" loading="lazy"></noscript>
+</li>
+<li>
+<p>第一步结束后，不继续复制，而是先退出 GC 例程，回到应用（有点像协程 coroutine）；当应用在 GC 例程暂停期间 allocate 堆时，会再次唤醒 GC，此时：</p>
+<ul>
+<li>
+<p>会直接分配在空的 from-space 的末端（减小 limit 的指针位置）；</p>
+<img src="data:image/webp;base64,UklGRgoBAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSKAAAAAFuTJE9D80kiJJcmRL8gesvv4fQyyAsLyXBY1/j5iACXj7zYtn8t3c+NeNgaefjgATnL91oUkBZEKSl8DJrYugWxgYhsl1fJFCAgjMiAC90lGHOMnMB91+ExZLlAkkZKaIxkaK4ITucQClZtEUJYHu8arJ7+4mZGLuDXVzOElnWe+OP3cZkPy52XFchF2Au3YlxID/qE1SCOsmv49dnVcOVlA4IEQAAAAQAwCdASogAA0APt1ep00opSOiMAgBEBuJZQABNMIO9gAA/vvXl01tB1C9igZs8yeAKNZNy0CYMpkV/AYWkdhvvCAAAA==" alt="" width="906" height="355" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/05f7d57cf30283f8f78ddc406ae0d99c277742bf0bff748b4f15e93fb5b289e7.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRgoBAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSKAAAAAFuTJE9D80kiJJcmRL8gesvv4fQyyAsLyXBY1/j5iACXj7zYtn8t3c+NeNgaefjgATnL91oUkBZEKSl8DJrYugWxgYhsl1fJFCAgjMiAC90lGHOMnMB91+ExZLlAkkZKaIxkaK4ITucQClZtEUJYHu8arJ7+4mZGLuDXVzOElnWe+OP3cZkPy52XFchF2Au3YlxID/qE1SCOsmv49dnVcOVlA4IEQAAAAQAwCdASogAA0APt1ep00opSOiMAgBEBuJZQABNMIO9gAA/vvXl01tB1C9igZs8yeAKNZNy0CYMpkV/AYWkdhvvCAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:906/355"><noscript><img src="https://cdn.sjtuxhw.top/images/05f7d57cf30283f8f78ddc406ae0d99c277742bf0bff748b4f15e93fb5b289e7.webp" alt="" width="906" height="355" loading="lazy"></noscript>
+</li>
+<li>
+<p>对应的扫描并从 to-space 中复制已分配记录（注意，如果分配了 N bytes 空间，那么从 to-space 扫描的大小不小于 N bytes，为了 copy 的过程不慢于应用分配的速度）。注意 forwarding pointers；</p>
+<img src="data:image/webp;base64,UklGRgoBAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSJsAAAAFuTJE9D80siJJciRL8ges757CEA9AWP6XBZiICZiAl5+ePPILsfGvGwNP3x1hyO8JdKFJAWToBILk5NZF0C2QBIJAjg9SSAC5+wOBeqWjDnHY7aZLyBMWS5QJJNAtRLvYSBEgboLLErFoipJkJjjomAmZmDugCwyQIOvV8ceEbhcgAcuO4yKEAMN0NxmTF6hNCPvLCOK/1nnlAABWUDggSAAAADADAJ0BKiAADQA+3WCnTSilo6IwCAEQG4ljAAFDs/jy7GAA/vvHHDsyeBl1CO2rY/CnrA5UoBUzu0/IBFVyFc8OaChdUH2IAA==" alt="" width="906" height="355" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8c1905dec0e17205f5f3e88f4878f1fcf2da50adf180a13bfa0ff48afa2f6b89.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRgoBAABXRUJQVlA4WAoAAAAQAAAAHwAADAAAQUxQSJsAAAAFuTJE9D80siJJciRL8ges757CEA9AWP6XBZiICZiAl5+ePPILsfGvGwNP3x1hyO8JdKFJAWToBILk5NZF0C2QBIJAjg9SSAC5+wOBeqWjDnHY7aZLyBMWS5QJJNAtRLvYSBEgboLLErFoipJkJjjomAmZmDugCwyQIOvV8ceEbhcgAcuO4yKEAMN0NxmTF6hNCPvLCOK/1nnlAABWUDggSAAAADADAJ0BKiAADQA+3WCnTSilo6IwCAEQG4ljAAFDs/jy7GAA/vvHHDsyeBl1CO2rY/CnrA5UoBUzu0/IBFVyFc8OaChdUH2IAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:906/355"><noscript><img src="https://cdn.sjtuxhw.top/images/8c1905dec0e17205f5f3e88f4878f1fcf2da50adf180a13bfa0ff48afa2f6b89.webp" alt="" width="906" height="355" loading="lazy"></noscript>
+</li>
+</ul>
+</li>
+<li>
+<p>第一步结束后，如果应用在 GC 例程暂停期间 load references，创建了指向 to-space entry（这个 entry 是没有被复制到 from-space 过的）的 root 结点，那么根据 tricolor marking 理论，此时 to-space 中未被复制到 from-space 的 entries 全是白结点（没有被 GC 遍历过），这相当于直接将黑结点指向白结点（违反 invariant 1）。我们立即做一次 forward（但不关心它内部的 forwarding pointers）：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAcAPt1cp00opSOiMAgBEBuJaQAAetEzkn6AAP7wqrvq8NFgmezHPEAAAA==" alt="" width="1095" height="223" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/1cf062c82f8b0889f57f2a8b1c59dc4d35b1e9adda4faf24491e4c9e121589a4.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAcAPt1cp00opSOiMAgBEBuJaQAAetEzkn6AAP7wqrvq8NFgmezHPEAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1095/223"><noscript><img src="https://cdn.sjtuxhw.top/images/1cf062c82f8b0889f57f2a8b1c59dc4d35b1e9adda4faf24491e4c9e121589a4.webp" alt="" width="1095" height="223" loading="lazy"></noscript>
+<p>如果指向的 to-space entry 是已被复制的，那么立即 forward：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAcAPt1apkyrpSOiMAgBcBuJaQAAetGecCqAAP7wlbk7d5oA99MX/KqgAA==" alt="" width="1082" height="224" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2b6abffc7ad6bd069d23efbb5b9b103559f3d53c7eb5398d518817c279de9d43.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAcAPt1apkyrpSOiMAgBcBuJaQAAetGecCqAAP7wlbk7d5oA99MX/KqgAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1082/224"><noscript><img src="https://cdn.sjtuxhw.top/images/2b6abffc7ad6bd069d23efbb5b9b103559f3d53c7eb5398d518817c279de9d43.webp" alt="" width="1082" height="224" loading="lazy"></noscript>
+</li>
+<li>
+<p>当 <code>scan</code> 碰上 <code>next</code> 时，allocation 结束，本轮 GC 再次暂停，控制权又回到应用；</p>
+<p>只要保证 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>&#x3C;</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mi>H</mi></mrow><annotation encoding="application/x-tex">R\lt\dfrac{1}{4}H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&#x3C;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span>，在上述过程中就不会出现 GC 扫描时 from-space 用完的情况；</p>
+</li>
+</ol>
+<p>总结一下 incremental collection 的优缺点：</p>
+<ul>
+<li>优点：时延低，把复制的操作均摊到每次 allocation 时，减小了单次的 STW 时长，对 real-time app（例如浏览器/端侧设备渲染、游戏应用等等）友好；</li>
+<li>缺点：总体开销很大，每次 read 都多两条指令（compare &#x26; jump）；性能开销高出 20%（而且还没有考虑 locality）；</li>
+</ul>
+<h2 id="87-concurrent-collection">8.7 Concurrent Collection</h2>
+<p>之前我们讨论的是同步 GC，有没有异步 GC 呢？有的。就像前面说的，无论如何都需要 STW 来同步信息，只不过 STW 的长短罢了。在并行 GC 中，STW 的大部分工作都在 synchronization 中；</p>
+<p>这里全部展开的话篇幅过长，我们按下不表，在后面讨论 Java 的并行 GC 的算法时再作介绍。</p>
+<h2 id="88-parallel-scanvenge-java">8.8 Parallel Scanvenge (Java)</h2>
+<p>一个内存密集型设计比较成功的语言。因此 Java 的 GC 设计的比较成熟。</p>
+<p>2010 年左右的时间，Java 8 默认使用的是 <strong>Parallel Scavenge (PS)</strong> 这种 GC 策略。</p>
+<p>定时策略：某个 semi-space 满了后；</p>
+<p>它其实也是一种 Generation GC 的策略（stop-copy-compact，也有 STW 存在）。不过 Parallel Scavenge 对于新代和旧代的 GC 算法是不同的。总体结构如下：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogABEAPt1orVErpaQiqAgBcBuJaQAAPbVcAAD+8MDF4E4JYGlFQEZcBoxy/zh46CACAAAA" alt="" width="833" height="449" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6dbd1720164479e1e8d0cf301b30b2e32148ec6342cccd3a36825b177986e2bd.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogABEAPt1orVErpaQiqAgBcBuJaQAAPbVcAAD+8MDF4E4JYGlFQEZcBoxy/zh46CACAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:833/449"><noscript><img src="https://cdn.sjtuxhw.top/images/6dbd1720164479e1e8d0cf301b30b2e32148ec6342cccd3a36825b177986e2bd.webp" alt="" width="833" height="449" loading="lazy"></noscript>
+<p>注意到，Young Generation（新代）中存在 3 个 semi space:   Eden、From、To，使用 Minor GC 算法如下：</p>
+<ol>
+<li>Application allocate 空间时向 Eden 区域直接插入；</li>
+<li>Eden-space 满了后，从 root 遍历复制 reachable records 到 to-space；</li>
+<li>当 Eden-space 再次满了/ to-space 满了后，同时从 root 遍历复制 reachable records 到 from-space；
+<ul>
+<li>其中在 to-space 中存活 <code>K</code> 轮的 records，会被 promote 到 old generation(s) 中；</li>
+</ul>
+</li>
+<li>在一轮复制结束后，如果 from-space 快满了，则交换 to-space 和 from-space 的身份；</li>
+</ol>
+<img src="data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAgCdASogAAoAPt1cp0yopSOisAgBEBuJaQAAeyAA/vEEuROj3rFzIS8AAA==" alt="" width="1170" height="381" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/5bb7b8a9d2e0421da3ae10a3a735e56a9c6c961321c808d8d01557d0e95d3272.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAgCdASogAAoAPt1cp0yopSOisAgBEBuJaQAAeyAA/vEEuROj3rFzIS8AAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1170/381"><noscript><img src="https://cdn.sjtuxhw.top/images/5bb7b8a9d2e0421da3ae10a3a735e56a9c6c961321c808d8d01557d0e95d3272.webp" alt="" width="1170" height="381" loading="lazy"></noscript>
+<p>Minor GC 如何并行与 Application 执行（parallel execution）？</p>
+<ul>
+<li>Reference Tracking；</li>
+<li>Copy Race（Queue &#x26; CAS）；</li>
+<li>Work Stealing；</li>
+</ul>
+<p>对于旧代（Old Generation）使用 Full/Major GC 算法：</p>
+<blockquote>
+<p>一般要执行 Full GC，那么这时可能剩余内存已经不多了。</p>
+</blockquote>
+<ul>
+<li>
+<p>Marking:   Mark all live objects;</p>
+</li>
+<li>
+<p>Summary:   Calculate new address for live objects;</p>
+<blockquote>
+<p>先算出地址，而不是上来就 copy，方便后面的 compaction；</p>
+</blockquote>
+</li>
+<li>
+<p>Compact:   Move objects and update references;</p>
+<blockquote>
+<p>需要考虑一个问题，如果 destination 也是 source 呢？</p>
+</blockquote>
+</li>
+</ul>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAYAPt1cp0yopSOiMAgBEBuJZwAAetEcceQAAP7w9E5R37CH8jKxzwAAAA==" alt="" width="1067" height="205" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/dffd7a91c2335aefb9cf7c0e4d64d1e8f3a622898c8e02872279701193ea06ff.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAYAPt1cp0yopSOiMAgBEBuJZwAAetEcceQAAP7w9E5R37CH8jKxzwAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1067/205"><noscript><img src="https://cdn.sjtuxhw.top/images/dffd7a91c2335aefb9cf7c0e4d64d1e8f3a622898c8e02872279701193ea06ff.webp" alt="" width="1067" height="205" loading="lazy"></noscript>
+<p>PS 这种策略也有些缺陷，例如空间是连续的（难以 split/adjust/reorganize），并且比例固定（在 VM 启动后固定）：</p>
+<p>而且 Minor GC（4 GB ~）一般在 100ms 左右，Major GC （16 GB ~）一般多于 1s。</p>
+<p>为了改进这个问题，我们可以：</p>
+<ul>
+<li>
+<p>将 heap 的结构从 space 改成 regions（分块，smaller, segregated regions）：</p>
+</li>
+<li>
+<p>Also including young and old spaces:   Adding a middleground between old and young，这被称为 <strong>Mixed GC</strong>；</p>
+<img src="data:image/webp;base64,UklGRsIAAABXRUJQVlA4WAoAAAAQAAAAHwAABAAAQUxQSE8AAAABuTJE9D8sUCPbthXx0+QfLMyk0Wo/9ZZ6ChUxAfH+8nTd/etPbQ/nVnWwzfHx+31dN1gMLVgmUZfBBE1rEyldmGXtmKxhqeRkOLWEwVIpAFZQOCBMAAAA0AMAnQEqIAAFAD7dYKlNqKWkIjAIARAbiWgAnTKAA1A9K4ydtDYAAP7xH1MSiurN5Ul/ZBux7GWO1OhzFoXBkSzhEBaqy0sO++AAAA==" alt="" width="1050" height="153" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b1b159d1335c6c6c738f434cb877d58ce70bcba6a118f3eec6f05e28a83fa023.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRsIAAABXRUJQVlA4WAoAAAAQAAAAHwAABAAAQUxQSE8AAAABuTJE9D8sUCPbthXx0+QfLMyk0Wo/9ZZ6ChUxAfH+8nTd/etPbQ/nVnWwzfHx+31dN1gMLVgmUZfBBE1rEyldmGXtmKxhqeRkOLWEwVIpAFZQOCBMAAAA0AMAnQEqIAAFAD7dYKlNqKWkIjAIARAbiWgAnTKAA1A9K4ydtDYAAP7xH1MSiurN5Ul/ZBux7GWO1OhzFoXBkSzhEBaqy0sO++AAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1050/153"><noscript><img src="https://cdn.sjtuxhw.top/images/b1b159d1335c6c6c738f434cb877d58ce70bcba6a118f3eec6f05e28a83fa023.webp" alt="" width="1050" height="153" loading="lazy"></noscript>
+</li>
+<li>
+<p>Collection set: including all regions to be collected；</p>
+<img src="data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQBACdASogAB0APt1iqUyopiQiN/VYARAbiWcAyrRFXFaLZ+2En/FH/ypJku/IcAD+9wbFFzB36q6IGSIcsFLu1S4mwhwOqNgXRusbBuHMsELRd47jhlbMh7cAAA==" alt="" width="487" height="444" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d9e186da58a989a167d582a5b09fa81187d8fe2505a035c68d94a8205d8c5b79.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADQBACdASogAB0APt1iqUyopiQiN/VYARAbiWcAyrRFXFaLZ+2En/FH/ypJku/IcAD+9wbFFzB36q6IGSIcsFLu1S4mwhwOqNgXRusbBuHMsELRd47jhlbMh7cAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:487/444"><noscript><img src="https://cdn.sjtuxhw.top/images/d9e186da58a989a167d582a5b09fa81187d8fe2505a035c68d94a8205d8c5b79.webp" alt="" width="487" height="444" loading="lazy"></noscript>
+</li>
+</ul>
+<p>当然，Parallel Scanvenge 有很强的特点，就是它是吞吐量垃圾收集器（Throughput Collector），它的设计目标是最大化应用程序的吞吐量。也就是说它适用于**对吞吐量要求较高**的应用程序，例如适合批处理任务或后台处理任务。</p>
+<h2 id="89-g1gc-java">8.9 G1GC (Java)</h2>
+<p>Garbage First GC（G1GC）主要也是采用了 Generation GC 的思想，不过具体细节有些改动。</p>
+<p>它将 Heap 分成 3 个部分，有点类似之前的 Parallel Scanvenge + Mixed GC 改进 + Collection Set 改进：</p>
+<ul>
+<li><strong>Eden:</strong> This is where newly created objects are allocated.</li>
+<li><strong>Survivor:</strong> There are typically two Survivor regions (S0 and S1), and they are used to  hold objects that have survived one or more garbage collection cycles.</li>
+<li><strong>Old Generation:</strong> This region is used to hold long-lived objects that have survived multiple garbage collection cycles.</li>
+</ul>
+<p>这里这篇文章描述的比较好，可以看看：<a href="https://medium.com/@perspectivementor/how-g1-garbage-collector-work-in-java-e468a94ebed6">How G1GC Work in Java</a>；</p>
+<p>算法则主要分为 3 个阶段：</p>
+<ul>
+<li>标记阶段，即从 Roots References 开始，标记活跃对象；
+<ul>
+<li>此阶段一开始寻找 root 时需要 STW，不过因为数量很少，因此时间较短；</li>
+<li>然后需要遍历 reachable graph，此时是 concurrent mark，因此不需要 STW；</li>
+</ul>
+</li>
+<li>转移阶段，即把活跃对象复制到新的内存地址上；</li>
+<li>重定位阶段，因为转移导致对象的地址发生了变化，在重定位阶段，所有指向对象旧地址的指针都要调整到对象新的地址上。</li>
+</ul>
+<p>这里我们重点关注 G1GC 针对 Young GC 和 Mixed GC 的算法上，其主要流程如下：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASogAA8APt1cpkyxJSOiMAgCIBuJaQAAeyAA/vD1sigj76B1IrxeY+CnynjiOAAA" alt="" width="1832" height="848" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/bc6429af9d24123c7490fa54bca8e35c5bbd13df002105eca11b094b3e0d06d7.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASogAA8APt1cpkyxJSOiMAgCIBuJaQAAeyAA/vD1sigj76B1IrxeY+CnynjiOAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1832/848"><noscript><img src="https://cdn.sjtuxhw.top/images/bc6429af9d24123c7490fa54bca8e35c5bbd13df002105eca11b094b3e0d06d7.webp" alt="" width="1832" height="848" loading="lazy"></noscript>
+<p>此外，除了 Mixed GC 调整年轻代和年老代的回收阈值、heap 的分区收集结构，以及更强的并发能力以外，G1GC 还提供了<strong>预测性暂停时间</strong> 的特性，可以通过设置目标暂停时间（Pause Time Goal）来控制垃圾收集的暂停时间。</p>
+<p>最后，G1GC 是为多核处理器和大内存系统设计的，旨在替代 CMS（Concurrent Mark-Sweep，注意到历史原因）的并发垃圾收集器（也是 Concurrent GC 的一种）。</p>
+<h2 id="810-zgc-java">8.10 ZGC (Java)</h2>
+<p>这是 Java 中的一个更新的 GC 机制。它在 Java 11 中实验性使用，在 Java 15 及以后可以正式作为生产环境的一种选择了。</p>
+<p>ZGC 致力于提供尽可能短的 STW 时间。它的目标是：</p>
+<ul>
+<li>STW 时间不超过 10 ms；</li>
+<li>STW 时间不会随着堆的大小，或者活跃对象的大小而增加；</li>
+<li>支持 8 MB~4 TB 级别的堆（未来支持 16 TB）。</li>
+</ul>
+<p>这主要是想匹配服务器应用程序的使用场景。因为在服务器应用程序中，大堆很常见（通常程序运行时间更长、运行的守护进程更多），而且需要快速的应用程序响应时间。</p>
+<p>ZGC 有两种算法，一种是 Generational 的（分代），这个和前面 G1GC 以及 Parallel Scanvenge 比较相似，能够利用到分代的好处（吞吐量上升和更低的时延）；也有一种是 non-generational 的，主要是考虑到禁用分代后可以对某些使用场景进行运行时性能优化。这里我们为了简便，就讨论 non-generational 的实现。下面我们将不分代的 ZGC 单独称为 “ZGC”；</p>
+<p>与 G1GC 的 Mixed GC 和 Young GC 类似，ZGC 也是采用标记然后复制的算法，不过 ZGC 对这部分的算法做了重大改进：ZGC 在标记、转移和重定位阶段几乎都是并发的。ZGC 垃圾回收周期如下图所示：</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAwAwCdASogABEAPt1mq1ErpSOjqAgBcBuJaQAAPPSAlWLoAP7wwLzahnuDzFNJ/nx3XwbZjOrQ8gAAAAA=" alt="" width="1812" height="940" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f3f191b37457dd26c77cef3a015b16b807defdad81dab0cd0ffbb0a10405848b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAwAwCdASogABEAPt1mq1ErpSOjqAgBcBuJaQAAPPSAlWLoAP7wwLzahnuDzFNJ/nx3XwbZjOrQ8gAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1812/940"><noscript><img src="https://cdn.sjtuxhw.top/images/f3f191b37457dd26c77cef3a015b16b807defdad81dab0cd0ffbb0a10405848b.webp" alt="" width="1812" height="940" loading="lazy"></noscript>
+<p>注意到 “初始标记” 就是我们在 G1GC 中讨论的，标记 root references，需要 STW、不能并发，不过时间很短。</p>
+<h3 id="tricky-things">Tricky Things</h3>
+<p>ZGC通过着色指针和读屏障技术，解决了转移过程中准确访问对象的问题，实现了并发转移。大致原理描述如下：并发转移中“并发”意味着GC线程在转移对象的过程中，应用线程也在不停地访问对象。假设对象发生转移，但对象地址未及时更新，那么应用线程可能访问到旧地址，从而造成错误。而在ZGC中，应用线程访问对象将触发“读屏障”，如果发现对象被移动了，那么“读屏障”会把读出来的指针更新到对象的新地址上，这样应用线程始终访问的都是对象的新地址。那么，JVM是如何判断对象被移动过呢？就是利用对象引用的地址，即着色指针。下面介绍着色指针和读屏障技术细节。</p>
+<h4 id="references-coloring">References Coloring</h4>
+<blockquote>
+<p>着色指针是一种将信息存储在指针中的技术。</p>
+</blockquote>
+<p>ZGC 仅支持 64 位系统，它把 64 位虚拟地址空间划分为多个子空间，如下图所示：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAgCdASogAAcAPt1cp0yopSOiMAgBEBuJaQAAe/QAAP7wrCoMYwNlJhN4u+9oEAA=" alt="" width="1568" height="322" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/02fd1cf8aa0ddbf40ec2494c10f53a59fd2b12cb82fafeb5f700ae9c8c69c638.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAgCdASogAAcAPt1cp0yopSOiMAgBEBuJaQAAe/QAAP7wrCoMYwNlJhN4u+9oEAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1568/322"><noscript><img src="https://cdn.sjtuxhw.top/images/02fd1cf8aa0ddbf40ec2494c10f53a59fd2b12cb82fafeb5f700ae9c8c69c638.webp" alt="" width="1568" height="322" loading="lazy"></noscript>
+<p>其中，<code>[0~4TB)</code> 对应 Java 堆，<code>[4TB ~ 8TB)</code> 称为 <code>M0</code> 地址空间，<code>[8TB ~ 12TB)</code> 称为 <code>M1</code> 地址空间，<code>[12TB ~ 16TB)</code> 预留未使用，<code>[16TB ~ 20TB)</code> 称为 <code>Remapped</code> 空间。</p>
+<p>当应用程序创建对象时，首先在堆空间申请一个虚拟地址，但该虚拟地址并不会映射到真正的物理地址。ZGC 同时会为该对象在 M0、M1 和 Remapped 地址空间分别申请一个虚拟地址，且这三个虚拟地址对应同一个物理地址，但这三个空间在同一时间有且只有一个空间有效。ZGC 之所以设置三个虚拟地址空间，是因为它使用“空间换时间”思想，去降低 GC 停顿时间。“空间换时间”中的空间是虚拟空间，而不是真正的物理空间。后续章节将详细介绍这三个空间的切换过程。</p>
+<p>与上述地址空间划分相对应，ZGC 实际仅使用 64 位地址空间的第 0<del>41 位，而第 42</del>45 位存储元数据，第 47~63 位固定为 0。</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASogAAoAPt1cpkyopSOiMAgBEBuJaQAAeyAA/vDBkiC4K8CLZ8P6EE7Ofj3dNAAA" alt="" width="2080" height="624" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c5fcbdec67a2e1d0830f60c55ef1b2f81593a3f8d0c5a9390370f9e31163bdc8.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAgCdASogAAoAPt1cpkyopSOiMAgBEBuJaQAAeyAA/vDBkiC4K8CLZ8P6EE7Ofj3dNAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:2080/624"><noscript><img src="https://cdn.sjtuxhw.top/images/c5fcbdec67a2e1d0830f60c55ef1b2f81593a3f8d0c5a9390370f9e31163bdc8.webp" alt="" width="2080" height="624" loading="lazy"></noscript>
+<p>ZGC 将对象存活信息存储在 42~45 位中，这与传统的垃圾回收（例如 Reference Count）并将对象存活信息放在对象头中的策略是不相同的。</p>
+<h4 id="load-barriers">Load Barriers</h4>
+<blockquote>
+<p>读屏障是 JVM 向应用代码插入一小段代码的技术。当应用线程从堆中读取对象引用时，就会执行这段代码。需要注意的是，仅“从堆中读取对象引用”才会触发这段代码。</p>
+</blockquote>
+<p>读屏障示例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Object</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> o</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> obj.FieldA;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 从堆中读取引用，需要加入屏障</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Load barrier</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Object</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> p</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> o;			</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 无需加入屏障，因为不是从堆中读取引用</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">o.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">dosomething</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();		</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 无需加入屏障，因为不是从堆中读取引用</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> i</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">  obj.FieldB;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">//无需加入屏障，因为不是对象引用</span></span></code></pre>
+<p>ZGC 中读屏障的代码作用：在对象标记和转移过程中，用于确定对象的引用地址是否满足条件，并作出相应动作。</p>
+<h2 id="811-summary">8.11 Summary</h2>
+<p>总的来说，虽然垃圾收集器的技术在不断进步，但直到现在还没有最好的收集器出现，因为不存在“万能”的收集器，只有适合某些使用场景的垃圾回收器。</p>
+<h1 id="chapter-9-jdni--spi">Chapter 9. JDNI &#x26; SPI</h1>
+<p>Java Oracle Doc 一目了然：</p>
+<p>Java Naming and Directory Interface (JNDI) 是一个应用程序编程接口 (API)，为使用 Java 编程语言编写的应用程序提供命名和目录功能。它的定义独立于任何特定的目录服务实现。因此，各种目录，无论新的、正在出现的和已经部署的，都可以用一种通用的方式访问。</p>
+<p>而 JNDI 体系结构包括一个 API 和一个服务提供商接口 (SPI)。Java 应用程序使用 JNDI API 访问各种命名和目录服务。SPI 使各种命名和目录服务能以透明方式插入，从而允许使用 JNDI API 的 Java 应用程序访问它们的服务。</p>
+<img src="data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBQCdASogABYAPt1Yp0yopKOiMBgMARAbiWIAnTLVQr+pgdU2o1rivTaKJ2ElSgcfQAD3m2f+6isVtwuLylOtF316fGACgGdSY7vIAiPpUrtidY99SXB3kWkcadQkQOa/bEFanBqgAAAA" alt="" width="391" height="270" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/577b80dbc38bdb522c4c64a7c5eb1cbc12e5c051a23d2a8e0e5cbd14b900cbcf.gif" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBQCdASogABYAPt1Yp0yopKOiMBgMARAbiWIAnTLVQr+pgdU2o1rivTaKJ2ElSgcfQAD3m2f+6isVtwuLylOtF316fGACgGdSY7vIAiPpUrtidY99SXB3kWkcadQkQOa/bEFanBqgAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:391/270"><noscript><img src="https://cdn.sjtuxhw.top/images/577b80dbc38bdb522c4c64a7c5eb1cbc12e5c051a23d2a8e0e5cbd14b900cbcf.gif" alt="" width="391" height="270" loading="lazy"></noscript>
+<p>补充：什么是 SPI？</p>
+<p>SPI 即 Service Provider Interface ，字面意思就是：“服务提供者的接口”，我的理解是：专门提供给服务提供者或者扩展框架功能的开发者去使用的一个接口。</p>
+<p>SPI 将服务接口和具体的服务实现分离开来，将服务调用方和服务实现者解耦，能够提升程序的扩展性、可维护性。修改或者替换服务实现并不需要修改调用方。</p>
+<p>SPI 和 API 有什么区别吗？下面一个图就能弄清楚：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASogAAwAPt1cp0yrpSOisAgBcBuJZQDE2DBsAAD+8KxBmB+PdFyS+h8Q+SwAAA==" alt="" width="541" height="201" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f45109b7aa066445b0b043ce10cb079b5d3dc26d327146f0e29e0bf880994722.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASogAAwAPt1cp0yrpSOisAgBcBuJZQDE2DBsAAD+8KxBmB+PdFyS+h8Q+SwAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:541/201"><noscript><img src="https://cdn.sjtuxhw.top/images/f45109b7aa066445b0b043ce10cb079b5d3dc26d327146f0e29e0bf880994722.webp" alt="" width="541" height="201" loading="lazy"></noscript>
+<ul>
+<li>当实现方提供了接口和实现，我们可以通过调用实现方的接口从而拥有实现方给我们提供的能力，这就是 <strong>API</strong>。这种情况下，接口和实现都是放在实现方的包中。调用方通过接口调用实现方的功能，而不需要关心具体的实现细节。</li>
+<li>当接口存在于调用方这边时，这就是 <strong>SPI</strong> 。由接口调用方确定接口规则，然后由不同的厂商根据这个规则对这个接口进行实现，从而提供服务。</li>
+</ul>
+<p>补充：SPI 出现的原因是？</p>
+<p>面向对象设计鼓励模块间基于接口而非具体实现编程，以降低模块间的耦合，遵循依赖倒置原则，并支持开闭原则（对扩展开放，对修改封闭）。然而，直接依赖具体实现会导致在替换实现时需要修改代码，违背了开闭原则。为了解决这个问题，SPI 应运而生，它提供了一种服务发现机制，允许在程序外部动态指定具体实现。这与控制反转（IoC）的思想相似，将组件装配的控制权移交给了程序之外（IoC 比较著名的例子就是 Spring Framework）。</p></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z1qFHzr" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-c0aa4581-af72-47e8-9769-ca52429355d8&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

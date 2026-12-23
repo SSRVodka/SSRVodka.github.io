@@ -1,0 +1,676 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="消息队列的选型、RabbitMQ 收发流程与可靠投递"><meta property="article:published_time" content="2026-08-03T08:29:46.158Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/rabbitmq-messaging/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="RabbitMQ Messaging · SSRVodka's Blog"><meta property="og:description" content="消息队列的选型、RabbitMQ 收发流程与可靠投递"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/rabbitmq-messaging/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"RabbitMQ Messaging","headline":"RabbitMQ Messaging","description":"消息队列的选型、RabbitMQ 收发流程与可靠投递","url":"https://blog.sjtuxhw.top/knowledge/tools/rabbitmq-messaging/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.158Z"}</script><title>RabbitMQ Messaging · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.158Z">Aug 3, 2026</time></div><h1>RabbitMQ Messaging</h1><p class="page-intro">消息队列的选型、RabbitMQ 收发流程与可靠投递</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/RabbitMQ/">RabbitMQ</a></li><li><a href="/tags/Spring/">Spring</a></li><li><a href="/tags/Distributed-Systems/">Distributed-Systems</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/RabbitMQ</p><ol><li><a href="/knowledge/tools/rabbitmq-messaging/" aria-current="page">RabbitMQ Messaging</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FRabbitMQ">RabbitMQ</a> / RabbitMQ Messaging</nav><div class="prose"><p>[TOC]</p>
+<h1 id="chapter-0-背景">Chapter 0. 背景</h1>
+<h2 id="01-同步消息和异步消息">0.1 同步消息和异步消息</h2>
+<p>微服务架构下存在很多服务间相互调用的情况。</p>
+<p>我们知道可以通过 <code>OpenFeign</code> 的方式来获取远程服务的响应，但是 <code>OpenFeign</code> 的远程调用是同步的，其优点是同步调用时效强，等待结果返回。但同时会导致：</p>
+<ul>
+<li>代码可扩展性差。</li>
+<li>性能堪忧。相较于相同项目实现的单体架构，同步的微服务调用方式会多出网络等待时间。</li>
+</ul>
+<p>于是我们需要异步调用的方式，这里使用到了<strong>发布-订阅者模式</strong>。</p>
+<p>异步调用的优势是，</p>
+<ul>
+<li>模块间进一步解耦（发布者和订阅者间无需知道相互之间的信息）；</li>
+<li>可拓展性强（scalable），添加实例无需更改代码；</li>
+<li>异步性能有明显提升；</li>
+<li>故障隔离（<strong>最终一致性保证</strong>）；</li>
+<li>缓存消息，实现流量削峰填谷；</li>
+</ul>
+<p>但是缺点也很明显：</p>
+<ul>
+<li>异步实现无法立即得到结果，时效性差，可能导致数据不一致性；</li>
+<li>不作额外措施，则不能保证最终一致性（下游业务是否成功）。所以业务安全依赖于 broker 的可靠性；</li>
+</ul>
+<h2 id="02-message-queue-选型">0.2 Message Queue 选型</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Opt</th><th>RabbitMQ</th><th>ActiveMQ</th><th>RocketMQ</th><th>Kafuka</th></tr></thead><tbody><tr><td>Company</td><td>Rabbit（专一，社区极活跃）</td><td>Apache（大厂支持）</td><td>Alibaba（开源冲业绩）</td><td>Apache</td></tr><tr><td>Language</td><td>Erlang（面向并发的语言）</td><td>Java</td><td>Java</td><td>Scala&#x26;Java</td></tr><tr><td>Protocol Support</td><td>AMQP,XMPP,SMTP,STOMP</td><td>OpenWire,STOMP,REST,XMPP,AMQP</td><td>私有协议，只能被 Java 调用（微服务语言限制）</td><td>私有协议</td></tr><tr><td>Availability</td><td>高</td><td>一般</td><td>高</td><td>高</td></tr><tr><td>Monolith Throughput（ops）</td><td>一般（数十万上下）</td><td>差</td><td>高（数十万）</td><td>极高（近数百万）</td></tr><tr><td>Latency</td><td>微秒级</td><td>毫秒级</td><td>毫秒级</td><td>毫秒以内</td></tr><tr><td>Reliability</td><td>高</td><td>一般</td><td>高</td><td>一般</td></tr></tbody></table></div>
+<p>可以看出：</p>
+<ul>
+<li>
+<p><code>Kafuka</code> 牺牲了部分可靠性（只确保最终一致性）、消息延迟，换取了极高的消息吞吐量。在对消息准确性要求不高（如日志传输）的情况下推荐；</p>
+</li>
+<li>
+<p><code>RocketMQ</code> 虽然功能丰富，但是 <code>Alibaba</code> 的开源项目大多属于冲业绩，文档和社区支持不佳。</p>
+<p>此外 <code>RocketMQ</code> 依赖于很多 <code>Alibaba</code> 技术栈，如果项目中不打算或者没有 <code>Alibaba</code> 的依赖，那么引入困难；</p>
+<p>另外 <code>RocketMQ</code> 不支持主流协议，只支持他们自己的一套接口，微服务语言局限于 Java；</p>
+</li>
+<li>
+<p><code>ActiveMQ</code> 是早期的项目，指标不如后辈；</p>
+</li>
+</ul>
+<p>因此我们选择 <code>RabbitMQ</code>。</p>
+<h1 id="chapter-1-introduction-to-rabbitmq">Chapter 1. Introduction to <code>RabbitMQ</code></h1>
+<h2 id="11-架构">1.1 架构</h2>
+<img src="data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASogAA4APt0+s1SooiWjmAEQG4lkAJ0AaFdf8YZvjqrAyQAA/v0zwMthOzrmjbFGWg7mcM99qwQWvl7kkixue1exn+DGFOUycIjex8YYAAA=" alt="" width="1086" height="486" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2e3db62b175218ac1be346d24eb344c33600d108cf9de96b649cb761d748d68d.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASogAA4APt0+s1SooiWjmAEQG4lkAJ0AaFdf8YZvjqrAyQAA/v0zwMthOzrmjbFGWg7mcM99qwQWvl7kkixue1exn+DGFOUycIjex8YYAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1086/486"><noscript><img src="https://cdn.sjtuxhw.top/images/2e3db62b175218ac1be346d24eb344c33600d108cf9de96b649cb761d748d68d.webp" alt="" width="1086" height="486" loading="lazy"></noscript>
+<ul>
+<li>
+<p><code>queue</code>：暂时存储消息的消息队列；队列有两类：</p>
+<ul>
+<li>
+<p>durable queue：持久化队列，信息会被定期持久化到磁盘。这种队列可以提升可靠性，但是会降低性能；</p>
+</li>
+<li>
+<p>non-durable queue：非持久化队列，信息总是保存在内存中。这种队列的速度会快于 durable queue，但是可靠性无法保证（例如不保证掉电不丢失数据）；</p>
+</li>
+</ul>
+</li>
+<li>
+<p><code>virtual host</code>：虚拟主机，起到不同项目数据隔离作用；</p>
+</li>
+<li>
+<p><code>exchange</code>：路由消息的交换机。其作用是接受发布者发送的消息，并将接收到的消息**按照交换机的配置**路由到所有与其绑定的队列中。本身不具备消息暂存能力；</p>
+<p>交换机的配置（种类，或者说<strong>路由策略</strong>）大致有几种：</p>
+<ul>
+<li>
+<p><code>Fanout</code>（广播）：<code>Fanout</code> 交换机。会将自身接受到的消息批量路由到<strong>所有与之关联的</strong>消息队列中；</p>
+</li>
+<li>
+<p><code>Direct</code>（定向）：<code>Direct</code> 交换机。这种交换机 与 消息队列的关联时需要额外指定一个 <code>bindingKey</code>，并且发布者在向该种交换机发送消息时，必须指定 <code>routingKey</code>。</p>
+<p>于是这种交换机只会将接受到的消息发送给 <code>bindingKey</code> 与这条消息的 <code>routingKey</code> 相同的消息队列中；</p>
+<blockquote>
+<p><code>bindingKey</code> 不要求对于交换机唯一。所以理论上 <code>Direct</code> 交换机的功能覆盖了 <code>Fanout</code> 交换机。</p>
+</blockquote>
+</li>
+<li>
+<p><code>Topic</code>（话题，类似 <code>Kafuka</code> 的按 Topic 订阅）：与 <code>Direct</code> 交换机类似，也以 <code>bindingKey</code> 和 <code>routingKey</code> 为路由依据，但：</p>
+<ul>
+<li><code>bindingKey</code> 这里是 topic，可以使用通配符：<code>#</code> 代表 0 到多个 topic，<code>*</code> 代表 1 个 topic；</li>
+<li><code>routingKey</code> 可以是 topic 的组合，使用 <code>.</code>（period）隔开；</li>
+</ul>
+</li>
+<li>
+<p><code>Headers</code>（请求头）：<code>Headers</code> 交换机，</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>注意，交换机 和 消息队列间的关联需要显式声明 / 配置。</p>
+<h2 id="12-spring-amqp">1.2 Spring <code>AMQP</code></h2>
+<p><code>RabbitMQ</code> 支持多种协议，其中就包括 <code>AMQP</code>（Advanced Message Queuing Protocol），其他各种语言都有各自的 <code>AMQP</code> 的实现库。</p>
+<p>为了方便起见，在 Spring 项目中常常使用 Spring 框架中实现好的 <code>AMQP</code> 协议接口来完成任务。</p>
+<blockquote>
+<p><code>spring-boot-starter-amqp</code> 依赖内部提供了针对 <code>AMQP</code> 协议的实现，只需引入该依赖即可操作 <code>RabbitMQ</code>；</p>
+<p>引入后需要进行一些配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	rabbitmq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		host</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		port</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		virtual-host</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		username</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		password</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span></code></pre>
+</blockquote>
+<ul>
+<li>最简单使用：<code>RabbitTemplate.convertAndSend</code> &#x26; <code>@RabbitListener</code>；</li>
+</ul>
+<h3 id="121-working-queues-模型">1.2.1 Working Queues 模型</h3>
+<p>Working Queues 模型：多个消费者绑定到一个队列，共同消费队列中的消息；</p>
+<ul>
+<li>结论 1：队列中的消息**最多只能被消费一次**；所以多个 consumer 监听的情况下，一个消息被某个 consumer 消费后，不会存在于消费队列中被其他 consumer 消费（不存在消息重复）；</li>
+<li>结论 2：队列传递给所有监听它的消费者的**默认行为**是绝对平均（<strong>轮询</strong>）的，没有考虑到各个机器消费消息的性能（可以用 <code>Thread.sleep</code> 测试）；</li>
+</ul>
+<p>为了改善这个模型下出现的问题，我们可以对这个默认的轮询机制调优：规定每个消费者一次只能获取一条消息，处理完成后才能获取下一条消息；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 在消费者（使用 `@RabbitListener` 注解）所在的模块中配置</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	rabbitmq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		listener</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			simple</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				prefetch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span></span></code></pre>
+<h3 id="122-fanout-exchange">1.2.2 <code>Fanout</code> Exchange</h3>
+<p>为什么需要广播交换机？考虑一个问题，假设一个发布者发布消息后，我们的业务逻辑要求同时有多个其他服务需要接收这个消息并且执行相应逻辑。举个例子，<code>consumer1</code> 和 <code>consumer2</code> 需要在 <code>publisher</code> 发送消息后各自接收一次消息（也就是都执行一次业务逻辑）。</p>
+<p>如果没有广播交换，那么发布者发布的消息在全局范围内只能被一个消费者消费，这就没法实现多个服务都接受到发布者消息的需求了。</p>
+<p>在这种需求下，我们只需要为每个微服务建立一个消息队列，并且对应监听；将这些队列与一个公共的 <code>fanout</code> 交换机关联，就能完成上面的需求。如下图所示：</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASogAAsAPt1qqU4opqQiMAgBEBuJZQDG9C0HhGteAAD+8PeOmJBvKFlSnYslDN+Eo/S7VJWEAAA=" alt="" width="1262" height="422" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/cf83d89828163c4faf53f9654c18173203b2ad347b58851bc957921008e22b14.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASogAAsAPt1qqU4opqQiMAgBEBuJZQDG9C0HhGteAAD+8PeOmJBvKFlSnYslDN+Eo/S7VJWEAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1262/422"><noscript><img src="https://cdn.sjtuxhw.top/images/cf83d89828163c4faf53f9654c18173203b2ad347b58851bc957921008e22b14.webp" alt="" width="1262" height="422" loading="lazy"></noscript>
+<blockquote>
+<p>代码中，如果使用了 <code>fanout</code> 交换机，那么 <code>routingKey</code> 可以指定为空字符串 / <code>null</code>；</p>
+</blockquote>
+<h3 id="123-direct-exchange">1.2.3 <code>Direct</code> Exchange</h3>
+<ul>
+<li>
+<p>路由交换机需要与消息队列以 <code>bindingKey</code> 绑定；一个交换机和一个消息队列可以绑定多个 <code>bindingKey</code>；</p>
+</li>
+<li>
+<p><code>bindingKey</code> 和 <code>routingKey</code> 不存在通配符；</p>
+</li>
+<li>
+<p>路由直接发送到 <code>bindingKey == routingKey</code> 的消息队列中；</p>
+</li>
+</ul>
+<h3 id="124-topic-exchange">1.2.4 <code>Topic</code> Exchange</h3>
+<ul>
+<li>路由交换机需要与消息队列以 <code>bindingKey</code> 绑定；</li>
+<li><code>bindingKey</code> 允许通配符，<code>#</code> 表示任意 0 至多个 topic，<code>*</code> 表示任意一个；</li>
+<li>路由发送到所有匹配的消息队列中；</li>
+</ul>
+<h3 id="125-spring-amqp-声明交换机--队列">1.2.5 Spring <code>AMQP</code> 声明交换机 &#x26; 队列</h3>
+<ul>
+<li><code>Queue</code> 声明队列的类，也可以使用 <code>QueueBuilder</code> 工厂类创建；</li>
+<li><code>Exchange</code> 声明交换机的类，也可以使用 <code>ExchangeBuilder</code> 工厂类创建；</li>
+<li><code>Binding</code> 声明队列和交换机的绑定关系，<code>BindingBuilder</code>（常用）；</li>
+</ul>
+<h4 id="method-1-spring-bean-configuration-式声明">Method 1. Spring Bean Configuration 式声明</h4>
+<p>举例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 通常在 consumer 段声明，因为 consumer 更需要关注交换机和队列的生成 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Configuration</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> FanoutConfig</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> FanoutExchange </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">fanout</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 构造函数为名称 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> FanoutExchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"test.fanout"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 等价于： */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* return ExchangeBuilder.fanoutExchange("test.fanout").build(); */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Queue </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">fQueue1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Queue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"test.queue1"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 等价于（默认 durable queue）： */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* return QueueBuilder.durable("test.queue1").build(); */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Queue </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">fQueue2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Queue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"test.queue2"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 自动注入 queue 和 exchange，从上面的 bean 寻找，采用 autowired-by-name 策略 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Binding </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">bindingQueue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Queue </span><span style="color:#702C00;--shiki-dark:#FFB757">fQueue1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, FanoutExchange </span><span style="color:#702C00;--shiki-dark:#FFB757">exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> BindingBuilder.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">bind</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(fQueue1).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">to</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(exchange);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Binding </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">bindingQueue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Queue </span><span style="color:#702C00;--shiki-dark:#FFB757">fQueue2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, FanoutExchange </span><span style="color:#702C00;--shiki-dark:#FFB757">exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> BindingBuilder.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">bind</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(fQueue2).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">to</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(exchange);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h4 id="method-2-listener-注解式声明">Method 2. Listener 注解式声明</h4>
+<p>显然这种方法非常麻烦，主要有以下的问题：</p>
+<ul>
+<li>
+<p>每个方法大同小异，大部分是 boilerplate code；</p>
+</li>
+<li>
+<p>定义步骤相当繁琐每定义一个队列、交换机或者绑定关系，就要新建一个方法；</p>
+</li>
+<li>
+<p>很多队列或者交换机的 bean，只能通过 <code>autowired-by-name</code> 的方法注入，降低了代码可读性和可维护性；</p>
+</li>
+</ul>
+<p>于是可以使用另一种定义方式，直接使用 <code>@RabbitListener</code> 提供的 <code>bindings</code> 参数：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">RabbitListener</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	bindings</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">QueueBinding</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    	value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Queue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Queue Name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, [durable </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "true"</span><span style="color:#A0111F;--shiki-dark:#FF9492"> |</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "false"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]),</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        exchange</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Exchange Name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">type</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ExchangeTypes.</span><span style="color:#A0111F;--shiki-dark:#FF9492">?</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">),</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        key</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> { </span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* bindingKeys [String Array] */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    )</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+<p>只需要声明一个注解即可定义队列、交换机、绑定关系；</p>
+<p>但是上面的 Method 2 可能还是有问题：</p>
+<ul>
+<li>
+<p>配置散落在业务代码中，没有与业务逻辑解耦；</p>
+</li>
+<li>
+<p>这么写可能存在 queue / exchange 重复定义的问题，而且需要保证每次声明同样对象的配置一致。降低了可维护性和可扩展性；</p>
+</li>
+<li>
+<p>在每个方法前面写这么大段注解，降低代码可读性；</p>
+</li>
+</ul>
+<p>有什么办法解决吗？可以综合 Method 1 使用 ~</p>
+<h3 id="126-spring-amqp-消息转换器">1.2.6 Spring <code>AMQP</code> 消息转换器</h3>
+<p>注意，到目前为止，我们没有讨论过队列传输的对象是 <code>POJO</code> 或者是更复杂的 Java 对象的情况。</p>
+<p>我们知道如果传输的是简单的 Java String，则 <code>RabbitMQ</code> 直接在队列上传输字符串；但是对于一般的 Java 对象，<code>RabbitMQ</code> 会使用 Java 内置的序列化实现将对象转为 Java Serializable Object；</p>
+<p>我们跟踪 Spring <code>RabbitTemplate</code> 源码发现，内部对 <code>Object</code>（传递的信息）执行了 <code>convertMessageIfNecessary</code> 方法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* ... */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">protected</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Message </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">covertMessageIfNecessary</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Object object) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (object </span><span style="color:#A0111F;--shiki-dark:#FF9492">instanceof</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Message) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Message) object;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getRequiredMessageConverter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(object, </span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> MessageProperties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* ... */</span></span></code></pre>
+<p><code>Message</code> 类型是 <code>AMQP</code> 定义的接口，定义了帮助 <code>AMQP</code> 传输消息的方法。</p>
+<p>我们进一步了解发现 <code>getRequiredMessageConverter()</code> 方法是获取 <code>RabbitTemplate</code> 的实例属性 <code>messageConverter</code>，<strong>其类型是 <code>MessageConverter</code>，默认实现是 <code>SimpleMessageConverter</code></strong>；</p>
+<p>再查看 <code>MessageConverter</code> 的接口实现可以发现 Spring 中存在很多实现，例如 <code>Jackson2XmlMessageConverter / Jackson2JsonMessageConverter / ...</code>；</p>
+<p>那么这些 converter 具体是如何将一般的 <code>Object</code> 转换为 <code>Message</code> 的呢？</p>
+<p>我们找到 <code>MessageConverter</code> 接口的 <code>toMessage()</code> 方法，发现其在 <code>SimpleMessageConverter</code> 中的实现如下：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogABoAPt1orlCopiQiqAgBEBuJaQAAPf29gAD+751PQXuJtNt1y3oQAAA=" alt="" width="1156" height="925" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/9da6505a9b8af27b7a8c89332773d5eba1503617239298fd6cb27d5098b94e25.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogABoAPt1orlCopiQiqAgBEBuJaQAAPf29gAD+751PQXuJtNt1y3oQAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1156/925"><noscript><img src="https://cdn.sjtuxhw.top/images/9da6505a9b8af27b7a8c89332773d5eba1503617239298fd6cb27d5098b94e25.webp" alt="" width="1156" height="925" loading="lazy"></noscript>
+<p>注意到，对于非空非 <code>byte[] / String</code> 类型的可序列化对象，<code>SimpleMessageConverter</code> 会直接将对象序列化（默认 Java 的对象流 <code>ObjectOutputStream</code>）。</p>
+<p>这样做一般情况下没什么，但是在消息中间件中不建议使用，具体有以下几点原因：</p>
+<ul>
+<li><code>JDK</code> 的 <code>ObjectOutputStream</code> 本身存在安全风险（可以轻松反序列化并且进行代码注入）；</li>
+<li><code>JDK</code> 的对象数据流大小往往很大，存放了一些并不需要传输的数据（几个 byte 的数据可能被序列化成几百个 byte 的数据，降低了传输性能，限制了消息吞吐量）；</li>
+</ul>
+<p>这里建议使用 <code>Jackson2JsonMessageConverter</code>。我们只需要在发送模块书写一个 <code>Bean</code> 配置类，然后让 Spring Boot 自动装配即可。</p>
+<blockquote>
+<p>确保引入依赖 <code>com.fasterxml.jackson.core:jackson-databind</code>；</p>
+</blockquote>
+<h2 id="13-spring-amqp-实战消息中间件替换-openfeign-同步远程调用">1.3 Spring <code>AMQP</code> 实战：消息中间件替换 <code>OpenFeign</code> 同步远程调用</h2>
+<blockquote>
+<p>小贴士：如果设置了消费者确认机制并且使用 <code>auto</code> 模式，使用 <code>@RabbitListener</code> 注解的函数返回类型必须是 <code>void</code>。否则 RabbitMQ 会认为 consumer 执行错误。</p>
+</blockquote>
+<h1 id="chapter-2-mq-进阶消息可靠性">Chapter 2. MQ 进阶：消息可靠性</h1>
+<p>使用 Spring <code>AMQP</code> 进行服务间异步通信可能存在一些问题：</p>
+<ul>
+<li>消息发布方网络丢包，导致消息丢失；</li>
+<li>消息被 MQ 正确接受到后，MQ 宕机导致消息丢失；或者消费者速度较低，MQ 产生内存中的消息积压（内存占满的刷盘期间）可能造成消息丢失；</li>
+<li>在 MQ 发送给消息消费方时，消费方宕机导致消息丢失；</li>
+</ul>
+<p>因为网络的不可靠性，即便我们针对上述问题进行保护措施，仍然可能出现一些问题。我们最终需要一些兜底的机制，至少需要确保消息的最终一致性。</p>
+<p>接下来将会以 RabbitMQ 为例，从上面 4 个角度分析 MQ 如何保证消息的可靠性。</p>
+<h2 id="21-消息发布方的可靠性重连与确认机制">2.1 消息发布方的可靠性：重连与确认机制</h2>
+<h3 id="211-发送者重连-性能警告">2.1.1 发送者重连 [性能警告]</h3>
+<p>发送者重连，在 MQ 与消息发布方连接后，存在连接断开的情况，这可能导致发布方网络丢包；因此需要 MQ 和服务发布方在网络丢失后进行重连，特别地，在 RabbitMQ 中需要**在消息发送方**进行配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	rabbitmq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		connection-timeout</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">1s</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# MQ 连接超时时间（连接等待多长时间才算失败，失败后才进行重连）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		template</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			retry</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				enable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 消息重连（默认 false）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				initial-interval</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">1000ms</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 连接失败/断开后的初识等待时间（立即尝试的成功概率小）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				multiplier</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 尝试等待时间倍数（下次等待时间为上次的倍数。第二次相对于 initial-interval）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				max-attempts</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 最大尝试次数</span></span></code></pre>
+<p>但是这种机制是<strong>阻塞式重连</strong>，对业务性能会造成影响，这也是为什么 <code>retry</code> 默认配置是禁用的。如果必须要使用，也需要合理设置超时、等待时长，以及尝试次数；</p>
+<h3 id="212-发送者确认-性能警告">2.1.2 发送者确认 [性能警告]</h3>
+<p>发送者确认：Spring <code>AMQP</code> 提供了 Publish Confirm（消息确认反馈）和 Publisher Return（路由错误返回信息）两种机制。</p>
+<p><strong>在发送者确认机制打开后，当消息发布方向 MQ 发送一条消息，MQ 会返回确认结果给发送方</strong>，确认结果分为以下几种情况：</p>
+<ul>
+<li>
+<p>消息成功投递到 MQ 中，但是路由失败：MQ 通过 Publisher Return 返回路由错误原因，返回 <code>ACK</code> 告知投递成功；</p>
+<blockquote>
+<p>这种情况只可能是：exchange 没有绑定队列 / routing key 没有匹配队列，是开发者原因。与网络、发送方、MQ 都没有关系，所以认为投递成功。</p>
+<p>这种情况重新发送消息是没有意义的，因为错误不会因为重试而修复。</p>
+</blockquote>
+</li>
+<li>
+<p>**临时消息**投递到 MQ 中，且成功入队；MQ 反馈 <code>ACK</code> 告知投递成功；</p>
+<blockquote>
+<p>临时消息对于队列是否是 <code>durable</code> 的没有要求，只要投递到 MQ 中，并且进入队列内存，就算成功；</p>
+</blockquote>
+</li>
+<li>
+<p>**持久消息**投递到 MQ 中，且成功入队，且成功持久化；MQ 反馈 <code>ACK</code> 告知投递成功；</p>
+<blockquote>
+<p>持久消息需要被 MQ 放入 durable 队列中，并且持久化才算投递成功，这样可以防止 MQ 宕机造成消息丢失。</p>
+<p>同时这可能损失一部分性能，所以应该根据业务逻辑来选择持久消息或临时消息。</p>
+</blockquote>
+</li>
+<li>
+<p>其他任何情况都会反馈 <code>NACK</code>，表示投递失败。<strong>只有在这种情况下，进行消息重发是正确的、有意义的</strong>；</p>
+</li>
+</ul>
+<p>以 RabbitMQ 为例，开启发送者确认机制需要**在消息发送方**进行配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	rabbitmq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		publisher-confirm-type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">correlated</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 开启 Publish Confirm 机制，指定模式类型</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		publish-return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 开启 Publish Return 机制</span></span></code></pre>
+<p>所谓 Publish Confirm 只包含了 <code>ACK / NACK</code> 的消息，而 Publish Return 则<strong>回调上面第一种投递成功，但路由失败的失败信息</strong>。</p>
+<p>Publish Confirm 的 3 种模式分别为：</p>
+<ul>
+<li><code>none</code>：关闭 Publish Confirm 机制；</li>
+<li><code>simple</code>：同步阻塞等待 MQ 的确认；</li>
+<li><code>correlated</code>：MQ 异步回调方式确认；</li>
+</ul>
+<p>那么如何配置 MQ 的异步回调（confirm callback 和 return callback）？</p>
+<p>事实上，一个 <code>RabbitTemplate</code> 只能配置一个 Return Callback（<strong>需要启用 Publish Return 机制</strong>）。所以需要在 Spring 项目启动过程中配置一次：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Slf4j</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">RequiredArgsConstructor</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Configuration</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> MqConfig</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RabbitTemplate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> rabbitTemplate;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 在构造函数完成后执行一次 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">PostConstruct</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> init</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        rabbitTemplate.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setReturnsCallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            /* RabbitTemplate.ReturnsCallback 是一个函数接口 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        	new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RabbitTemplate.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">ReturnsCallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> returnMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ReturnedMessage msg) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">error</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Return callback triggered."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"exchange: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, returned.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getExchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"routingKey: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, returned.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getRoutingKey</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"message: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, returned.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"replyCode: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, returned.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getReplyCode</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"replyText: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, returned.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getReplyText</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>对于单条消息而言还有 Confirm Callback（<strong>需要启用 Publish Confirm 机制</strong>），这在每条消息发送前都需要配置一次：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Test</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> testPublisherConfirm</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() throws InterruptedException {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 1. 创建 CorrelationData，包含消息的全局 ID（MQ 需要区别消息以发送 confirm 或 return）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    CorrelationData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cd</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> CorrelationData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    	UUID.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">randomUUID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 注：UUID 可能存在性能问题和 MAC 地址安全问题 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 2.给 Future 添加 ConfirmCallback</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cd.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getFuture</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">addCallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* ListenableFutureCallback 是一个含有 onFailure 和 onSuccess 的接口 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ListenableFutureCallback&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">CorrelationData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#A0111F;--shiki-dark:#FF9492">Confirm</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> onFailure</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Throwable </span><span style="color:#702C00;--shiki-dark:#FFB757">ex</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // 2.1.Future发生异常时的处理逻辑，基本不会触发</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">error</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"handle message ack fail"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ex);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            /* 请类比 JavaScript 的 Promise，思考为什么即便是投递失败也在 onSuccess 中 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> onSuccess</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(CorrelationData.Confirm </span><span style="color:#702C00;--shiki-dark:#FFB757">result</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // 2.2.Future接收到回执的处理逻辑，参数中的result就是回执内容</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (result.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAck</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // result.isAck()，boolean类型</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // true代表ack回执，false 代表 nack回执</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"发送消息成功，收到 ack!"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // result.getReason()，String类型，返回nack时的异常描述</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">error</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">                        "发送消息失败，收到 nack, reason : {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, result.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getReason</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 3.发送消息</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    rabbitTemplate.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">convertAndSend</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"test.direct"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"red1"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"hello"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, cd);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>还要提一点，发送确认也会对性能有较大影响。而且发送丢包的概率较低，所以只建议在亟需确保数据可靠性的极端情况下才需要如此配置。</p>
+<h2 id="22-mq-的可靠性">2.2 MQ 的可靠性</h2>
+<p>如上所述，MQ 可能丢失消息的场景有两类：</p>
+<ul>
+<li>消息被 MQ 正确接受到后，MQ 宕机导致消息丢失；</li>
+<li>消费者速度很低，MQ 产生内存中的消息积压阻塞（内存占满的刷盘期间无法继续入队）可能造成消息丢失；</li>
+</ul>
+<p>具体有两种思路可以解决，一是数据持久化策略，二是 Lazy Queue；</p>
+<h3 id="221-mq-的数据持久化-默认">2.2.1 MQ 的数据持久化 [默认]</h3>
+<ul>
+<li>
+<p>交换机持久化、队列持久化（默认都是 durable）；</p>
+<blockquote>
+<p>交换机、队列的持久化，是指交换机 / 队列自身的信息也会持久化在磁盘中；</p>
+</blockquote>
+</li>
+<li>
+<p>消息持久化。我们在之前提到，临时消息不会被 MQ 保证持久化到磁盘中，意味着这类消息在掉电后可能丢失。所以如果对一类消息的正确性要求很高，需要将消息设置为持久消息：</p>
+<p>由于 <code>RabbitTemplate</code> 默认的 <code>convertAndSend</code> 方法中的 message converter 都默认构建 Message 为持久的消息，因此我们需要手动构建才能得到临时消息：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Message</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> message</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> MessageBuilder</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">withBody</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Hello, Spring AMQP"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getBytes</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(StandardCharsets.UTF_8))</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setDeliveryMode</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(MessageDeliveryMode.NON_PERSISTENT)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span></code></pre>
+<p>如果使用大量数据实验会发现，大量、快速发送临时消息（不会主动刷盘）会不断在内存中积压，其触发的 Page Out（泛指内存耗尽触发的被动刷盘操作）会像数据结构 LSM Tree 的 compaction 操作一样短时间内迅速降低 MQ 的吞吐量，形成一个个性能低谷，总体性能反而小于持久数据（一开始就进行刷盘操作）；</p>
+</li>
+</ul>
+<h3 id="222-lazy-queue-默认">2.2.2 Lazy Queue [默认]</h3>
+<p>在 Rabbit MQ 3.12 以后，所有队列默认 Lazy Queue 且无法更改。</p>
+<p>Lazy Queue 的特征是，</p>
+<ul>
+<li>接收到消息后直接存入磁盘，不再存储到内存；</li>
+<li>消费者要消费消息时才会从磁盘中读取并加载到内存（可以提前缓存部分消息到内存，最多2048条）；</li>
+</ul>
+<h2 id="23-消费者的可靠性">2.3 消费者的可靠性</h2>
+<h3 id="231-消费者确认机制">2.3.1 消费者确认机制</h3>
+<p>Spring <code>AMQP</code> 同样存在一种机制，即消费者确认机制（Consumer Acknowledgement）。</p>
+<p>它是为了确认消费者是否成功处理消息。当消费者处理消息结束后，应该向 Rabbit MQ 发送一个回执，告知 Rabbit MQ 自己消息处理状态：</p>
+<ul>
+<li><code>ACK</code>：成功处理消息，Rabbit MQ 从队列（内存以及磁盘）中删除该消息；</li>
+<li><code>NACK</code>：消息处理失败，Rabbit MQ 需要再次投递消息；</li>
+<li><code>REJECT</code>：消息处理失败并拒绝该消息，Rabbit MQ 从队列（内存以及磁盘）中删除该消息；</li>
+</ul>
+<p>这个回执应该在消费者关于该消息所有业务逻辑处理完成后，才能返回，防止出错后无法重试。</p>
+<p>这样的操作非常类似 事务机制。</p>
+<p>Spring <code>AMQP</code> 已经实现了消息确认功能。并允许我们通过配置文件选择ACK处理方式：</p>
+<ul>
+<li>
+<p><code>none</code>：不处理。即消息投递给消费者后立刻 <code>ACK</code>，消息会立刻从 MQ 删除。非常不安全，不建议使用；</p>
+</li>
+<li>
+<p><code>manual</code>：手动模式。需要自己在业务代码中调用 API，发送 <code>ACK</code> 或 <code>REJECT</code>，存在业务入侵，但更灵活；</p>
+</li>
+<li>
+<p><code>auto</code>：自动模式。Spring <code>AMQP</code> 利用 <code>AOP</code> 对我们的消息处理逻辑做了环绕增强，当业务正常执行时则自动返回 <code>ACK</code>.  当业务出现异常时，根据异常判断返回不同结果：</p>
+<ul>
+<li>
+<p>如果是业务异常，会自动返回 <code>NACK</code>，消息会重新进入 <code>Ready</code> 状态投递给对应消费者（重新处于 <code>Ready</code> 状态）；</p>
+<blockquote>
+<p>消费者宕机、抛出 <code>RuntimeException</code> / 其他自定义异常，都认为是 <code>NACK</code>；</p>
+</blockquote>
+</li>
+<li>
+<p>如果是消息处理或校验异常（需要抛出例如 <code>MessageConversionException</code>），自动返回 <code>REJECT</code>；</p>
+<blockquote>
+<p>这就提醒我们，遇到业务逻辑中的格式异常，请不要 throw <code>RuntimeException</code>，不然会被 Spring 认为是业务异常而重新发送！</p>
+</blockquote>
+</li>
+</ul>
+</li>
+</ul>
+<p>我们需要在消息消费方配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	rabbitmq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		listener</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			simple</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				prefetch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				acknowledge-mode</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">none</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 默认不处理，</span></span></code></pre>
+<h3 id="232-消费者失败重试机制">2.3.2 消费者失败重试机制</h3>
+<p>在引入消费者确认机制后，还会出现一个问题：如果 MQ 中积压的消息量过大，导致消费方宕机，在消费者恢复后，没有进行请求热身，MQ 又重发了大量的消息，很有可能会再次导致消费方再次宕机。</p>
+<p>这会给消费方和 MQ 都造成极大的压力。</p>
+<p>为了应对这种情况，MQ 引入了另一种机制来保障消费方的消息可靠性：消费者失败重试机制。在消费者出现异常时按照配置重试，而不是无限的重复入队。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	rabbitmq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		listener</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			simple</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				prefetch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				retry</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 注：发送方重试位于 template 下</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">					enabled</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#66707B;--shiki-dark:#BDC4CC">				# 默认 false</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">					initial-interval</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">1000ms</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 失败初始等待时间</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">					multiplier</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">					max-attempts</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">					stateless</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 如果业务中含有事务，说明这种消息重递是有状态的，应该 false</span></span></code></pre>
+<p>在重试超过 <code>max-attempts</code> 后，消息状态转变为 requeue-exhausted，进而转入 <code>MessageRecoverer</code> 中处理。</p>
+<p>Spring <code>AMQP</code> <strong>默认的 <code>MessageRecoverer</code> 的实现是 <code>RejectAndDontRequeueRecoverer</code></strong>，其策略是直接丢弃这条消息，这样做有失消费者安全性。</p>
+<p>除了默认的 recoverer，还有两种：</p>
+<ul>
+<li>
+<p><code>ImmediateRequeueMessageRecoverer</code>：重试耗尽后，仍然认为返回 <code>NACK</code>，重新入队；</p>
+<blockquote>
+<p>这种策略和不采取失败者重试的策略相比，性能影响会小一点；</p>
+</blockquote>
+</li>
+<li>
+<p><code>RepublishMessageRecoverer</code>：重试耗尽后，将消息（<strong>包括报错信息</strong>）投递到指定交换机，以供其他处理用途；</p>
+<blockquote>
+<p>这种策略也比较合理，认为反复投递无效就应该换一种处理方式。</p>
+<p>但这种方法需要专门配置一个指定的交换机：</p>
+<ul>
+<li>定义接受失败队列、与其绑定的交换机；</li>
+<li>定义 <code>RepublishMessageRecoverer</code> 的 Bean（传入 <code>RabbitTemplate</code>、交换机、队列名称）；</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+<p>这种机制虽然相较于原先确认机制而言，降低了可靠性，但是一定程度上提升了服务的可用性，降低多次/长时间宕机造成的资源浪费风险。</p>
+<h2 id="24-业务幂等性保证">2.4 业务幂等性保证</h2>
+<p>在上面的过程中，有一种情况我们没有考虑：如果消费者的接口不是幂等的，就需要保证消息发送的不重复性。</p>
+<p>也就是说，<strong>假设消费者收到消息后并且处理结束，要给 MQ 发送 <code>ACK</code> 时连接断开了（或者两方有一方宕机了），就可能会导致 MQ 消息重新发送</strong>。这个问题没办法借助 MQ 来解决，因为不是 MQ 本身的问题。</p>
+<p>那么应该如何处理这种情况？</p>
+<h3 id="241-唯一消息-id">2.4.1 唯一消息 ID</h3>
+<p>第一种思路是唯一消息 ID：给每个消息都设置一个唯一 ID，利用 ID 区分是否是重复消息。</p>
+<ul>
+<li>每一条消息都生成一个唯一的 ID，与消息一起投递给消费者；</li>
+<li>消费者接收到消息后处理自己的业务，业务处理成功后将消息 ID 保存到数据库；</li>
+<li>如果下次又收到相同消息，去数据库查询判断是否存在，存在则为重复消息放弃处理。</li>
+</ul>
+<blockquote>
+<p>Tips. 这和之前提到的发送者确认机制中创建的 <code>CorrelationData</code> 中的 ID 不一样，前者是作回执用的 ID，它和消费 ID 可以保持消费不一致；</p>
+</blockquote>
+<p>我们可以在定义消息转换器时显式声明让 MQ 创建全局唯一的 Message ID：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> MessageCoverter </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">messageConverter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Jackson2JsonMessageConverter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> jmc</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Jackson2JsonMessageConverter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    jmc.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setCreateMessageIds</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 默认 false */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> jmc;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>这个 Message ID 会存放在 Message 的 Properties 中（不是我们常用的 Payload 中），所以需要我们单独去取：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 都需要转换，所以直接使用 Message 类型接收，就能收到 properties 数据 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">RabbitListener</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* ... */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> consumer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Message message) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    message.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getBody</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(); 	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 返回 byte[] */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    message.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessageProperties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* MessageProperties */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<ul>
+<li>
+<p><code>byte[]</code> 中如果原来是字符串，则可以直接用字符串构造函数构造；</p>
+<p>如果是 自定义的对象，并且使用了 <code>Jackson2JsonMessageConverter</code>，直接用配套的 <code>ObjectMapper</code> 解析就行；</p>
+</li>
+<li>
+<p><code>MessageProperties.getMessageId()</code> 就能获取其中的 <code>message-id</code> 属性（如果有）；</p>
+</li>
+</ul>
+<p>缺点：</p>
+<ul>
+<li>
+<p>业务逻辑嵌入和耦合。给业务引入了原本不需要的逻辑，造成耦合；</p>
+</li>
+<li>
+<p>数据库写影响原本业务性能；</p>
+</li>
+</ul>
+<h3 id="242-业务逻辑本身判断">2.4.2 业务逻辑本身判断</h3>
+<p>上面的方法虽然通用，但是是侵入式的解决方案。如果业务逻辑允许，我们可以根据原有的业务逻辑判断这次消息是否被处理过。</p>
+<blockquote>
+<p>相当于做了非幂等业务的保护流程。</p>
+<p>例如对于订单业务，如下图，如果在交易服务中的 “标记订单为已支付”，如果用户在支付成功后，“标记订单已支付” 以及完成，正在向 MQ 发送 <code>ACK</code> 时断开连接。此时 MQ 认为消费者未收到。</p>
+<p>如果用户此时发起了退款，交易服务立即更改为退款中，此后 MQ 的连接又恢复了，如果不作处理，则 “已支付” 的状态会覆盖 “退款中” 的状态。</p>
+<img src="data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAwCdASogABoAPt1cp0yopSOiMAgBEBuJYwDCgCHXYMM9SHGWAAAA/ufwTsqanUJYx5y/3zAYyoCHNsoywU0erktMw0sAAAA=" alt="" width="626" height="513" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/fb4cdb2c85ac233ede323a48de0aa1cc67d0221d8a87641a2b885d953541afcb.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAwCdASogABoAPt1cp0yopSOiMAgBEBuJYwDCgCHXYMM9SHGWAAAA/ufwTsqanUJYx5y/3zAYyoCHNsoywU0erktMw0sAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:626/513"><noscript><img src="https://cdn.sjtuxhw.top/images/fb4cdb2c85ac233ede323a48de0aa1cc67d0221d8a87641a2b885d953541afcb.webp" alt="" width="626" height="513" loading="lazy"></noscript>
+<p>这种情况除了使用 Message ID 的方法，还可以直接检查 “标记订单已支付” 之前的订单状态，毕竟根据业务逻辑，只有未支付的订单才会需要标记成已支付：</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABwAwCdASogAA8APt1apkyopSOiMAgBEBuJQBOgBDmdcwA0jmAA/u3jMw7hpMcSFB45UMFIcQyBzcRQTOkAAA==" alt="" width="1097" height="515" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c13194c10676167cd6a0da58b6b32ed9ed40c3ed21c19f114f99b81f1bd27bf6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABwAwCdASogAA8APt1apkyopSOiMAgBEBuJQBOgBDmdcwA0jmAA/u3jMw7hpMcSFB45UMFIcQyBzcRQTOkAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1097/515"><noscript><img src="https://cdn.sjtuxhw.top/images/c13194c10676167cd6a0da58b6b32ed9ed40c3ed21c19f114f99b81f1bd27bf6.webp" alt="" width="1097" height="515" loading="lazy"></noscript>
+</blockquote>
+<p>总结一下：</p>
+<p>如何保证支付服务与交易服务之间的订单状态一致性？</p>
+<ul>
+<li>
+<p>首先，支付服务会正在用户支付成功以后利用 MQ 消息通知交易服务，完成订单状态同步；</p>
+</li>
+<li>
+<p>其次，为了保证 MQ 消息的可靠性，我们采用了发送者确认机制、消费者确认、消费者失败重试等策略，确保消息投递和处理的可靠性。同时也开启了 MQ 的持久化，避免因服务宕机导致消息丢失；</p>
+<blockquote>
+<p>保证消费者至少消费一次。</p>
+</blockquote>
+</li>
+<li>
+<p>最后，我们还在交易服务更新订单状态时做了业务幂等判断，避免因消息重复消费导致订单状态异常。</p>
+</li>
+</ul>
+<p>上面的策略已经比较完善了，但是还是可能存在问题：我们的机制没有问题，但是网络原因，MQ 和消费者间真的一直都没办法建立连接，能否有个兜底机制，至少确保关键的业务（例如支付）数据一致性？</p>
+<h2 id="25-延迟任务和延迟消息">2.5 延迟任务和延迟消息</h2>
+<p>延迟任务是消息一致性的一种兜底方案。</p>
+<p>延迟消息：<strong>发送者发送消息时指定一个时间，消费者不会立刻收到消息，而是在指定时间之后才收到消息。</strong></p>
+<p>以下单举例：</p>
+<img src="data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQBACdASogABEAPt1kq0+opaOiKAqpEBuJZQAALnRc6Uud8Q+99UmuAAD+9NLDZg6obL6TB4vZGP7IAoQ9+aeWuEM5pHL4YouoAA==" alt="" width="949" height="505" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d468d7d1e1da2389ba9da89bbcb629f065dd0b2a38012b434a41a877919851c4.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQBACdASogABEAPt1kq0+opaOiKAqpEBuJZQAALnRc6Uud8Q+99UmuAAD+9NLDZg6obL6TB4vZGP7IAoQ9+aeWuEM5pHL4YouoAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:949/505"><noscript><img src="https://cdn.sjtuxhw.top/images/d468d7d1e1da2389ba9da89bbcb629f065dd0b2a38012b434a41a877919851c4.webp" alt="" width="949" height="505" loading="lazy"></noscript>
+<p>假设交易服务和支付服务间暂时一直无法连接，是否有机制确保二者间的消息一致？</p>
+<p>我们可以引入超时时间的概念，一段时间后，再次向支付服务查询如果成功就改变状态；如果失败则取消。</p>
+<p>在 Rabbit MQ 中可以借助插件来完成延迟任务（默认不支持）。</p>
+<h3 id="251-死信交换机dead-letter">2.5.1 死信交换机（dead-letter）</h3>
+<p>当一个队列中的消息满足下列情况之一时，就会成为死信（dead letter）：</p>
+<ul>
+<li>消费者使用 <code>REJECT</code> 或 <code>NACK</code> 声明消费失败并且消息的 <code>requeue</code> 参数设置为 <code>false</code> / 使用失败重试机制的 Message Recoverer 是 <code>RejectAndDontRequeueRecoverer</code>；</li>
+<li>消息是一个过期消息（达到了队列或消息本身设置的过期时间），超时无人消费；</li>
+<li>要投递的队列消息堆积满了，最早的消息可能成为死信；</li>
+</ul>
+<p>我们可以在声明交换机时，给定一个属性 <code>dead-letter-exchange</code>，并且与某个队列绑定，那么该队列中的死信就会自动投递到这个交换机中；</p>
+<p>我们可以利用死信交换机的 “超时” 特性，实现延时任务：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAwCdASogAAcAPt1iqUyopiQiMAgBEBuJZQDKAGlfYti3O2jOAAD+/b4K5CDWyCOxgXpm2Bec1ngA" alt="" width="1348" height="289" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0e91dbd6ceb7b921e281572e015ab9f2bd945043b5b482b79bc1ab2515179728.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAwCdASogAAcAPt1iqUyopiQiMAgBEBuJZQDKAGlfYti3O2jOAAD+/b4K5CDWyCOxgXpm2Bec1ngA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1348/289"><noscript><img src="https://cdn.sjtuxhw.top/images/0e91dbd6ceb7b921e281572e015ab9f2bd945043b5b482b79bc1ab2515179728.webp" alt="" width="1348" height="289" loading="lazy"></noscript>
+<p>我们可以对某个队列声明死信交换机，直接使用 <code>QueueBuilder</code> 的方式定义：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">QueueBuilder</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">durable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">queue name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">deadLetterExchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">dlx exchange name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span></code></pre>
+<p>最后，我们还有在发送消息时还需要指定消息的过期时间，确保最终以规定时间进入死信交换机：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">rabbitTemplate.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">convertAndSend</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">normal direct</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">key</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">object</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">post process</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+<p>在最后一个参数中，传入一个 <code>MessagePostProcessor</code> 函数接口的实现，即可在 object 转换为 <code>Message</code> 对象后再进行处理，以设置超时时间。因为**超时时间也位于 Message 的 Properties 中**：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> MessagePostProcessor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Message </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">postProccessMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Message </span><span style="color:#702C00;--shiki-dark:#FFB757">message</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">throws</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> AmqpException {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        message.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessageProperties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setExpiration</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"10000"</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> /* 字符串表示的 ms */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 也可以换成 lambda 表达式 */</span></span></code></pre>
+<h3 id="252-rabbit-mq-延时任务插件">2.5.2 Rabbit MQ 延时任务插件</h3>
+<p>需要在 <code>mq-plugins/_data</code> 中加入插件，并且配置 <code>enabled_plugins</code> 文件，加入 <code>rabbitmq_delayed_message_exchange</code> 即可；</p>
+<p>然后，我们需要设置某个交换机的属性为 <code>delayed</code>：</p>
+<ul>
+<li>如果使用 Bean 配置，那么就用 <code>ExchangeBuilder</code> 添加 <code>delayed()</code> 方法；</li>
+<li>如果使用 <code>@RabbitListener(bindings)</code> 的配置，就在 <code>@Exchange</code> 中加入 <code>delayed = "true"</code>；</li>
+</ul>
+<p>最后给要发送的消息指定 properties <code>x-delay</code>，同样使用 post processor，此时对 Message Properties 调用 <code>setDelay(&#x3C;ms>)</code> （不是 <code>setExpiration</code>）即可；</p>
+<blockquote>
+<p>注意：无论是延时消息，还是死信的生成，其计时依赖 CPU 时钟，所以是 CPU 密集型任务。</p>
+<p>如果超时时间 / 过期时间设置过长，都会导致需要计时的消息大量积压，影响 MQ 性能。</p>
+<p><strong>所以无论是死信交换机中的过期时间，还是延时任务的延时时间，都不宜设置过长。</strong></p>
+</blockquote></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="21iFjn" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-384f8218-4b5e-4530-862e-4bffaf397238&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

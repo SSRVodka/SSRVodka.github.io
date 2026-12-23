@@ -1,0 +1,681 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="比较文档、图、向量和时序数据库的存储模型与适用场景"><meta property="article:published_time" content="2026-08-03T08:29:46.088Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/nosql-databases/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="NoSQL Databases · SSRVodka's Blog"><meta property="og:description" content="比较文档、图、向量和时序数据库的存储模型与适用场景"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/nosql-databases/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"NoSQL Databases","headline":"NoSQL Databases","description":"比较文档、图、向量和时序数据库的存储模型与适用场景","url":"https://blog.sjtuxhw.top/knowledge/tools/nosql-databases/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.088Z"}</script><title>NoSQL Databases · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.088Z">Aug 3, 2026</time></div><h1>NoSQL Databases</h1><p class="page-intro">比较文档、图、向量和时序数据库的存储模型与适用场景</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/NoSQL/">NoSQL</a></li><li><a href="/tags/Database/">Database</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/NoSQL</p><ol><li><a href="/knowledge/tools/nosql-databases/" aria-current="page">NoSQL Databases</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FNoSQL">NoSQL</a> / NoSQL Databases</nav><div class="prose"><h1 id="nosql">NoSQL</h1>
+<p>[TOC]</p>
+<h1 id="1-concepts">1. Concepts</h1>
+<p>为什么需要 Not-Only SQL？</p>
+<ul>
+<li>
+<p>数据量太大；</p>
+<blockquote>
+<p>MySQL 不是可以分区吗？</p>
+<p>Partition 不能解决问题。超过 10 M 条数据后性能不佳；</p>
+<p>如果拆表，不容易保存数据一致性；</p>
+</blockquote>
+</li>
+<li>
+<p>非结构化数据难以存放在 SQL 中。尤其是基于文档（document）、基于图（graph）、基于文本的；</p>
+</li>
+<li>
+<p>关系型数据库在大量数据存储和处理过程中存在劣势：</p>
+<ul>
+<li>支持的数据大小级别 GB；</li>
+<li>通常难以应对没有预先定义的 schema 的情况；</li>
+<li>难以 scaling，scaling 不是线性的；</li>
+</ul>
+</li>
+</ul>
+<p>虽然 NoSQL 能保证大量非结构化数据的存储性能，但规范上来说不需要保证 ACID 事务特性（可能仅有最终一致性等 Weak Consistency Model）。</p>
+<h1 id="2-mongodb">2. MongoDB</h1>
+<p>一个基于文档的（document-based）数据库。有几个概念：</p>
+<ul>
+<li>
+<p>document：文档，通常以非结构化的文本或二进制信息组成，相当于一条数据记录；</p>
+</li>
+<li>
+<p>collection：一组文档的集合，相当于关系型数据库的表，但是是 schema-free 的形式；</p>
+<ul>
+<li>
+<p>在同一个 collection 中多个 document 有默认拥有特殊键 <code>_id</code> 在 collection 中的唯一属性；</p>
+<blockquote>
+<p>因为是 schema-free 的，所以没有 “主键” 的说法。</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>database：由多个 collections 组成的数据结构。每个 database 可以有独立的权限、可以存放在不同物理介质上；</p>
+</li>
+</ul>
+<h2 id="21-definitions">2.1 Definitions</h2>
+<h3 id="document">Document</h3>
+<p>一个 simple document 可以包括一个或多个键值对（类似 JSON），但**不以** MySQL 中的 Blob 相同方式存储。</p>
+<ul>
+<li>
+<p>注意 MongoDB 的 type-sensitive 和 case-sensitive 的；</p>
+</li>
+<li>
+<p>Key 在同一个 document 中不允许重复；</p>
+</li>
+<li>
+<p>Key 中不能包括 <code>'\0'</code>；</p>
+</li>
+<li>
+<p><code>.</code>、<code> </code>(space) 开头的字符只能用在一些特殊属性中；</p>
+</li>
+<li>
+<p><code>_</code> 开头的字符表示应该是保留字；</p>
+</li>
+</ul>
+<p>注意，我们也不能只用一个 collection，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "name"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : </span><span style="color:#032563;--shiki-dark:#ADDCFF">"John Doe"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "address"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        "street"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : </span><span style="color:#032563;--shiki-dark:#ADDCFF">"123 Park Street"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        "city"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Anytown"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        "state"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : </span><span style="color:#032563;--shiki-dark:#ADDCFF">"NY"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "order"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: [</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "orderId"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "orderItems"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: [{</span><span style="color:#6E011A;--shiki-light-font-style:italic;--shiki-dark:#FFB1AF;--shiki-dark-font-style:italic">...</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">}]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>有几个问题：</p>
+<ul>
+<li>这是不易于维护的，尤其是在一个 collection 中出现很多 nested document；</li>
+<li>性能原因：通常情况下，解析一个 nested list of types 比解析 a list of collections 要慢；</li>
+<li>管理同类数据更能利用 data  locality，并且更容易创建索引；</li>
+</ul>
+<h3 id="collection">Collection</h3>
+<p>命名规范：</p>
+<ul>
+<li>collection name 不能为空；</li>
+<li>不能用以 <code>system</code> 开头的名称；</li>
+<li>用户创建的 collections 不能使用 reserved characters；</li>
+</ul>
+<p>使用 sub-collections：</p>
+<ul>
+<li>使用 <code>.</code> 来在组织层面 subcollections，例如 <code>blog.authors</code> 和 <code>blog.posts</code>，它们和 <code>blog</code> 没有关系，甚至 <code>blog</code> 可以不存在；</li>
+</ul>
+<h3 id="database">Database</h3>
+<p>有个实践经验和建议：建议将单个应用的数据都放在一个 database 中；</p>
+<p>有几个保留数据库：</p>
+<ul>
+<li><code>admin</code>: This is the “root” database, in terms of authentication.</li>
+<li><code>local</code>: This database will never be replicated and can be used to store any collections that should be local to a single server.</li>
+<li><code>config</code>: When Mongo is being used in a sharded setup, the config database is used internally to store information about the shards.</li>
+</ul>
+<h2 id="22-cli-usage">2.2 CLI usage</h2>
+<h3 id="221-commands--crud">2.2.1 Commands &#x26; CRUD</h3>
+<ul>
+<li><code>use &#x3C;database></code>：使用指定 database（不使用的话，下面的 <code>&#x3C;collection></code> 前面都要加上 <code>&#x3C;database>.</code> 的前缀）；</li>
+</ul>
+<p>插入（增）：</p>
+<ul>
+<li><code>&#x3C;collection>.insertOne(Object)</code>;</li>
+<li><code>&#x3C;collection>.insertMany([Object...])</code>；</li>
+</ul>
+<p>查询（查）：</p>
+<ul>
+<li>
+<p><code>&#x3C;collection>.find()</code>：Find All；</p>
+</li>
+<li>
+<p><code>&#x3C;collection>.find({"specKey": "specVal"[, ...]})</code>：指定键查找；</p>
+</li>
+<li>
+<p>Query Operators：<code>&#x3C;collection>.find({"specKey": {&#x3C;op>: &#x3C;val>}[, ...]})</code></p>
+<blockquote>
+<p>从现在开始，键中带有 <code>$</code> 的，在 MongoDB 中被称为 operator，或者算子；</p>
+</blockquote>
+<ul>
+<li>
+<p><code>in</code>：例如 <code>db.movies.find( { rated: { $in: [ "PG", "PG-13" ] } } )</code>；</p>
+</li>
+<li>
+<p>比较操作符：例如 <code>ies.find( { countries: "Mexico", "imdb.rating": { $gte: 7 } } )</code>;</p>
+</li>
+<li>
+<p><code>and / or</code>：例如</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">db.movies.find(</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">  year:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 2010,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  $or</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">{</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "awards.wins":</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $gte</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 5</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span><span style="color:#032563;--shiki-dark:#ADDCFF"> },</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#032563;--shiki-dark:#ADDCFF"> genres:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "Drama"</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">} )</span></span></code></pre>
+</li>
+</ul>
+<p>此后称这样的第一个参数为 <code>filterObject</code>；</p>
+</li>
+</ul>
+<p>更新（改）：</p>
+<ul>
+<li>
+<p><code>&#x3C;collection>.updateOne(&#x3C;filterObject>, &#x3C;ops>)</code>，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">db.movies.updateOne(</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 单一筛选条件</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    { </span><span style="color:#702C00;--shiki-dark:#FFB757">title:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "Twilight"</span><span style="color:#032563;--shiki-dark:#ADDCFF"> },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 格式：&#x3C;update op>: {&#x3C;specKey>: &#x3C;newVal>[, ...]}</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    $set</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    	plot:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "A teenage girl risks everything–including her life–when she falls in love with a vampire."</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # $currentDate 表示 “设置为当前日期” 的指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    $currentDate</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#032563;--shiki-dark:#ADDCFF"> lastUpdated:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> true</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">})</span></span></code></pre>
+</li>
+<li>
+<p><code>&#x3C;collection>.updateMany(&#x3C;filterObject>, &#x3C;ops>)</code>，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">db.listingsAndReviews.updateMany(</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 多数据筛选条件（可以使用比较/逻辑 operators）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    { </span><span style="color:#702C00;--shiki-dark:#FFB757">security_deposit:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $lt</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 100</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span><span style="color:#032563;--shiki-dark:#ADDCFF"> },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 格式同 updateOne</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    	$set</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#032563;--shiki-dark:#ADDCFF"> security_deposit:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 100,</span><span style="color:#032563;--shiki-dark:#ADDCFF"> minimum_nights:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+</li>
+<li>
+<p><code>&#x3C;collection>.replaceOne(filterObject, newObject)</code>；</p>
+</li>
+</ul>
+<p>删除（删）：</p>
+<ul>
+<li><code>&#x3C;collection>.deleteMany({})</code>：Delete All；</li>
+<li><code>&#x3C;collection>.deleteMany(filterObject)</code>：Delete Specific（one or more）；</li>
+</ul>
+<h3 id="222-aggregation-pipelines">2.2.2 Aggregation Pipelines</h3>
+<p>有点像 Shell 的管道流。可以指定多个 stages，general syntax 如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">collection</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.aggregate([</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  { </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">$stage1</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> },</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  { </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">$stage2</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> },</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  ...</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">])</span></span></code></pre>
+<p>举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">db.movies.aggregate([</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# project 投影操作符</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 表示向下一阶段传递的 document 只保留 genres, imdb, title 属性</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	{ $project</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {_id:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 0,</span><span style="color:#032563;--shiki-dark:#ADDCFF"> genres:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 1,</span><span style="color:#032563;--shiki-dark:#ADDCFF"> imdb:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 1,</span><span style="color:#032563;--shiki-dark:#ADDCFF"> title:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span><span style="color:#032563;--shiki-dark:#ADDCFF">}</span><span style="color:#032563;--shiki-dark:#ADDCFF"> },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# unwind 展开（笛卡尔积）操作符</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 表示对每一个 document 展开 genres 属性的所有取值（其他属性不变，取全所有 genres）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	{ $unwind</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        path:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">$genres</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ,</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        includeArrayIndex:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'string',</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        preserveNullAndEmptyArrays:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> true</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    } },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # group 分组操作符</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 表示以 genres 分组，并且将作为 _id 属性，其他属性只有 averageGenreRating，由此构成新的 document</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 其中 averageGenreRating 使用 avg 取平均操作符，对 imdb.rating 分组取平均</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    { $group</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    	{ </span><span style="color:#702C00;--shiki-dark:#FFB757">_id:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">$genres</span><span style="color:#032563;--shiki-dark:#ADDCFF">",</span><span style="color:#032563;--shiki-dark:#ADDCFF">  averageGenreRating:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $avg</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">$imdb</span><span style="color:#032563;--shiki-dark:#ADDCFF">.rating"</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # sort 排序操作符</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 表示按 averageGenreRating 降序排序</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	{ $sort</span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> {</span><span style="color:#032563;--shiki-dark:#ADDCFF"> averageGenreRating:</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -1</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">])</span></span></code></pre>
+<h2 id="23-indexing">2.3 Indexing</h2>
+<p>MongoDB 这类 NoSQL 如何建立索引？</p>
+<ul>
+<li>
+<p>Normal Index：一般索引可以直接用 CLI <code>&#x3C;collection>.createIndex(boolFilterObject)</code> 来建立；</p>
+<ul>
+<li>
+<p>注意 <code>boolFilterObject</code> 用 0/1 标识是否索引，-1/1 表示是反序还是顺序；</p>
+</li>
+<li>
+<p>这样查询时同样使用 leftmost 来索引。注意设置索引时的考量（类似关系型数据库）；</p>
+</li>
+<li>
+<p>但是没有 static schema 怎么办？</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Geospatial Indexing：地理索引（使用指定的 “坐标” 索引），会利用类似 R-Tree 的数据结构来计算不同 document 的指定属性中的点的具体情况（如距离）来索引；</p>
+<ul>
+<li>
+<p>能加速查找离指定数据最近的 N 个 document；</p>
+</li>
+<li>
+<p>默认欧式坐标（flat plane）；</p>
+</li>
+<li>
+<p>CLI 创建方法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">collection</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.createIndex(</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 这里表示用指定的 field 做 2d 坐标的 Geospatial Indexing</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    { </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#702C00;--shiki-dark:#FFB757">location</span><span style="color:#032563;--shiki-dark:#ADDCFF"> fiel</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">d</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#032563;--shiki-dark:#ADDCFF">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "2d"</span><span style="color:#032563;--shiki-dark:#ADDCFF"> },</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 表示指定精度比较精度（按位衡量）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    { </span><span style="color:#702C00;--shiki-dark:#FFB757">bits:</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#032563;--shiki-dark:#ADDCFF">bit</span><span style="color:#032563;--shiki-dark:#ADDCFF"> precisio</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">n</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#032563;--shiki-dark:#ADDCFF"> }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+</li>
+<li>
+<p>搜索使用方法：<code>{&#x3C;specGeoKey>: { '$near'/'$nearSphere': &#x3C;Point>, '$maxDistance': &#x3C;number> }}</code>；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="24-mongodb-with-spring-boot">2.4 MongoDB with Spring Boot</h2>
+<p>总结一下目前为止遇到的算子：</p>
+<ul>
+<li><code>$or / $and / $not / $gt / $gte / ...</code>：逻辑和比较运算；</li>
+<li><code>$set</code>：更新时设置指令；</li>
+<li><code>$currentDate</code>：设置为当前日期指令；</li>
+<li><code>$project / $unwind / $group / $sort</code>：投影、笛卡尔积、分组、排序指令（通常用于 aggregation）；</li>
+<li><code>$near / $nearSphere / $maxDistance</code>：Geospartial 相关指令；</li>
+</ul>
+<p>这些算子可以直接在 Spring Boot <code>@Query</code> 中使用。</p>
+<h3 id="241-model--repository">2.4.1 Model &#x26; Repository</h3>
+<p>定义一个 Model 可以使用注解 <code>@Document(collection = "&#x3C;collectionName>")</code>；</p>
+<p>其中另外一个最常用的注解就是 <code>@Id</code>，表示将作为 <code>_id</code> 键的值。因此不会允许重复。</p>
+<p>定义一个 Repository 需要继承于 <code>MongoRepository&#x3C;ModelClass, IdClass></code>；</p>
+<p>使用 <code>@Query()</code> 来进行查询，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// fields 表示要取出 document 的属性。没有指定的 fields 如果出现在返回值中，那么会是 null</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// value 表示查询语句，就是我们上面介绍的 CLI usage</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Query</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"{ 'firstName' : ?0, 'lastName' : ?1}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">fields</span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"{ 'firstName' : 1, 'lastName' : 1}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">List</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Personprops</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> findByFirstNameAndLastName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String firstname, String lastname);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Query</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"{'properties' : {'$nearSphere' : ?0, '$maxDistance' : ?1}}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">List</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Personprops</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> findByPropertiesRange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Point location, </span><span style="color:#A0111F;--shiki-dark:#FF9492">double</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> distance);</span></span></code></pre>
+<p>使用 <code>@Update()</code> 进行修改，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"></span></code></pre>
+<p>记得配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	data</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		mongodb</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			uri</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">mongodb://...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			database</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span></code></pre>
+<h2 id="25-sharding">2.5 Sharding</h2>
+<h3 id="251-reasons">2.5.1 Reasons</h3>
+<p>考虑一种情况，当 MongoDB 的数据量很大的时候，我们需要将数据切片，并 scale out 到不同集群上去。</p>
+<p>除此以外，还有哪些情况需要切片？</p>
+<ul>
+<li>单机磁盘空间不够用：当前机器的存储空间即将耗尽；</li>
+<li>I/O 不够用：当前用户数很大，我们需要将写操作分散到多台物理节点上以加速（上锁还是需要上锁的，只不过多个机器 Disk I/O 够用一些）；</li>
+<li>Memory 不够用：想把更多数据放在 memory 中；</li>
+</ul>
+<p>这个将数据切片（把一个 Collection 中的 Documents 拆成多个 Chunks 负载在不同物理节点上）的动作在 MongoDB 中被称为 “Sharding”；</p>
+<img src="data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwBACdASogABUAPslYoUynpaMit/qoAPAZCWMArC+OgczqyqjzgjibCmoyl+LAJHgA/vYJaxz7P+sXj61Je6JDmSgwDBGg3EyII7l0PYHMrOQouZu0bfmQxjV72dXQUpkvwpWmAAA=" alt="" width="544" height="355" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/805a7575897eea1970524304ef723b7408d0cc33be11de37e5fc1fa84103e2a5.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwBACdASogABUAPslYoUynpaMit/qoAPAZCWMArC+OgczqyqjzgjibCmoyl+LAJHgA/vYJaxz7P+sXj61Je6JDmSgwDBGg3EyII7l0PYHMrOQouZu0bfmQxjV72dXQUpkvwpWmAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:544/355"><noscript><img src="https://cdn.sjtuxhw.top/images/805a7575897eea1970524304ef723b7408d0cc33be11de37e5fc1fa84103e2a5.webp" alt="" width="544" height="355" loading="lazy"></noscript>
+<h3 id="252-shard--chunks">2.5.2 Shard &#x26; Chunks</h3>
+<p>MongoDB Sharding 非常类似 MySQL 的 Partition 机制。但二者有区别：</p>
+<ul>
+<li>MySQL Partition 针对表进行，需要手动指定分区；</li>
+<li>MongoDB Sharding 针对 Collection 进行，不受用户指定自动进行，因此又称 Autosharding；</li>
+</ul>
+<p>它们二者的 Chuck/Partition 具体存在集群的哪里，都对用户透明。</p>
+<p>例如在 MongoDB 中，多个 chunks 的查找工作是由 router 决定的，它会记住每个 chunk 存在集群的位置。</p>
+<p>除了 router，MongoDB 还会为每个 shard server 分配合理数量的 chunks，确保每两个 shard server 存放 chunks 数量相差不超过 2（可以配置、可以关闭）。</p>
+<blockquote>
+<p>为什么有些时候需要关闭？考虑数据的热点程度不一样，有些热点数据可能占用大小较小，但访问次数远高于其他数据，因此为了 CPU / Memory 负载均衡，这种情况下如果只是用 chunk 数量来决定分配显然是不合适的；</p>
+</blockquote>
+<p>Shard Mechanism 如下：</p>
+<img src="data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQBACdASogABYAPt1kpk4opaMiMBgIARAbiWcAAC50oqmiOix6uO7QAAD+8cvCUOF1DDZjyS9r6sp/yPrNo9MDt9GqLp9rp0qKkrgA" alt="" width="940" height="642" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6591045d77e28fd10fcd2c05b08fd385579fc9f6db71cc826251b77d6aea7478.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQBACdASogABYAPt1kpk4opaMiMBgIARAbiWcAAC50oqmiOix6uO7QAAD+8cvCUOF1DDZjyS9r6sp/yPrNo9MDt9GqLp9rp0qKkrgA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:940/642"><noscript><img src="https://cdn.sjtuxhw.top/images/6591045d77e28fd10fcd2c05b08fd385579fc9f6db71cc826251b77d6aea7478.webp" alt="" width="940" height="642" loading="lazy"></noscript>
+<p>主要关注 MongoDB 何时 split、sharding chunk 存放的位置，等等。</p>
+<p>实际上当 MongoDB 插入一个数据后，生成的 <code>_id</code> 并不是自增键，而是类似 Java GUID 一样的随机标识数。</p>
+<h1 id="3-neo4j">3. Neo4J</h1>
+<h2 id="31-definitions">3.1 Definitions</h2>
+<p>一种图数据库，专门用来存储图（graph）数据结构。在这种需求下，使用传统的关系型数据库、基于文档的 NoSQL（例如 MongoDB）可能不再胜任。</p>
+<blockquote>
+<p>例如，一个存在用户、订单、订单项、产品信息 4 个表的关系型数据库，如果想要找用户买过的产品详细信息 / 产品被哪些用户买过（查看实体 User 和实体 Product 间的相互关系），则至少需要进行 3 次 JOIN 操作。如果这种查询比较常见的话，性能问题就无法被忽视了。</p>
+<p>再比如，如果想要存放两个人的 follow 关系。将用户信息、follow 信息放在两个表中，follow 信息记录 persion ID 和 friend ID（为了方便查找存在一倍数据冗余），</p>
+<ul>
+<li>那么查找某人的好友，至少需要 2 次 JOIN 操作（先查用户的所有 Friend IDs，然后找这些 Friend IDs 对应的用户）；</li>
+<li>查找谁的好友是某人，同样至少需要 2 次 JOIN 操作（先查 follow 表中的所有 Friend ID 是指定用户的 Person IDs，再找这些 IDs 对应的用户）；</li>
+<li>查找好友的好友？那至少需要 3 次 JOIN 操作！找 N 轮好友的好友就要 N+1 次 JOIN 操作，这在频繁查询的场景下是不可接受的（JOIN 笛卡尔积再操作，两个表很大时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>M</mi><mo>×</mo><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(M\times N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">)</span></span></span></span> 不可接受）；</li>
+</ul>
+<p>因此我们说 “关系型数据库中缺少表示相互关系的手段”。</p>
+<p>那我们之前的基于文档的 NoSQL （MongoDB）能否解决问题？</p>
+<p>我们以第一个例子为例，在 MongoDB 中可以有两种设计方法：一种，用户和订单、订单项全部嵌套在一起，放在一个 Document 中；另外一种用户和订单分开。这时如果要找用户购买的产品信息，就不需要 JOIN 了！</p>
+<p>看起来这两种方法都成功解决了 JOIN 问题？那我如果想看产品被哪些用户买过呢？问题就又出现了！这次问题比关系型数据库还要难以解决（扫描全部用户的）。</p>
+<p>那第二个例子呢？我们将朋友作为 ID 数组存储，会遇到相似的问题。找朋友关系变快了，但朋友的朋友还是很慢。</p>
+<p>我们认识到，如果业务逻辑需要频繁使用实体间的相互关系时，无论是关系型数据库，还是基于文档的 NoSQL 都没法高效地解决问题。</p>
+<p>因此人们提出了图数据库。</p>
+</blockquote>
+<p>图数据结构主要存放一组结点和边（vertices &#x26; edges）：</p>
+<ul>
+<li>
+<p>一个结点类就是面向对象设计中的 实体类（entity），它可以存放多种属性，结点可以基于这个类在图上存在多个实例。</p>
+</li>
+<li>
+<p>每个结点间可以有各种有向边的关系，每条边可以用 Label 标识。</p>
+<blockquote>
+<p>这种标识方式被称为 “Labeled Property Graph”；</p>
+</blockquote>
+</li>
+</ul>
+<p>图数据库主要是对事务操作进行了优化，能保证事务完整性（fully ACID compliant）。</p>
+<p>它的架构一般可以分为 underlying storage 和 processing engine 两个部分。其中处理引擎类似 MySQL 的 QueryPlan，underlying storage 则是指令执行系统和文件管理系统；</p>
+<h2 id="32-data-model">3.2 Data Model</h2>
+<p>以 Neo4J 为例，一个图的表示、查询、修改方法都可以使用 Cypher 语言（内置）描述。</p>
+<img src="data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQBACdASogABQAPt1io00opiMiMBgMARAbiWUAuKg0XlKetTF+ExXm0eGNChH5QAD+9wh8BDYDygowLX7tkLLpP4eZIMzF1CU5BrmqIl1nc3WgoIkecxBl+Qwa32GAAAA=" alt="" width="409" height="261" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/9bac6904875fe90b087d2b03c8abd3cb2df8efb4fef6bf28aefd9b6e1fd118aa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQBACdASogABQAPt1io00opiMiMBgMARAbiWUAuKg0XlKetTF+ExXm0eGNChH5QAD+9wh8BDYDygowLX7tkLLpP4eZIMzF1CU5BrmqIl1nc3WgoIkecxBl+Qwa32GAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:409/261"><noscript><img src="https://cdn.sjtuxhw.top/images/9bac6904875fe90b087d2b03c8abd3cb2df8efb4fef6bf28aefd9b6e1fd118aa.webp" alt="" width="409" height="261" loading="lazy"></noscript>
+<p>例如上图可以被表示为：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cypher"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">(emil:Person </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'Emil'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#023B95;--shiki-dark:#91CBFF">&#x3C;-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(jim:Person </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'Jim'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ian:Person </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'Ian'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(emil) </span></span></code></pre>
+<ul>
+<li>结点声明方式：<code>(&#x3C;node-name>: &#x3C;class> {props})</code>（第二次使用时直接 <code>(&#x3C;node-name>)</code> 即可）；</li>
+<li>边声明方式：<code>&#x3C;-[:&#x3C;edge-label>]-</code> 或 <code>-[:&#x3C;edge-lable>]-></code> 或 <code>&#x3C;-[:&#x3C;edge-label>]-></code>（在查找时，如果两边都可以，则不加箭头）；</li>
+</ul>
+<p>查询方法以 <code>MATCH</code> 举例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cypher"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 这就是按照图来描述匹配的规则</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">MATCH</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (a:Person)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(b: )</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(c), (a)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(c) </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> a.name </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'Jim'</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RETURN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> b, c</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 还可以匹配 nodes 属性、改名</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">MATCH</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (a: Persion </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "Jim"</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RETURN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> a.born </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> birthYear</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 可以选择关系匹配</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">MATCH</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (:Person </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'Anna'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">r</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> WHERE r.since &#x3C; 2020</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(friend:Person)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RETURN</span><span style="color:#023B95;--shiki-dark:#91CBFF"> count</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(r) </span><span style="color:#A0111F;--shiki-dark:#FF9492">As</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> numberOfFriends</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 可以选中路径</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">MATCH</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (n:Person </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'Anna'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">KNOWS</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#A0111F;--shiki-dark:#FF9492">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">5</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(friend:Person </span><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> n.born </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> friend.born)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RETURN</span><span style="color:#A0111F;--shiki-dark:#FF9492"> DISTINCT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> friend.name </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> olderConnections</span></span></code></pre>
+<p>我们详细阐述一下 “选中路径” 的含义。比如一个机房的数据模型：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAwCdASogAAwAPt1cp0yopSOiMAgBEBuJaQAAetSTGdAgAP7w0WT+BhizzsdfbpEHN6AA" alt="" width="1140" height="434" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ee0f0034ac0cca7da9acd2becfa6bf75183a9e498ae307b3ac011bb8d46132b3.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAwCdASogAAwAPt1cp0yopSOiMAgBEBuJaQAAetSTGdAgAP7w0WT+BhizzsdfbpEHN6AA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1140/434"><noscript><img src="https://cdn.sjtuxhw.top/images/ee0f0034ac0cca7da9acd2becfa6bf75183a9e498ae307b3ac011bb8d46132b3.webp" alt="" width="1140" height="434" loading="lazy"></noscript>
+<p>在图数据库中可以这么建模：</p>
+<img src="data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBQCdASogAB0APt1gqU6opaQiMBgIARAbiWUAzNBpcPlw2ZhyNgwK/7xFgWKvxFPknAD+/N8AvGKajpPtI4kL0pxeE2RjrsHeoeryA4erzGwyx34DWovgvXxF8J7N8c9UFh1zDgAAAA==" alt="" width="712" height="637" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f7a2982bd9ef6ee88422adaf4d0f11fbbdb0aaafeac2e4060d5ebd054b145149.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBQCdASogAB0APt1gqU6opaQiMBgIARAbiWUAzNBpcPlw2ZhyNgwK/7xFgWKvxFPknAD+/N8AvGKajpPtI4kL0pxeE2RjrsHeoeryA4erzGwyx34DWovgvXxF8J7N8c9UFh1zDgAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:712/637"><noscript><img src="https://cdn.sjtuxhw.top/images/f7a2982bd9ef6ee88422adaf4d0f11fbbdb0aaafeac2e4060d5ebd054b145149.webp" alt="" width="712" height="637" loading="lazy"></noscript>
+<p>最后，如果我们想找指定用户 <code>User 3</code> 用到的状态是下线的所有有关的 asset，实际上用一个查询语句就行：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cypher"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 这里表示选中所有资产，关系 hop 长度从 1~5 都可以，不限制关系种类</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">MATCH</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (user:User)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#023B95;--shiki-dark:#91CBFF">*1..5</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(asset:Asset)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> user.name </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'User 3'</span><span style="color:#A0111F;--shiki-dark:#FF9492"> AND</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> asset.status </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'down'</span><span style="color:#A0111F;--shiki-dark:#FF9492"> RETURN</span><span style="color:#A0111F;--shiki-dark:#FF9492"> DISTINCT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> asset</span></span></code></pre>
+<p>如果是在关系型数据库中，我们需要 7 个表、每个表都有外键关系，而且需要分别查找 <code>App / Database / Server / Rack / LB</code> 表，做不知多少次 JOIN 操作，必然有很严重的性能问题。而在这里一条 Cypher 解决！</p>
+<p>再比如，我们做个性化推荐。假设 A 喜欢书 B1，C 既喜欢 B1，又喜欢 B2，因此可以向 A 推荐 B2。也就是说，我们需要找和用户喜欢相同书的其他用户喜欢什么书，把这个书推荐给当前用户。</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACQAwCdASogAAsAPt1ep00opSOiMAgBEBuJZQCzgC0HqBM+ClGAAP7wT1BnsAhYkJ4iVKLmzeOp1vYg/o0yAAAA" alt="" width="618" height="207" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f771992a5235db442051064ae103f6b30358a66ef6f66eb28f61d127d0ea7790.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACQAwCdASogAAsAPt1ep00opSOiMAgBEBuJZQCzgC0HqBM+ClGAAP7wT1BnsAhYkJ4iVKLmzeOp1vYg/o0yAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:618/207"><noscript><img src="https://cdn.sjtuxhw.top/images/f771992a5235db442051064ae103f6b30358a66ef6f66eb28f61d127d0ea7790.webp" alt="" width="618" height="207" loading="lazy"></noscript>
+<p>这个时候我们直接用图数据库描述：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cypher"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">MATCH</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (:Reader </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'Alice'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">LIKES</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(:Book </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">title</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'Dune'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#023B95;--shiki-dark:#91CBFF">&#x3C;-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">LIKES</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(:Reader)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">LIKES</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(books:Book) </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RETURN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> books.title</span></span></code></pre>
+<p>现在我们介绍如何使用 Cypher 创建图：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cypher"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CREATE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (:Actor </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'William Hartnell'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">PERFORMED_IN</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (performance:Performance </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">year</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#023B95;--shiki-dark:#91CBFF">1964</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">PLAYED</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (:Role </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">name</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'The Doctor'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">(performance)</span><span style="color:#023B95;--shiki-dark:#91CBFF">-</span><span style="color:#A0111F;--shiki-dark:#FF9492">[:</span><span style="color:#702C00;--shiki-dark:#FFB757">FOR</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#023B95;--shiki-dark:#91CBFF">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(:Story </span><span style="color:#A0111F;--shiki-dark:#FF9492">{</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">title</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">'The Sensorites'</span><span style="color:#A0111F;--shiki-dark:#FF9492">}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<img src="data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwBACdASogACAAPsFMnkynpCKiN+gA8BgJQBdgBSMmjlFGPd2Ct6GrXi9BEc4bYAAA/u/zZl+vAfRjSPhlPdar5Jz2wubOydjND90zHORG5172UTf2b6GcEAA=" alt="" width="392" height="397" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/57c9782f3e9ebb7f31639e620ffff23bec37cdb9494ce5d9d56599c147d4a68b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwBACdASogACAAPsFMnkynpCKiN+gA8BgJQBdgBSMmjlFGPd2Ct6GrXi9BEc4bYAAA/u/zZl+vAfRjSPhlPdar5Jz2wubOydjND90zHORG5172UTf2b6GcEAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:392/397"><noscript><img src="https://cdn.sjtuxhw.top/images/57c9782f3e9ebb7f31639e620ffff23bec37cdb9494ce5d9d56599c147d4a68b.webp" alt="" width="392" height="397" loading="lazy"></noscript>
+<h2 id="33-build-an-spring-boot-application-with-neo4j">3.3 Build an Spring Boot Application with Neo4J</h2>
+<ul>
+<li>
+<p>引入 <code>spring-boot-starter-data-neo4j</code>；</p>
+</li>
+<li>
+<p>在 Application 入口类加入 <code>@EnableNeo4jRepositories</code>；</p>
+</li>
+<li>
+<p>定义数据模型时，使用 <code>@Node</code> 定义结点，<code>@Id @GeneratedValue</code> 定义主键，<code>@Relationship(type = "TEAMMATE")</code> 定义边（属性类型可以为 集合）和它的 Label；</p>
+</li>
+<li>
+<p>继承于 <code>Neo4jRepository&#x3C;Person, Long></code> 来定义仓库 <code>@Repository</code>，使用 <code>@Query(value = "")</code> 来自定义查询语句；</p>
+</li>
+<li>
+<p>配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	neo4j</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		uri</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">bolt://...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		authentication</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			username</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			password</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span></code></pre>
+</li>
+</ul>
+<h2 id="34-storage-mechanism">3.4 Storage Mechanism</h2>
+<p>使用类似邻接表的方式存储：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAwCdASogAAwAPt1cpkyrpSOiMAgBcBuJaQAAetD/R4AA/vBo4Asj3QfEbWsp0QAAAA==" alt="" width="720" height="269" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/adaccc6e4dd4280102c567506022c5e2be2ec545eb918cb98bbb500c721a9771.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAwCdASogAAwAPt1cpkyrpSOiMAgBcBuJaQAAetD/R4AA/vBo4Asj3QfEbWsp0QAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:720/269"><noscript><img src="https://cdn.sjtuxhw.top/images/adaccc6e4dd4280102c567506022c5e2be2ec545eb918cb98bbb500c721a9771.webp" alt="" width="720" height="269" loading="lazy"></noscript>
+<h1 id="4-log-structured-database">4. Log-Structured Database</h1>
+<p>注意到有些情况下，关系型数据库、基于文档或者图的数据库都没法高效解决 “数据热点和创建时间相关” 的数据的查询操作。例如，如果 MySQL 想要在大量数据情况下查找最近几次插入的数据，这个时候由于表中没有与创建时间相关的信息，因此比较麻烦（按时间分区？如果有其他分区需要呢，例如按用户名？创建子分区得不偿失）。</p>
+<p>这个时候就需要日志结构型数据库（准确地说，是日志型键值存储系统）。</p>
+<p>例如 LSM Tree（适用于写多读少场景，不再赘述）。</p>
+<p>优点：</p>
+<ul>
+<li>大幅度提高插入（修改、删除）性能；</li>
+<li>内存写相当快，并且可以异步刷盘；</li>
+<li>写放大率降低；</li>
+<li>访问新数据更快，适合时序、实时存储；</li>
+<li>数据热度分布和 level 相关；</li>
+</ul>
+<p>缺点：</p>
+<ul>
+<li>牺牲了读性能（一次可能访问多个层）；</li>
+<li>可能出现写性能尖峰（Compaction），并且存在写阻塞；</li>
+<li>即便有 Bloom Filter，对非热点数据的查找可能会逐层叠加造成读性能问题；</li>
+</ul>
+<p>适用场景：</p>
+<ul>
+<li>热点键值数据的快速存储。存放在单机的文件系统中，不考虑分布式；</li>
+<li>如果是很大量的数据（到了需要分布式的场景），因为存在读性能/写性能尖峰，对这种旧数据应该交给 MySQL / MongoDB 等数据库。</li>
+</ul>
+<h4 id="日志结构数据库中的读放大和写放大">日志结构数据库中的读放大和写放大</h4>
+<ul>
+<li>读放大：（如果不使用 Bloom Filter）访问不存在日志结构数据库中的数据，或者 访问一个热度不高、时间比较久的数据时，都会导致 日志结构数据库找穿内存，向下访问多层 SSTable，触发多次 Disk I/O，显著降低查找性能；</li>
+<li>写放大：“写放大” 指每次写都有可能触发日志型数据库的 compaction 机制，而 compaction 时可能会出现级联 compaction、merge 以及日志的垃圾回收，这时会导致写阻塞，出现写时延尖峰；</li>
+<li>补充：“空间放大” 指在日志型数据库不做 compaction、不做 SSTable merge 以及不做 Append-Only Log 的 garbage collection 的前提下，由于 Append-Only 的性质会导致存储数据的日志文件不断增大，最终存储代价远远超过原数据本身；</li>
+</ul>
+<p>Spring Boot 使用方法：</p>
+<ul>
+<li>
+<p>继承于 <code>KVRepository&#x3C;String, Object></code>、注解 <code>@Repository</code>；</p>
+</li>
+<li>
+<p>需要自己实现增删改查的方法，如果引入 <code>RocksDB</code>，则需要初始化：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">PostConstruct</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> // execute after the application starts.</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> initialize</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    RocksDB.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">loadLibrary</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Options</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> options</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Options</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    options.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setCreateIfMissing</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    baseDir </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> File</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"/tmp/rocks"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, FILE_NAME);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Files.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">createDirectories</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(baseDir.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getParentFile</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toPath</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Files.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">createDirectories</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(baseDir.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getAbsoluteFile</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toPath</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        db </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RocksDB.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">open</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(options, baseDir.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getAbsolutePath</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">info</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"RocksDB initialized"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (IOException | RocksDBException </span><span style="color:#702C00;--shiki-dark:#FFB757">e</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">error</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Error initializng RocksDB. Exception: '{}', message: '{}’”, </span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">                      e.getCause(), e.getMessage(), e);</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    }</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">}</span></span></code></pre>
+</li>
+</ul>
+<h1 id="5-htap">5. HTAP</h1>
+<h2 id="51-business-logic">5.1 Business Logic</h2>
+<p>Hybrid Transactional/Analytical Processing，或者说 “混合事务分析处理”，它在正常业务应用的时候，分为两个部分：</p>
+<ul>
+<li>Online Transaction Processing (OLTP)，在线事务处理。类似订单提交的业务；
+<ul>
+<li>需要低延迟、高并发、单次数据量小；</li>
+</ul>
+</li>
+<li>Online Analytical Processing (OLAP)，在线分析处理。类似双十一结束后需要统计消费信息；
+<ul>
+<li>允许高延迟、低并发（做统计的人大部分是内部人员），但需要处理大量数据；</li>
+</ul>
+</li>
+</ul>
+<p>在这两种应用场景下，我们发现 OLTP 适合按行存储数据记录，OLAP 适合按列存储数据记录；</p>
+<p>因此需要看业务逻辑中哪种业务比较多，就用何种存储方法。</p>
+<p>另外，如果行列都存，则需要花费两倍存储空间，会引入空间浪费、数据一致型问题。</p>
+<p>能不能让一种 Database 做行列数据转换，让它既对于 OLTP 友好，又对 OLAP 友好？</p>
+<p>一种思路是进行 Vertical Partition，给 Columns 分组，不同的组可以使用不同数据表示方式（行/列），这种方法在 MySQL 中不计划支持，但是 LSM Tree 可以支持：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAwCdASogAA4APt1ep00opSOiMAgBEBuJaQAAetvz48AA/vCVofvQZCmjzMDunI60liv40/wAAA==" alt="" width="1534" height="682" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b10779cdf772e877b36ee458993c22e3284bea992a4e675f6700fc9e7adabaa6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAQAwCdASogAA4APt1ep00opSOiMAgBEBuJaQAAetvz48AA/vCVofvQZCmjzMDunI60liv40/wAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1534/682"><noscript><img src="https://cdn.sjtuxhw.top/images/b10779cdf772e877b36ee458993c22e3284bea992a4e675f6700fc9e7adabaa6.webp" alt="" width="1534" height="682" loading="lazy"></noscript>
+<p>再回过头看 LSM-Tree 的缺陷，由于写阻塞的存在，实际上对于 OLTP 的业务支持不足。</p>
+<p>由于牺牲了读性能，所以对于 OLAP 的支持也不足。</p>
+<h2 id="52-solutions">5.2 Solutions</h2>
+<p>首先为了解决写阻塞对于 OLTP 的影响，我们可以在数据源和 LSM Tree 间设置收集分发层（Collectors，例如 Apache Flink）；</p>
+<img src="data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAgCdASogAA8APt1ep00opSOiMAgBEBuJaQAAetCIAAD+8M7IlNCSKPMAAA==" alt="" width="1314" height="598" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a21e92c22910215213d1ef94ac4e0b71774458553e5383c8f90faf6218048048.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAgCdASogAA8APt1ep00opSOiMAgBEBuJaQAAetCIAAD+8M7IlNCSKPMAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1314/598"><noscript><img src="https://cdn.sjtuxhw.top/images/a21e92c22910215213d1ef94ac4e0b71774458553e5383c8f90faf6218048048.webp" alt="" width="1314" height="598" loading="lazy"></noscript>
+<p>收集分发层能完成两个作用：</p>
+<ul>
+<li>写阻塞时缓存数据，作为 short path 降低时延；</li>
+<li>定期将缓存的数据持久化到 LSM-Tree 中，相当于为 LSM-Tree 留出写时延的时间；</li>
+<li>采用中心化设计：master 主从备份、向 master 提供 collector 的空间占用、剩余内存情况，进行负载均衡；</li>
+</ul>
+<p>其次，为了解决读性能对于 OLAP 的影响，考虑向 LSM-Tree 中添加列式存储，便于分类压缩、对内存友好。</p>
+<p>总结一下：</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAgCdASogAA4APt1cp0yopSOiMAgBEBuJaQAAfj4AAP7wZcDUjUWVy/t5Lz0J2VW7tvJVEAAAAA==" alt="" width="1110" height="470" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/474f3e5016ca61f1954f8f51b5250f2e4e24a920296864ab3ce2d386fb7b266a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAgCdASogAA4APt1cp0yopSOiMAgBEBuJaQAAfj4AAP7wZcDUjUWVy/t5Lz0J2VW7tvJVEAAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1110/470"><noscript><img src="https://cdn.sjtuxhw.top/images/474f3e5016ca61f1954f8f51b5250f2e4e24a920296864ab3ce2d386fb7b266a.webp" alt="" width="1110" height="470" loading="lazy"></noscript>
+<p>其实在关系型数据库 MySQL、基于文档型的 NoSQL MongoDB 中也有类似的方案确保对于 OLAP 和 OLTP 的良好支持。</p>
+<h1 id="6-vector-database">6. Vector Database</h1>
+<p><a href="https://www.pinecone.io/learn/vector-database/">https://www.pinecone.io/learn/vector-database/</a></p>
+<h2 id="61-basic-concepts">6.1 Basic Concepts</h2>
+<p>Embeddings：对信息特征的数据形式的描述。例如一个 RGB 3 通道图片 <code>224 x 224 x 3</code> 数组被 flatten 后转为一个一维数组，这个一维数据可以是这个图片的 embedding；</p>
+<p>如果是文本信息，我们可以有几种方法来 embedding：</p>
+<ul>
+<li>one hot 编码：所有可能出现的单词各作为一个维度（表示 1w 个单词，向量就 1w 个维度）。好处是正交（单词间独立、没有相似性），坏处是稀疏、占用空间；</li>
+<li>特征描述：使用不同特征作为维度（基向量），描述不同词汇；</li>
+</ul>
+<p>这些可以被 embedding 的信息统称为 Content；</p>
+<p>然后实际使用的方式如下：</p>
+<img src="data:image/webp;base64,UklGRk4BAABXRUJQVlA4WAoAAAAQAAAAHwAACwAAQUxQSLkAAAANuS5E9D80kmPbVm3l45AA+edHz90hh4nrrN3fNQPA3Vq/IiYgzz7njoKOOEpBuq3Tzvh/0gm33HTVRec9nr7GYo7EBnXFICpPwU82G2NiiL+hCDA6DogcMyyOmcSlnY2n5cAUQkIuD0TwUIsgCUcWkkfmMLA0gmK1P0sBra/+jCFsGS3yZ8SdVjqcDcHYIQbet0Tajj9oo2ULMBypfTxr8luw94rStoxN/nZDejzv8U9WYAaNjdGOAgBWUDggbgAAAFAEAJ0BKiAADAA+3WqpTiimpCIwCAEQG4lsAJ0vXIWR1CuWAkJzuzeOKAAA/njA6QUgzqk61M3yXjGhi4IwPz2tjiSz1BM+n/BHCtjNls/t8/lSlyyvhF/6LpjNro+iflxZVNti36G9oeOb24AA" alt="" width="1399" height="537" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6c478827ec47d610177a73d269befd9aab49149f3cf1b53a32532ebe7a5e7139.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4BAABXRUJQVlA4WAoAAAAQAAAAHwAACwAAQUxQSLkAAAANuS5E9D80kmPbVm3l45AA+edHz90hh4nrrN3fNQPA3Vq/IiYgzz7njoKOOEpBuq3Tzvh/0gm33HTVRec9nr7GYo7EBnXFICpPwU82G2NiiL+hCDA6DogcMyyOmcSlnY2n5cAUQkIuD0TwUIsgCUcWkkfmMLA0gmK1P0sBra/+jCFsGS3yZ8SdVjqcDcHYIQbet0Tajj9oo2ULMBypfTxr8luw94rStoxN/nZDejzv8U9WYAaNjdGOAgBWUDggbgAAAFAEAJ0BKiAADAA+3WqpTiimpCIwCAEQG4lsAJ0vXIWR1CuWAkJzuzeOKAAA/njA6QUgzqk61M3yXjGhi4IwPz2tjiSz1BM+n/BHCtjNls/t8/lSlyyvhF/6LpjNro+iflxZVNti36G9oeOb24AA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1399/537"><noscript><img src="https://cdn.sjtuxhw.top/images/6c478827ec47d610177a73d269befd9aab49149f3cf1b53a32532ebe7a5e7139.webp" alt="" width="1399" height="537" loading="lazy"></noscript>
+<p>其中，从 Content 中抽取 embeddings 的过程由 embedding model 完成（它可以是自己预训练出的，也可以是大语言模型等等）。</p>
+<p>输出的向量数据再交给向量数据库存储和查找。</p>
+<p>注意几个点：</p>
+<ul>
+<li>Vector Database 通常是使用 Approximate Nearest Neighbor (ANN) search，在找近似的结果，而不是精确匹配；</li>
+<li>Vector Database 在插入数据时就需要建立索引方便查找；</li>
+</ul>
+<p>最终我们会发现，创建索引后，向量数据库实际上只需要索引了（一般不需要原向量进行比较）！</p>
+<h2 id="62-ann-search-algorithms">6.2 ANN Search Algorithms</h2>
+<p>在维度不匹配时使用随机矩阵进行 random projection；</p>
+<p>向量量化：</p>
+<p>可能原始向量的维度较高，在资源缺乏或者其他场景下应用价值不高，因此我们需要进行量化：</p>
+<ol>
+<li>将原始向量切分为若干块，每一小段可以做聚类处理（例如 <code>123 213 132</code> 可以划分到同一个 group 中）；</li>
+<li>一个 group 对应一个 code，这样向量的复杂度就会下降，虽然精度也会下降，但客观上提升了向量处理的性能；</li>
+</ol>
+<img src="data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBQCdASogABYAPs1UoUynpKMiN/qoAPAZiWUAyMshg0K18d4qSjLLk51HxVU+fSeOAAD+8fNY+Nvt9KSYfv1ZjDSAvHUj+GEAilMaBZfDxzw/UdIJ5+e+VqsJ4Umm5ilAAA==" alt="" width="1060" height="720" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0be5efe078936ac5dc3463f2ed25defb103dca908614f0443c0b69527a3ef4a0.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBQCdASogABYAPs1UoUynpKMiN/qoAPAZiWUAyMshg0K18d4qSjLLk51HxVU+fSeOAAD+8fNY+Nvt9KSYfv1ZjDSAvHUj+GEAilMaBZfDxzw/UdIJ5+e+VqsJ4Umm5ilAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1060/720"><noscript><img src="https://cdn.sjtuxhw.top/images/0be5efe078936ac5dc3463f2ed25defb103dca908614f0443c0b69527a3ef4a0.webp" alt="" width="1060" height="720" loading="lazy"></noscript>
+<p>局部相似性 hashing（Locality-sensitive hashing）：</p>
+<img src="data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABQBQCdASofACAAPsVQn0ynpSMiN+gA8BiJZQDKADJPI1z2N/krPwalSdRloPyPyXWOamAA/vOULNr99RvVJ9CyS+Amx4ucaLEg+t+ncSBNjHYJ/mMWYXGW9oAAAA==" alt="" width="575" height="603" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2ec0e32e8935a9d3a1a1f2a6425f82082ec4a2340c6cb0f375f549fe0033aa35.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABQBQCdASofACAAPsVQn0ynpSMiN+gA8BiJZQDKADJPI1z2N/krPwalSdRloPyPyXWOamAA/vOULNr99RvVJ9CyS+Amx4ucaLEg+t+ncSBNjHYJ/mMWYXGW9oAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:575/603"><noscript><img src="https://cdn.sjtuxhw.top/images/2ec0e32e8935a9d3a1a1f2a6425f82082ec4a2340c6cb0f375f549fe0033aa35.webp" alt="" width="575" height="603" loading="lazy"></noscript>
+<p>HNSW（Hierarchical Navigable Small World）：</p>
+<h2 id="63-similarity-measurement">6.3 Similarity Measurement</h2>
+<p>余弦相似度、欧式距离、曼哈顿距离、点积……</p>
+<ul>
+<li>
+<p>余弦相似度：度量向量空间中两个向量之间夹角的余弦值，使用向量点积和夹角余弦的关系计算。</p>
+<p>它的范围在 -1 到 1 之间，其中 1 代表完全相同的向量，0 代表正交向量，-1 代表完全不同的向量。</p>
+</li>
+<li>
+<p>欧氏距离：测量向量空间中两个向量之间的直线距离。通常可以用向量的二范式计算：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">d(x,y)=\sqrt{\sum\limits_{i}(x_i-y_i)^2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-1.2688em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1712em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.75em;"><span style="top:-2.1223em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop op-symbol small-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9777em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.1312em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="2.48em" viewBox="0 0 400000 2592" preserveAspectRatio="xMinYMin slice"><path d="M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z"></path></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2688em;"><span></span></span></span></span></span></span></span></span>；</p>
+<p>可以表征空间中两个向量之间的“距离”。它的范围从 0 到无穷大，其中 0 代表相同的矢量，数值越大代表矢量越不相同。</p>
+</li>
+<li>
+<p>曼哈顿距离：相当于向量的无穷范数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi mathvariant="normal">∣</mi><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">d(x,y)=\sum\limits_{i}|x_i-y_i|</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.7277em;vertical-align:-0.9777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.75em;"><span style="top:-2.1223em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop op-symbol small-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span></span></span></span>，可放大向量中较大量级的影响。 在推荐系统中对相关性进行排序，或对嵌入进行归一化处理，使其具有可比的大小。</p>
+</li>
+</ul>
+<h1 id="7-timeseries-database">7. Timeseries Database</h1>
+<ul>
+<li>数据存储根据时间作出优化。</li>
+<li>数据会源源不断地来，因此每个数据都需要有过期时间；</li>
+<li>格式非常简单（不存在表和表间的关联，大多数是监控数据），不仅可以存 raw，还可以存 delta；</li>
+<li>所有数据都带时间戳，可以带前缀（相同的 timestamp <code>_time</code>）存储，减小存储开销；</li>
+</ul>
+<p>数据的性质：</p>
+<ul>
+<li>高并发（吞吐量要求）；</li>
+<li>允许少量不准确/缺失；</li>
+<li>对单点数据不感兴趣（时间区间）；</li>
+</ul>
+<p>InfluxDB 的概念：</p>
+<ul>
+<li>一个 Point 就是一个包含 series key、field value 和一个 timestamp 的结构；</li>
+<li>时序键（series key）：一组时序就是共享 measurement（<code>_measurement</code>）, tag set, 和 field key 的集合。</li>
+</ul>
+<blockquote>
+<p>带有 <code>_</code> 开头的，都是系统保留的字段，也就是一定会有的一个列，反之都是用户自定义的字段。</p>
+<p><code>_time</code>：时间戳，数据对应的时间，因为可能同一个时间会接收到很多数据，所以很可能同一个时
+间接收到很多数据，所以时间戳不能唯一的标识。时间戳非常准确，精确到纳秒级别。</p>
+<p><code>_measurement</code>：起一个名字，一个统称，这个表格在干啥。census 就是调查种群数量。这里我们
+发现它是共享的，所以存储的时候会优化，只存储一次。</p>
+<p><code>_field</code>：存储的是 key，比如下表里面存储的就是某个物种的名字；和 <code>_value</code> 构成键值对。Field 可以
+作为筛选的依据，得到一个 Field Set。</p>
+<p><code>_value</code>：存储的是 value，类型可以是 strings, floats, integers, or booleans，之所以不能是别的，是
+因为如果是复杂的数据类型转换会耽误时间，效率降低，所以就只能存这些基础的数据类型。</p>
+<p>Series：measurement, tag set, 和field key都相同的点集合。</p>
+<p>Point：一个数据点，带有时间戳的数据点。E.g. <code>2019-08-18T00:00:00Z census ants 30 portland mullen</code></p>
+<p>Bucket：存储桶，归属于一个组织，存储相对应的数据点集合。</p>
+<p>Organization：组织，里面有一组用户，里面有若干个bucket。</p>
+</blockquote>
+<p>注意到 InfluxDB 的一些注意事项：</p>
+<ul>
+<li>
+<p>fields 不会作为索引，因为它很容易变化。因此如果以这列做索引，则会出现全表扫描的问题；</p>
+</li>
+<li>
+<p>tags 会作为索引；</p>
+</li>
+<li>
+<p>和 LSM Tree 类似，支持 Append-Only，严格限制 update 和 delete；</p>
+</li>
+<li>
+<p>没有 ID 的概念，因为很少有拿单条记录的情况，通常是取一个数据集；</p>
+</li>
+<li>
+<p>不存储除了 timestamp 外完全相同的数据（只存变化），因为信息熵的冗余问题；</p>
+</li>
+<li>
+<p><strong>整个数据库只保证最终一致性（可能存在 missing update 的问题）</strong>；</p>
+</li>
+</ul>
+<blockquote>
+<p>Quiz：如何判断将数据存为 Field 还是 Tag？</p>
+<p>在 InfluxDB 中，决定将数据存储为 <code>field</code> 还是 <code>tag</code> 主要取决于数据的查询模式和使用场景。对于服务器的 CPU 占用率和内存占用率，应该存储为 <code>field</code>，原因如下：</p>
+<ol>
+<li><strong>CPU 和内存占用率是数值数据</strong></li>
+</ol>
+<ul>
+<li>
+<p><code>field</code> 用于存储数值类型的数据（如浮动点数或整数），并且这些数据通常是变化的；</p>
+</li>
+<li>
+<p>CPU 占用率和内存占用率通常会随着时间变化，具有浮动的特性，因此它们应当存储在 <code>field</code> 中，方便进行聚合（如平均值、最大值等）、筛选和排序等操作。</p>
+</li>
+</ul>
+<ol start="2">
+<li><strong>Tag 的作用</strong>
+<ul>
+<li><code>tag</code> 主要用于存储具有高基数（不同值的数量非常多）的分类数据，通常是维度字段，作为索引使用。</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li>
+<p>CPU 占用率和内存占用率不是具有高基数的分类数据，而是时间序列的连续数值，因此它们不适合作为 <code>tag</code> 存储。<code>tag</code> 存储的字段通常用于区分不同的数据系列，比如服务器的名称、数据中心的 ID 或操作系统类型等。</p>
+</li>
+</ul>
+<ol start="3">
+<li><strong>查询性能</strong></li>
+</ol>
+<ul>
+<li><code>tag</code> 字段可以用于快速的查询过滤，因为它们是索引的。而 <code>field</code> 不会被索引，查询时需要扫描所有的 <code>field</code> 数据。</li>
+<li>存储数值数据（如 CPU 和内存占用率）在 <code>field</code> 中，而不是在 <code>tag</code> 中，有助于避免因 <code>tag</code> 的高基数带来的查询性能问题。</li>
+</ul>
+<p>结论：服务器的 CPU 占用率和内存占用率应该存储为 <code>field</code>，因为它们是数值数据，且不会用作分类维度进行查询过滤。而 <code>tag</code> 应用于具有分类属性的数据，能够高效地进行维度查询。</p>
+</blockquote>
+<p>InfluxDB 存储引擎一般要写入几步：</p>
+<ul>
+<li>Write Ahead Log (WAL)；</li>
+<li>Cache；</li>
+<li>Time-Structed Merge Tree (TSM)；</li>
+<li>Time Series Index (TSI)；</li>
+</ul>
+<p>InfluxDB 中的索引比关系型数据的索引（指定列、指定升降序、指定索引数据结构 等等）简单多了，只需要拿着 series key 索引即可。</p>
+<p>另外，InfluxDB 有一套自己的文件系统管理方式。TSM 和 WAL 需要放到两个地方，保证异地容灾。</p>
+<p>还有，InfluxDB 和 MongoDB 一样，使用 Shards（分裂方法、管理方法都类似）来管理大量文件。不过 InfluxDB 会根据过期时间范围构建 shard group;</p>
+<p>shard group 可以 precreation、compaction 过期删除等动作；</p>
+<blockquote>
+<p>InfluxDB compacts shards at regular intervals to compress time series data and optimize disk usage.</p>
+<p>InfluxDB uses the following four compaction levels:</p>
+<ul>
+<li>Level 1 (L1): InfluxDB flushes all newly written data held in an in-memory cache to disk.</li>
+<li>Level 2 (L2): InfluxDB compacts up to eight L1-compacted files into one or more L2 files by combining multiple blocks containing the same series into fewer blocks in one or more new files.</li>
+<li>Level 3 (L3): InfluxDB iterates over L2-compacted file blocks (over a certain size) and combines multiple blocks containing the same series into one block in a new file.</li>
+<li>Level 4 (L4): Full compaction—InfluxDB iterates over L3-compacted file blocks and combines multiple blocks containing the same series into one block in a new file.</li>
+</ul>
+</blockquote></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="1qNOwp" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-e61f239a-3122-4be4-bdb1-adffb60a8d1c&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

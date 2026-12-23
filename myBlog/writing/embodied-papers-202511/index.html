@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="cn" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="一篇介绍零修改从 VLM 构建 VLA 范式的文章"><meta name="keywords" content="具身智能, VLA, 论文, vision-language-action, 大模型, 速读, embodied, ai"><meta property="article:published_time" content="2025-11-15T10:25:05.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/writing/embodied-papers-202511/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="具身智能论文速读 2025年11月 · SSRVodka's Blog"><meta property="og:description" content="一篇介绍零修改从 VLM 构建 VLA 范式的文章"><meta property="og:url" content="https://blog.sjtuxhw.top/writing/embodied-papers-202511/"><meta property="og:image" content="https://cdn.sjtuxhw.top/images/08df3d277ac842b78cdd2e4f3c68b10a02df3589198dbd6494aa9bfeea63046f.jpg"><meta name="twitter:card" content="summary_large_image"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"具身智能论文速读 2025年11月","headline":"具身智能论文速读 2025年11月","description":"一篇介绍零修改从 VLM 构建 VLA 范式的文章","url":"https://blog.sjtuxhw.top/writing/embodied-papers-202511/","image":"https://cdn.sjtuxhw.top/images/08df3d277ac842b78cdd2e4f3c68b10a02df3589198dbd6494aa9bfeea63046f.jpg","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"cn","keywords":"具身智能, VLA, 论文, vision-language-action, 大模型, 速读, embodied, ai","datePublished":"2025-11-15T10:25:05.000Z"}</script><title>具身智能论文速读 2025年11月 · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:writing"><figure class="article-frontispiece"><img fetchpriority="high" src="https://cdn.sjtuxhw.top/images/08df3d277ac842b78cdd2e4f3c68b10a02df3589198dbd6494aa9bfeea63046f.jpg" data-progressive decoding="async" style="background-image:url('data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACQBQCdASogABIAPt1apEyopSMiMBgMARAbiUATpmnuSYSaJuATZb/3M9LvHFQrSlepoqXIwAD+69ondtkOIBeo+v/1sCaqz32makSBtNmYJj0ihCwW+0kXXBoAVe5wupChD0zwKMVxAAAA');background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:7000/3895;--image-width:7000px;--image-ratio:1.797175866495507" alt="1 embodied paper (202511)" width="7000" height="3895"></figure><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:writing">writing</span><time datetime="2025-11-15T10:25:05.000Z">Nov 15, 2025</time></div><h1>具身智能论文速读 2025年11月</h1><p class="page-intro">一篇介绍零修改从 VLM 构建 VLA 范式的文章</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/VLA/">VLA</a></li><li><a href="/tags/Robot/">Robot</a></li><li><a href="/tags/AI/">AI</a></li><li><a href="/tags/Paper/">Paper</a></li></ul><span class="content-statistics" data-statistics-id="post-d592e98e-942f-4d72-b0dd-107c0a3479fc" data-statistics-provider="waline" data-statistics-server="https://waline.sjtuxhw.top" data-view-trigger="page" data-positive-only="false" data-pagefind-ignore data-astro-cid-vjduhnch><span class="content-statistic" data-metric="views" role="img" aria-label="Views unavailable" title="Views unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="reactions" role="img" aria-label="Reactions unavailable" title="Reactions unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1-5 5 3 11 8 15 5-4 13-10 8-15Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="comments" role="img" aria-label="Comments unavailable" title="Comments unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M4 4h16v13H9l-5 4V4Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span></span><script type="module" src="/_astro/ContentStatistics.astro_astro_type_script_index_0_lang.BrQwTF5Z.js"></script></div></header><div class="article-shell"><div class="prose"><h2 id="vla-0-building-state-of-the-art-vlas-with-zero-modification">VLA-0: Building State-of-the-Art VLAs with Zero Modification</h2>
+<p>NVIDIA 团队提出，探索一种<strong>极简且零修改</strong>的 VLA 模型构建范式，突破现有 VLA 方法的复杂性瓶颈，最终在仿真和真实场景中均实现 state-of-the-art（SOTA）性能。</p>
+<h3 id="background">Background</h3>
+<p>VLA 的核心价值是让机器人同时理解视觉（环境图像）、语言（任务指令）并输出动作，是实现通用机器人操作的关键技术。但当前 VLA 的构建方法仍存在<strong>复杂性过高、性能与简洁性难以兼顾</strong>的问题，具体可通过现有三类主流方法的局限体现：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogAAcAPt1apkyopSOiMAgBEBuJaQAAetCqXAD+8JVr1uVwNOoln3i4AAA=" alt="" width="862" height="198" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f67d6036c500a98335bacf5008cee189b80369e20065c01629e3c816bbcf2df9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogAAcAPt1apkyopSOiMAgBEBuJaQAAetCqXAD+8JVr1uVwNOoln3i4AAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:862/198"><noscript><img src="https://cdn.sjtuxhw.top/images/f67d6036c500a98335bacf5008cee189b80369e20065c01629e3c816bbcf2df9.webp" alt="" width="862" height="198" loading="lazy"></noscript>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>类别</th><th>代表模型</th><th>核心思路</th><th>关键缺陷</th></tr></thead><tbody><tr><td>Discrete Token VLAs（AG）</td><td>RT-2、OpenVLA</td><td>连续动作 → 离散为 “动作 bin” → 映射到 VLM 词汇表</td><td>1. 动作分辨率受限（细粒度控制需数千 bin，与 VLM 词汇冲突）；2. 破坏 VLM 预训练语言理解（复用词汇）</td></tr><tr><td>Generative Action-Head VLAs（AG）</td><td>π₀、SmolVLA</td><td>VLM 输出 latent 向量→新增 “动作生成头”（如扩散模型）解码为动作</td><td>1. 新增网络需额外微调；2. 削弱 VLM 的语言接地能力（语言与动作关联变弱）；3. 泛化性受非预训练动作头影响</td></tr><tr><td>自定义架构 VLAs（Custom Arch）</td><td>OpenVLA-OFT、π-FAST</td><td>修改 VLM 架构（如加专用 ACT 头）或自定义动作令牌器（如 DCT）</td><td>1. 需大规模架构修改与额外参数；2. 训练流程复杂（如自定义令牌器需单独优化）</td></tr></tbody></table></div>
+<p><strong>是否存在一种 “无侵入式” 的 VLA 构建方法：不修改 VLM 的词汇表、不新增网络组件、不改变架构，同时实现 SOTA 性能？</strong></p>
+<p>“将动作直接表示为文本” 这一最简单的策略被长期忽视（因直觉上认为 “文本不适合表示连续动作”），因此这个工作正是为验证该策略的有效性而提出 VLA-0。</p>
+<h3 id="design-principle">Design Principle</h3>
+<p>“零修改 VLM，最大化利用其原生文本生成能力”，通过精心设计的 “输入 - 输出范式 + 训练 / 推理策略”，实现动作预测的高性能</p>
+<ul>
+<li>
+<p>Backbone:  Qwen-VL-2.5（3B），<strong>Vision encoder (ViT)</strong> for image features + <strong>Language model</strong> for reasoning and text generation.</p>
+<ul>
+<li><strong>性能均衡</strong>：在同参数规模（3B）下，视觉 - 语言理解能力 competitive；</li>
+<li><strong>计算高效</strong>：相比大模型（如 17B），训练和推理速度更快，降低落地门槛；</li>
+<li><strong>开源可复现</strong>；</li>
+</ul>
+</li>
+<li>
+<p>输入输出：完全遵循 VLM 的 “视觉 + 文本输入 -> 文本输出” 范式</p>
+<ul>
+<li>
+<p>Input：</p>
+<ul>
+<li>
+<p>System Prompt：明确任务规则，示例如下（H = 预测步数，D = 动作维度，B = 整数范围）：</p>
+<p>“分析输入图像，预测未来 H 步的机器人动作。每步动作含 D 个维度。仅输出 H×D 个整数（范围 0-B），用空格分隔，不包含其他内容。”</p>
+<p>该提示强制 VLM 仅生成动作相关的整数序列，避免冗余文本。</p>
+</li>
+<li>
+<p>图像输入：根据场景灵活选择，且两种输入方式性能无差异：</p>
+<ul>
+<li>仿真场景：第三人称相机 + 手腕相机（与基线模型一致）；</li>
+<li>真实场景：左右双目相机（如图 3 所示）；</li>
+<li>可选方案：将多图拼接为单张复合图（简化输入逻辑，性能不变）。</li>
+</ul>
+</li>
+<li>
+<p><strong>任务指令（Task Instruction）</strong>：自然语言描述目标，如 “Put the cupcake in the bowl”（将纸杯蛋糕放进碗里）。</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Output:</p>
+<p><strong>空格分隔的整数序列</strong>（如 “4 12 98 3 0 0 …”），代表连续动作的 “文本化编码”：</p>
+<ul>
+<li>（prompt 编码时）将机器人的连续动作值（如末端执行器坐标、关节角度）归一化到 [0, B] 的整数范围（B 为超参，实验中最优值为 1000）；</li>
+<li>推理时将整数序列反归一化回连续动作，直接控制机器人。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAwCdASogAA4ALqVut1ujKKioiICkSygFtkId8idewc7pnLXY8AD++MGY5nkFykpRKX7NekX03FJCq1pIoAAA" alt="" width="859" height="370" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e7ddcf9cefc8400535db63879d5be1b69c1a245df4c8dcccb24ccb042d86518f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAwCdASogAA4ALqVut1ujKKioiICkSygFtkId8idewc7pnLXY8AD++MGY5nkFykpRKX7NekX03FJCq1pIoAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:859/370"><noscript><img src="https://cdn.sjtuxhw.top/images/e7ddcf9cefc8400535db63879d5be1b69c1a245df4c8dcccb24ccb042d86518f.webp" alt="" width="859" height="370" loading="lazy"></noscript>
+<h3 id="core-tech">Core Tech</h3>
+<p>如果仅依靠 “文本表示动作” 的范式，VLA-0 是没有办法达到 SOTA 水平的，所以重点还是在下面的核心技术中：</p>
+<h4 id="action-decoding">Action-Decoding</h4>
+<p>通过 “连续动作 -> 归一化整数 -> 文本输出”，无需依赖 VLM 词汇表的 bin 划分，理论上可通过调整超参数 B（如 1000、4000）实现任意分辨率（实验证明 B=1000 已足够，B=4000 无额外增益）。做法就是将连续动作的文本表示映射到固定范围的 <code>[0, B]</code> 中，<code>_val = round((value - min) / (max - min) * B)</code>；</p>
+<p>做法优点：</p>
+<ul>
+<li>可以克服像 OpenVLA 这样 Discrete Token VLA 的缺陷（encoded bins 数量限制 &#x26; token 冲突、语义污染降低理解能力、naive per-dimension binning 表示低效性(<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span></span>-FAST 尝试解决) ）；</li>
+<li>支持任意分辨率的动作细节，而不需要大规模的 discrete tokens 干扰模型的 vocabulary；</li>
+</ul>
+<h4 id="ensemble-prediction">Ensemble Prediction</h4>
+<p>本质上是通过 action chunking 提升动作稳定性（单步预测噪声很大，结合上模型较低的输出频率(tip: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span></span>-0 基于的 flow matching 的 diffusion head)），借鉴 ACT 模型的 “多步预测集成” 策略：推理时，VLM 每步预测 <strong>n 个未来动作</strong>（如 n=5），当前步 t 的最终动作是 “t 步预测的第 1 个动作、t-1 步预测的第 2 个动作、…、t-n+1 步预测的第 n 个动作” 的平均值；</p>
+<aside class="sidenote" aria-label="ablation-1"><p>消融实验验证：通过集成降低单步噪声，实验证明移除该技术后成功率下降 2 个百分点；</p></aside>
+<h4 id="masked-action-augmentation">Masked Action Augmentation</h4>
+<p>因为 VLM 的文本生成是自回归的，若仅训练生成整数序列，VLM 可能只是把任务误当成了另一种 auto-completion，比如根据时间序列的规律上次数值是 100 下次就会猜测 101，并没有结合到视觉信息，仅依靠语言推理；</p>
+<p>训练时<strong>随机掩码目标动作字符串中的部分字符</strong>（如将 “123 456” 掩码为 “1#3 4##”），迫使 VLM 必须依赖图像（环境信息）和任务指令（目标）推理动作，而非仅依赖前序数值；</p>
+<aside class="sidenote" aria-label="ablation-2"><p>消融实验验证：移除该技术后成功率下降 1.2 个百分点，证明其能强化 VLM 的 “视觉 - 语言 - 动作关联”。</p></aside>
+<p>缺点：文章并未提及相关掩码策略？</p>
+<blockquote>
+<ul>
+<li>数值操作是具有强局部结构（数字顺序编码大小）和全局语义（微小数字变化可能对应实际单位中的巨大变化，取决于量纲）的多位数字符串。随机遮蔽单个字符会以不可预测的方式破坏结构。</li>
+<li>自回归语言模型基于先前生成的标记进行训练。若在目标侧进行遮蔽，模型仍然可能学会复制未遮蔽的前缀并简单“猜测”后缀；若遮蔽分布不切实际，则可能过度拟合遮蔽模式？</li>
+<li>“动作” 这个东西会不会有依赖项（需要跨标记衡量），如关节向量或(x,y,z)三元组。掩盖动作部分与掩盖完整动作条目会产生不同效果。</li>
+</ul>
+</blockquote>
+<h3 id="training">Training</h3>
+<p>VLA-0 仅需对基础 VLM 进行<strong>全量微调</strong>（无新增参数），训练配置：</p>
+<ul>
+<li>损失函数：标准交叉熵损失（与 VLM 预训练一致，无需设计新损失）；</li>
+<li>优化器：Adam；</li>
+<li>训练参数：64 个 epoch，batch size = 192，学习率 = <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5\times 10^{-6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span></span></span>；</li>
+<li>计算资源：8 张 A100 GPU，训练耗时约 32 小时（相比大模型微调更高效）。</li>
+</ul>
+<aside class="callout callout-question">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 8a3 3 0 0 1 6 0c0 2-3 2-3 5M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"></path></svg>QUESTION</p>
+<p>无任何微调（仅通过 prompt engineering 实现动作预测）， VLA-0 的策略是否仍能生效？</p>
+<p>VLA-0 的性能依赖 “VLM 的原生文本生成能力” 还是 “微调后习得的动作 - 视觉 - 语言关联”（只是 Qwen 单纯比较好）？</p>
+</aside>
+<h3 id="tests--eval">Tests &#x26; Eval</h3>
+<ul>
+<li>
+<p>仿真环境实验：LIBERO benchmark</p>
+<img src="data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAACwAgCdASogAA8APt1apkyopSOiMAgBEBuJaQAAeyAA/vDASe6yzrCmyV/vAAAA" alt="" width="758" height="359" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/5cf047517cd08829c4d9a79c9faaf4196130c556ffbee71e0a792140aef601a5.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAACwAgCdASogAA8APt1apkyopSOiMAgBEBuJaQAAeyAA/vDASe6yzrCmyV/vAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:758/359"><noscript><img src="https://cdn.sjtuxhw.top/images/5cf047517cd08829c4d9a79c9faaf4196130c556ffbee71e0a792140aef601a5.webp" alt="" width="758" height="359" loading="lazy"></noscript>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>套件</th><th>测试能力</th><th>VLA-0 成功率</th><th>最优 baseline（无预训练）成功率</th></tr></thead><tbody><tr><td>Spatial</td><td>空间定位能力（如精准放置）</td><td>97.0%</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0.5</mn></msub></mrow><annotation encoding="application/x-tex">\pi_{0.5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>-KI（96.6%）</td></tr><tr><td>Object</td><td>物体交互能力（如操作特定物体）</td><td>97.8%</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0.5</mn></msub></mrow><annotation encoding="application/x-tex">\pi_{0.5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>-KI（97.2%）</td></tr><tr><td>Goal</td><td>目标理解能力（如匹配指令目标）</td><td>96.2%</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0.5</mn></msub></mrow><annotation encoding="application/x-tex">\pi_{0.5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>-KI（94.6%）</td></tr><tr><td>Long</td><td>长序列动作能力（如多步操作）</td><td>87.6%</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0.5</mn></msub></mrow><annotation encoding="application/x-tex">\pi_{0.5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>-KI（85.8%）</td></tr><tr><td><strong>平均</strong></td><td>——</td><td><strong>94.7%</strong></td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0.5</mn></msub></mrow><annotation encoding="application/x-tex">\pi_{0.5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0.5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>-KI（93.3%）</td></tr></tbody></table></div>
+</li>
+<li>
+<p>真实世界实验：LeRobot SO-100 dataset，和 SmolVLA 对比</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAAcAPt1cp00opSOiMAgBEBuJZwAAetDkLIAA/vAs/dkP0uA13nC3ak/tTfLUAAA=" alt="" width="957" height="216" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d5967935941dc46831464b24ff28a138fbeb5b25acda9268b1e13b6c481b504f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAAcAPt1cp00opSOiMAgBEBuJZwAAetDkLIAA/vAs/dkP0uA13nC3ak/tTfLUAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:957/216"><noscript><img src="https://cdn.sjtuxhw.top/images/d5967935941dc46831464b24ff28a138fbeb5b25acda9268b1e13b6c481b504f.webp" alt="" width="957" height="216" loading="lazy"></noscript>
+<p>VLA-0 无大规模预训练，仍能在各方面平均领先 12.5 个百分点，证明其在真实场景的鲁棒性。</p>
+</li>
+<li>
+<p>消融实验：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>实验配置</th><th>平均成功率</th><th>性能下降幅度</th></tr></thead><tbody><tr><td>完整 VLA-0（动作集成 + 掩码增强 + B=1000）</td><td>94.7%</td><td>-</td></tr><tr><td>移除动作集成</td><td>92.7%</td><td>-2.0%</td></tr><tr><td>移除掩码增强</td><td>93.5%</td><td>-1.2%</td></tr><tr><td>B=250（降低分辨率）</td><td>93.2%</td><td>-1.5%</td></tr><tr><td>B=4000（提高分辨率）</td><td>94.2%</td><td>-0.5%</td></tr><tr><td>图像拼接 vs 分开输入</td><td>94.5% vs 94.7%</td><td>无差异</td></tr></tbody></table></div>
+</li>
+</ul>
+<p>Code not available for now…</p>
+<h3 id="future">Future</h3>
+<ul>
+<li>
+<p>未探索大规模动作数据预训练：若给 VLA-0 加入大规模机器人数据预训练，性能是否能进一步超越 OpenVLA-OFT？</p>
+</li>
+<li>
+<p>推理速度优化：当前真实场景推理速度为 4Hz，可通过模型蒸馏、量化进一步提升，适配更高实时性需求；</p>
+</li>
+</ul>
+<blockquote>
+<p>当前 VLA-0 仅验证了 “低维动作”（如末端执行器坐标、关节角度）的文本化表示。“高维动作”（如机器人手部 20  个自由度的精细操作）呢？</p>
+<p>整数序列的长度会大幅增加（如 H=10 步 ×D=20 维 = 200 个整数）。会不会导致 “动作序列中前后维度的依赖关系紊乱”？</p>
+<p>Modify the code</p>
+</blockquote></div></div><section class="reaction-zone" aria-label="Reader reactions and comments"><p class="reaction-fallback">Comments are powered by Waline, an external service.</p><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z8IXgL" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;post-d592e98e-942f-4d72-b0dd-107c0a3479fc&quot;],&quot;comments&quot;:[0,true],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;cn&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone"><div></div><p class="reaction-fallback" role="status">Loading reader comments…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

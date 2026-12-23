@@ -1,0 +1,1309 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="镜像与容器的管理、数据卷、网络配置和 Docker Compose"><meta property="article:published_time" content="2026-08-03T08:29:46.034Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/docker-essentials/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Docker Essentials · SSRVodka's Blog"><meta property="og:description" content="镜像与容器的管理、数据卷、网络配置和 Docker Compose"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/docker-essentials/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Docker Essentials","headline":"Docker Essentials","description":"镜像与容器的管理、数据卷、网络配置和 Docker Compose","url":"https://blog.sjtuxhw.top/knowledge/tools/docker-essentials/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.034Z"}</script><title>Docker Essentials · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.034Z">Aug 3, 2026</time></div><h1>Docker Essentials</h1><p class="page-intro">镜像与容器的管理、数据卷、网络配置和 Docker Compose</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Docker/">Docker</a></li><li><a href="/tags/Container/">Container</a></li><li><a href="/tags/Linux/">Linux</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/Docker</p><ol><li><a href="/knowledge/tools/docker-essentials/" aria-current="page">Docker Essentials</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FDocker">Docker</a> / Docker Essentials</nav><div class="prose"><h1 id="docker基础">docker基础</h1>
+<p><i>written by SJTU-XHW</i></p>
+<p><i>Reference：</i><a href="https://docs.docker.com/engine/reference/builder/">Docker 官方文档</a></p>
+<p><i>本人学识有限，解析难免有错，恳请读者能够批评指正，本人将不胜感激！</i></p>
+<hr>
+<p>[TOC]</p>
+<blockquote>
+<p><strong>前置知识：Linux、Git、虚拟机、略懂操作系统</strong>；</p>
+</blockquote>
+<h2 id="chapter-0-docker-安装">Chapter 0. Docker 安装</h2>
+<h3 id="mac-安装">Mac 安装</h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">brew</span><span style="color:#032563;--shiki-dark:#ADDCFF"> install</span><span style="color:#023B95;--shiki-dark:#91CBFF"> --cask</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker</span></span></code></pre>
+<h3 id="linux-任何-distribution-自动安装">Linux 任何 distribution 自动安装</h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">curl</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -fsSL</span><span style="color:#032563;--shiki-dark:#ADDCFF"> get.docker.com</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -o</span><span style="color:#032563;--shiki-dark:#ADDCFF"> get-docker.sh</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 自动安装脚本</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> get-docker.sh</span><span style="color:#023B95;--shiki-dark:#91CBFF"> --mirror</span><span style="color:#032563;--shiki-dark:#ADDCFF"> Aliyun</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> # 国内阿里云，如果你在国外，删除 --mirror参数</span></span></code></pre>
+<h3 id="ubuntu-手动安装">Ubuntu 手动安装</h3>
+<ol>
+<li>
+<p>卸载旧版本</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> apt-get</span><span style="color:#032563;--shiki-dark:#ADDCFF"> remove</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">               docker-engine</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">               docker.io</span></span></code></pre>
+</li>
+<li>
+<p>安装 HTTPS 必要软件包 和 CA 证书防止安装包篡改</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> apt-get</span><span style="color:#032563;--shiki-dark:#ADDCFF"> update</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> apt-get</span><span style="color:#032563;--shiki-dark:#ADDCFF"> install</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    apt-transport-https</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    ca-certificates</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    curl</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    gnupg</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    lsb-release</span></span></code></pre>
+</li>
+<li>
+<p>添加软件源的 <code>GPG</code> 密钥，以确认所下载软件包的合法性</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">curl</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -fsSL</span><span style="color:#032563;--shiki-dark:#ADDCFF"> https://mirrors.aliyun.com/docker-ce/linux/ubuntu/gpg</span><span style="color:#A0111F;--shiki-dark:#FF9492"> |</span><span style="color:#702C00;--shiki-dark:#FFB757"> sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> gpg</span><span style="color:#023B95;--shiki-dark:#91CBFF"> --dearmor</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -o</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /usr/share/keyrings/docker-archive-keyring.gpg</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果你在国外，或者正在科学上网，请使用国外密钥：</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg</span></span></code></pre>
+</li>
+<li>
+<p>向 APT 源添加国内软件源（stable 版本）</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">echo</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">  "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://mirrors.aliyun.com/docker-ce/linux/ubuntu </span><span style="color:#A0111F;--shiki-dark:#FF9492">\</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">  $(</span><span style="color:#702C00;--shiki-dark:#FFB757">lsb_release</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -cs</span><span style="color:#032563;--shiki-dark:#ADDCFF">) stable"</span><span style="color:#A0111F;--shiki-dark:#FF9492"> |</span><span style="color:#702C00;--shiki-dark:#FFB757"> sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> tee</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /etc/apt/sources.list.d/docker.list</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ></span><span style="color:#032563;--shiki-dark:#ADDCFF"> /dev/null</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果你在国外……</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># echo \</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">#   "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu \</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">#   $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null</span></span></code></pre>
+</li>
+<li>
+<p>更新 APT 缓存并安装 <code>docker-ce</code></p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> apt-get</span><span style="color:#032563;--shiki-dark:#ADDCFF"> update</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> apt-get</span><span style="color:#032563;--shiki-dark:#ADDCFF"> install</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker-ce</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker-ce-cli</span><span style="color:#032563;--shiki-dark:#ADDCFF"> containerd.io</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker-compose-plugin</span></span></code></pre>
+</li>
+<li>
+<p>启动 Docker 服务并建立对应用户组</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> systemctl</span><span style="color:#032563;--shiki-dark:#ADDCFF"> enable</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> systemctl</span><span style="color:#032563;--shiki-dark:#ADDCFF"> start</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> groupadd</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> usermod</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -aG</span><span style="color:#032563;--shiki-dark:#ADDCFF"> docker</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $USER</span></span></code></pre>
+</li>
+</ol>
+<h2 id="chapter-1-基本概念">Chapter 1. 基本概念</h2>
+<h3 id="11-具体原理地位和性质">1.1 具体原理、地位和性质</h3>
+<blockquote>
+<p>本部分内容涉及内容比较深，学完 <code>Go</code> 和 操作系统再回来填坑……</p>
+</blockquote>
+<h3 id="12-docker-和-传统虚拟化技术的比较">1.2 Docker 和 传统虚拟化技术的比较</h3>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASogAAwAPt1cpkyopSOiMAgBEBuJZQCw7CHUgmXpbbYAAAD+3r1MEuu2fpmjFMF2LZ0jOJ82q2GKstBeAAA=" alt="" width="692" height="261" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f54bb22fcd1e3a35dc3acfcd54b604d3a63cf22c4dd4c3c38a967558298dc863.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASogAAwAPt1cpkyopSOiMAgBEBuJZQCw7CHUgmXpbbYAAAD+3r1MEuu2fpmjFMF2LZ0jOJ82q2GKstBeAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:692/261"><noscript><img src="https://cdn.sjtuxhw.top/images/f54bb22fcd1e3a35dc3acfcd54b604d3a63cf22c4dd4c3c38a967558298dc863.webp" alt="" width="692" height="261" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASogAAkAPt1apkyopSOiMAgBEBuJYwCdACHYQt/fAAD+1B5wDwK+fQeWBQwnh31V0puBFdKvF0jEbEAA" alt="" width="689" height="195" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e1b7b9dcedb1a4dd92aff7168dc44d4e5207e0958f3fe0d0e926d4491d6bbc62.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASogAAkAPt1apkyopSOiMAgBEBuJYwCdACHYQt/fAAD+1B5wDwK+fQeWBQwnh31V0puBFdKvF0jEbEAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:689/195"><noscript><img src="https://cdn.sjtuxhw.top/images/e1b7b9dcedb1a4dd92aff7168dc44d4e5207e0958f3fe0d0e926d4491d6bbc62.webp" alt="" width="689" height="195" loading="lazy"></noscript>
+<p>如上图所示，传统虚拟化技术构建出的 <code>Hypervisor</code> 需要<strong>虚拟出一套硬件</strong>，并在其上运行一个完整的操作系统（<code>Guest OS</code>），再在该系统上运行所需进程；</p>
+<p>而 Docker 容器中的应用进程借助 <code>Docker Engine</code> 直接运行于宿主内核，无需硬件虚拟；</p>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <th>特性</th>
+        <th>容器</th>
+        <th>虚拟机</th>
+    </tr>
+    <tr>
+        <td>启动</td>
+        <td>秒级</td>
+        <td>分钟级</td>
+    </tr>
+    <tr>
+        <td>硬盘使用</td>
+        <td>一般为 MB</td>
+        <td>一般为 GB</td>
+    </tr>
+    <tr>
+        <td>性能</td>
+        <td>接近原生</td>
+        <td>弱于</td>
+    </tr>
+    <tr>
+        <td>系统支持量</td>
+        <td>单机支持上千个容器</td>
+        <td>一般几十个</td>
+    </tr>
+    <tr>
+        <td>迁移和部署</td>
+        <td>容易</td>
+        <td>困难</td>
+    </tr>
+    <tr>
+        <td>维护和扩展</td>
+        <td>高质量官方镜像</td>
+        <td>极其困难</td>
+    </tr>
+</tbody></table></div>
+<h3 id="13-镜像">1.3 镜像</h3>
+<ul>
+<li>
+<p>操作系统分为 <strong>内核</strong> 和 <strong>用户空间</strong>。对于 <code>Linux</code> 而言，内核启动后，会挂载 <code>root</code> 文件系统为其提供用户空间支持；</p>
+</li>
+<li>
+<p>而 <strong>Docker 镜像</strong>（<code>Image</code>），就相当于是一个 <code>root</code> 文件系统（实际上就是一个特殊的文件系统）；除了<strong>提供</strong>容器运行时所需的<strong>程序、库、资源、配置</strong>等文件外，还包含了一些为运行时准备的一些配置参数（如<strong>匿名卷、环境变量、用户</strong>等）；</p>
+</li>
+<li>
+<p>Docker 镜像 <strong>不包含</strong> 任何动态数据，其内容在构建之后也不会被改变；</p>
+</li>
+<li>
+<p>Docker 镜像采用 <strong><a href="https://en.wikipedia.org/wiki/Union_mount">Union FS</a></strong> 技术（操作系统术语），设计为 <strong>分层存储</strong> 的架构——并非像 <code>*.iso</code> 一样打包成一个文件，<strong>而是一组、多层文件系统联合而成</strong>；</p>
+<ol>
+<li>
+<p>镜像的<strong>构建</strong>时，会一层层构建；前一层是后一层的基础；</p>
+</li>
+<li>
+<p>每一层构建完就不再改变，<strong>后一层的任何更改只发生在自己这层</strong>；</p>
+<blockquote>
+<p>比如，删除前一层文件的操作，实际不是真的删除前一层的文件，而是仅在当前层标记为该文件已删除（最终容器运行时，也不会看到）；</p>
+</blockquote>
+</li>
+<li>
+<p>优点：<strong>分层存储的特征还使得镜像的复用、定制变的更为容易</strong>；</p>
+</li>
+</ol>
+</li>
+<li>
+<p>镜像的构建方法以后再说；</p>
+</li>
+</ul>
+<h3 id="14-容器">1.4 容器</h3>
+<ul>
+<li>
+<p>Docker 镜像（<code>Image</code>）和容器（<code>Container</code>）的关系，可以看成面向对象程序设计中的 <strong>类</strong> 和 <strong>实例</strong>；</p>
+<blockquote>
+<p>镜像是<strong>静态</strong>的定义，容器是镜像<strong>运行时的</strong>实体；</p>
+</blockquote>
+</li>
+<li>
+<p>容器的实质是<strong>进程</strong>（process），但和运行在 <code>Host OS</code> 上的普通进程不一样，有着<strong>独立的<a href="https://en.wikipedia.org/wiki/Linux_namespaces">命名空间</a>（<code>Linux namespace</code>），包含独立的 <code>root</code> 文件系统、网络配置、进程空间、用户 ID 空间</strong>；</p>
+<blockquote>
+<p>体现<strong>隔离</strong>特性，有利于保证宿主系统的安全性；</p>
+</blockquote>
+</li>
+<li>
+<p>容器 和 镜像一样，使用<strong>分层存储</strong>——以镜像为<strong>基础层</strong>，在其上创建一个当前容器的存储层，称这个为容器<strong>运行时访问</strong>而准备的存储层为 <strong>容器存储层</strong>；</p>
+<blockquote>
+<p>容器存储层的生存周期和容器一样，容器消亡时，容器存储层也随之消亡。因此，任何保存于容器存储层的信息都会随容器删除而丢失；</p>
+</blockquote>
+<p><strong>tips 1.</strong> <span id="user-content-needVolume">按 Docker 规范，容器不应该向其存储层内写入任何数据，容器存储层要保持<strong>无状态化</strong>；</span></p>
+<blockquote>
+<p>注：Instead，应该使用 <strong>数据卷（Volume，类似 <code>Linux</code> 中的 <code>mount</code> 挂载目录）</strong>、或者 <strong>绑定宿主目录</strong>（这两种方法将在 Chapter 5 介绍），在这些位置的读写会跳过容器存储层，直接对宿主（或网络存储）发生读写，其性能和稳定性更高；</p>
+<p>相反，当我们运行一个容器的时候（<strong>如果不使用卷的话</strong>），我们做的任何文件修改都会被记录于容器存储层里，<strong>导致多个无关文件被修改，不利于迁移、维护</strong>；</p>
+</blockquote>
+<p><strong>tips 2.</strong> 数据卷的生存周期独立于容器，容器消亡，数据卷不会消亡，因此在容器被删除或重启后，在数据卷中的数据不会丢失；</p>
+</li>
+</ul>
+<h3 id="15-仓库">1.5 仓库</h3>
+<ul>
+<li>
+<p>Docker 社区提供集中的<strong>存储、分发镜像</strong>的服务，称为**<code>Docker Registry</code> 公开服务**，最常用的是 <code>Docker Hub</code>（可以理解成类似 <code>Github</code>、<code>Gitee</code> 一样）：提供 <strong>公共仓库（public repository）</strong> 服务，允许用户免费上传、下载公开的镜像；</p>
+<blockquote>
+<p>因此，<strong>Registry 和 Repository 是两个完全不同的概念</strong>；前者指注册的、提供这些服务的服务器，后者指可以被认为是一个具体的项目或目录；</p>
+<p>例如，对于仓库地址 <code>docker.io/ubuntu</code> 来说，<code>docker.io</code> 是注册服务器地址，<code>ubuntu</code> 是仓库名；</p>
+</blockquote>
+</li>
+<li>
+<p>用户也还可以借助 ① Docker 开发团队的开源 Docker Registry 镜像；或 ② 第三方软件（如 Harbor 和 Sonatype Nexus），来实现<strong>本地搭建私有 Docker Registry</strong>；</p>
+</li>
+</ul>
+<h2 id="chapter-2-使用镜像">Chapter 2. 使用镜像</h2>
+<h3 id="21-镜像获取">2.1 镜像获取</h3>
+<ul>
+<li>
+<p>从 <code>Docker Hub</code> 上获取：<code>docker pull [options] [addr:port/]&#x3C;RepositoryName>[:tag]</code></p>
+<ul>
+<li><code>[options]</code>：请运行 <code>docker pull --help</code> 查看；</li>
+<li><code>[addr:port/]</code>：默认 <code>docker.io:443</code>（<code>Docker Hub</code> 服务器）；</li>
+<li><code>&#x3C;RepositoryName></code>：格式为 <code>&#x3C;userName>/&#x3C;softwareName></code>，<strong>如果仅有 <code>softwareName</code>，则默认官方镜像（<code>userName = library</code>）</strong>;</li>
+<li><code>[:tag]</code>：<strong>镜像标签</strong>，可以理解成 <code>Git</code> 中的 <code>tag</code>，起到<strong>标识镜像版本或分类</strong>的作用；<strong>同一个镜像必须有相同的 ID，可以有不同的 <code>tag</code></strong>；</li>
+</ul>
+<blockquote>
+<p>下载会一层层下载（分层存储），完成后会显示<strong>每层 ID 前 12 位</strong>和镜像整体的 <code>sha256</code> 摘要；</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="22-列出镜像">2.2 列出镜像</h3>
+<ul>
+<li>
+<p>列出顶层镜像：<code>docker image ls</code>，显示 <strong>仓库名、标签、镜像 ID、创建时间和占用空间大小</strong>；</p>
+</li>
+<li>
+<p>关于 <strong>“占用空间大小”</strong>：由于 Docker 使用 Union FS 和多层存储结构，<strong>不同层间可以继承、复用</strong>，相同的层只需要保存一份即可，因此实际镜像硬盘占用空间很可能要比上面命令显示的小很多；</p>
+<blockquote>
+<p>想要查看<strong>镜像、容器、数据卷</strong>所占用的<strong>真实空间</strong>，请运行：<code>docker system df</code>；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>虚悬镜像（dangling image）</strong>：一种特殊的<strong>顶层镜像</strong>，这个镜像既没有仓库名，也没有标签，均为 <code>&#x3C;none></code>；</p>
+<ul>
+<li>产生原因：① 同一标签的镜像因为官方的维护，ID 发生变更，这样在 <code>docker pull</code> 同个镜像 <code>tag</code> 时，此镜像名被转移到了新下载的镜像身上，而旧的镜像上的这个名称则被取消；② 自己本地构建镜像（<code>docker build</code>，以后介绍）时，由于新旧镜像同名，旧镜像名称被取消；</li>
+<li><strong>查找虚悬镜像</strong>：<code>docker image ls -f dangling=true</code>（加 <code>-f</code> 参数，<code>--filter</code> 过滤）；</li>
+<li><strong>删除虚悬镜像</strong>：虚悬镜像已经失去了存在的价值，可以随意删除：<code>docker image prune</code>；</li>
+</ul>
+</li>
+<li>
+<p><strong>中间层镜像</strong>：想要看中间层镜像，需要使用 <code>docker image ls -a</code>（加 <code>-a</code> 参数）；</p>
+<blockquote>
+<p>此时可能会出现没有标签的镜像，<strong>但它们不是虚悬镜像，而是中间层镜像</strong>，由于多层存储结构，它们相互依赖，<strong>千万不能盲目删除</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>按条件筛选列出镜像</strong>：<code>docker image ls -f &#x3C;dangling=bool/since=repositoryName/label=labelName></code></p>
+</li>
+<li>
+<p><strong>输出格式化</strong>：<code>docker image ls --format "&#x3C;GoTemplate>"</code></p>
+<blockquote>
+<p>这里的 <code>GoTemplate</code> 是 Go 语言的<strong>模板语法</strong>，可以简单使用常见变量：<code>{{.ID}}</code>、<code>{{.Repository}}</code>、<code>{{.Tag}}</code>；</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="23-删除镜像">2.3 删除镜像</h3>
+<ul>
+<li>
+<p>镜像 ID 删除：<code>docker image rm &#x3C;IMAGE_ID></code></p>
+<blockquote>
+<p>一般只有脚本使用完整 ID，人工一般都使用短 ID，对长度没有要求，只要能区分就行（一般 长度大于 3 就能区分）</p>
+</blockquote>
+</li>
+<li>
+<p><code>repositoryName</code> 删除：<code>docker image rm &#x3C;RepositoryName></code>；</p>
+</li>
+<li>
+<p>镜像 <code>sha256</code> 摘要删除：<code>docker image &#x3C;name@sha256:VALUE></code>；</p>
+<blockquote>
+<p>查询镜像 <code>sha256</code> 摘要：<code>docker image ls --digests</code>；</p>
+</blockquote>
+</li>
+<li>
+<p>补充：<code>Untagged</code> 和 <code>Deleted</code> 的区别：请结合 <code>Git</code> 自行品味；<code>Git</code> 和这个很相似；</p>
+</li>
+<li>
+<p><strong>查询删除法</strong>：<code>docker image rm $(docker image ls -q &#x3C;之前的查询条件>)</code></p>
+</li>
+</ul>
+<h3 id="24-镜像定制和构建">2.4 镜像定制和构建</h3>
+<blockquote>
+<p>注：第一次学习感觉有难度的可以先跳过本节，直接进入下一章 Chapter 3！</p>
+</blockquote>
+<p><strong>镜像的定制实际上就是定制每一层所添加的配置、文件</strong>。</p>
+<blockquote>
+<p>正如官方文档所说：如果我们可以把每一层修改、安装、构建、操作的命令都写入一个脚本，用这个脚本来构建、定制镜像，那么之前提及的无法重复的问题、镜像构建透明性的问题、体积的问题就都会解决；</p>
+<p><strong>这个脚本</strong>（文本文档）就是 <code>Dockerfile</code>。和 <code>Makefile</code>、<code>CMakeLists</code> 有异曲同工之妙，名字必须是 <code>Dockerfile</code>；</p>
+</blockquote>
+<h4 id="241-dockerfile-定制">2.4.1 Dockerfile 定制</h4>
+<blockquote>
+<p><code>Dockerfile</code> 包含了一条条的 <strong>指令(Instruction)</strong>，每条指令构建一层，每行一条指令，末尾没有分号；</p>
+</blockquote>
+<h5 id="from-指令指定基础镜像"><code>FROM</code> 指令：指定基础镜像</h5>
+<ul>
+<li>
+<p>语法：<code>FROM &#x3C;REPO_NAME></code>，<code>&#x3C;REPO_NAME></code> 为之前提到的存储库名；</p>
+</li>
+<li>
+<p>所谓定制镜像，那一定是<strong>以一个镜像为基础，在其上进行定制</strong>；</p>
+</li>
+<li>
+<p>因此一个 <code>Dockerfile</code> 中 <code>FROM</code> 是<strong>必备的指令</strong>，并且<strong>必须是第一条指令</strong>；</p>
+</li>
+<li>
+<p><code>Docker Hub</code> 上有很多高质量基础镜像：</p>
+<ol>
+<li>服务类镜像：<code>nginx</code>、<code>redis</code>、<code>mongo</code>、<code>mysql</code>、<code>httpd</code>、<code>php</code>、<code>tomcat</code> 等；</li>
+<li>语言应用类镜像：<code>node</code>、<code>openjdk</code>、<code>python</code>、<code>ruby</code>、<code>golang</code> 等；</li>
+<li>操作系统类镜像（具有对应软件库可更自由地配置）：<code>ubuntu</code>、<code>debian</code>、<code>centos</code> 等；</li>
+</ol>
+</li>
+<li>
+<p><strong>空白基础镜像</strong>：<code>scratch</code>（意味着<strong>不以任何镜像为基础</strong>，接下来所写的指令将作为镜像第一层开始存在）；</p>
+<blockquote>
+<p>不以任何系统为基础，<strong>直接将可执行文件复制进镜像</strong>的做法并不罕见：</p>
+<ol>
+<li>Linux 下静态编译的程序（所需的一切库都已经在可执行文件中，无需操作系统的运行时支持）；</li>
+<li>大部分使用 Go 语言开发的应用（Go 特别适合容器微服务架构的原因之一）；</li>
+</ol>
+</blockquote>
+</li>
+</ul>
+<h5 id="run-指令执行命令"><code>RUN</code> 指令：执行命令</h5>
+<ul>
+<li>
+<p>语法：<code>RUN &#x3C;SH_COMMAND></code> 或 <code>RUN ["executableName", "param1", ...]</code>；</p>
+<ul>
+<li><code>RUN &#x3C;SH_COMMAND></code> 参数会自动翻译为 <code>RUN ["sh", "-c", "&#x3C;SH_COMMAND>"]</code>；</li>
+</ul>
+</li>
+<li>
+<p>⚠ <strong>注意：每一个 <code>RUN</code> 指令都会新建一层镜像层</strong>，因此从重用性角度出发，<strong>同一个目的的操作尽量写在一个 <code>RUN</code> 语句中</strong>，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这样的 Dockerfile 编写方式是不恰当的！！！结果就是产生非常臃肿、非常多层的镜像，不仅仅增加了构建部署的时间，也很容易出错。而且很多运行时不需要的东西，都被装进了镜像里，比如编译环境、更新的软件包等等</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> debian:stretch</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apt-get update</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apt-get install -y gcc libc6-dev make wget</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> wget -O redis.tar.gz </span><span style="color:#032563;--shiki-dark:#ADDCFF">"http://download.redis.io/releases/redis-5.0.3.tar.gz"</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mkdir -p /usr/src/redis</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> tar -xzf redis.tar.gz -C /usr/src/redis --strip-components=1</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> make -C /usr/src/redis</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> make -C /usr/src/redis install</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这段代码只有一个目的，就是编译、安装 redis 可执行文件，所以没有必要建立很多层，这只是一层的事情。</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> debian:stretch</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x; buildDeps=</span><span style="color:#032563;--shiki-dark:#ADDCFF">'gcc libc6-dev make wget'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; apt-get update \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; apt-get install -y $buildDeps \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; wget -O redis.tar.gz </span><span style="color:#032563;--shiki-dark:#ADDCFF">"http://download.redis.io/releases/redis-5.0.3.tar.gz"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; mkdir -p /usr/src/redis \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; tar -xzf redis.tar.gz -C /usr/src/redis --strip-components=1 \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; make -C /usr/src/redis \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; make -C /usr/src/redis install \</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 以下清理文件是非常重要的步骤，确保每一层只添加真正需要添加的东西，任何无关的东西都应该清理掉。</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; rm -rf /var/lib/apt/lists/* </span><span style="color:#A0111F;--shiki-dark:#FF9492">\ </span><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 清理了 apt 缓存文件</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; rm redis.tar.gz </span><span style="color:#A0111F;--shiki-dark:#FF9492">\	</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">		 # 清理了所有下载、展开的文件</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; rm -r /usr/src/redis \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; apt-get purge -y --auto-remove $buildDeps # 删除了为了编译构建所需要的软件和库</span></span></code></pre>
+<p>⚠ <strong>更重要的是</strong>，每个 <code>RUN</code> 指令由于所处的层数不一样，所以执行这个命令的命令行也不一样，这样就相当于开了新的命令行窗口，有的时候第一种写法甚至是错误的、无法运行的，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cd /app</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> echo </span><span style="color:#032563;--shiki-dark:#ADDCFF">"hello"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> > world.txt</span></span></code></pre>
+<p>你会发现 <code>world.txt</code> 根本不在 <code>/app/</code> 下面，因为下一个 <code>RUN</code> 的 console 已经不在 <code>/app/</code> 下面了；<strong>这就是对 Docker 分层存储理解不透的结果</strong>。也正是这个原因，请不要把 <code>Dockerfile</code> 作为 shell 脚本使用！</p>
+<p>想要实现上面的操作，可以改成：<code>RUN cd /app &#x26;&#x26; echo "hello" > world.txt</code>；</p>
+<p>⚠ 如果你实在需要分成多个 <code>RUN</code> 步骤（例如为了容器层的可重用性——中间多一层可以有其他用处），但<strong>又希望命令行固定在某个目录下进行</strong>，请参考下文 <strong><code>WORKDIR</code> 指令的使用</strong>；</p>
+</li>
+</ul>
+<h5 id="copy-指令复制文件"><code>COPY</code> 指令：复制文件</h5>
+<ul>
+<li>
+<p>语法：<code>COPY [--chown=&#x3C;user:group>] &#x3C;src1>[, src2, ...], &#x3C;dist1>[, dist2, ...]</code> ；</p>
+</li>
+<li>
+<p>支持 <code>--chown</code> 参数更改文件所属用户和组；</p>
+</li>
+<li>
+<p>使用 <code>COPY</code> 指令，源文件的各种元数据都会保留。比如读、写、执行权限、文件变更时间等；</p>
+</li>
+<li>
+<p><code>src</code> 源路径必须在上下文路径中，关于什么是上下文路径，建议立即查看 <a href="#contextPath"><strong>下文</strong>🔗</a>；</p>
+</li>
+<li>
+<p>不仅可以指定多个文件，<code>src</code> 还支持 <code>Go</code> 语言的 <a href="https://golang.org/pkg/path/filepath/#Match"><code>filepath.Match</code></a> 通配符规则，可以简单认为：</p>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <th>Regex 正则</th>
+        <th>Go::filepath.Match</th>
+    </tr>
+    <tr>
+        <td>.*</td>
+        <td>*</td>
+    </tr>
+    <tr>
+        <td>.?</td>
+        <td>?</td>
+    </tr>
+    <tr>
+        <td>[a-zA-Z]</td>
+        <td>[{a-zA-Z}]</td>
+    </tr>
+</tbody></table></div>
+</li>
+<li>
+<p><strong>如果源路径为文件夹，复制的时候不是直接复制该文件夹，而是将文件夹中的内容复制到目标路径</strong>；举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- Dockerfile</span></span>
+<span class="line"><span> |--- ABC.txt</span></span>
+<span class="line"><span> |--- testDir/</span></span>
+<span class="line"><span> 		|</span></span>
+<span class="line"><span> 		|--- DEF.txt</span></span>
+<span class="line"><span> 		|--- testDir2/</span></span>
+<span class="line"><span> 				|</span></span>
+<span class="line"><span> 				|--- FGH.txt</span></span>
+<span class="line"><span> 				|--- IJK.txt</span></span></code></pre>
+<p>上面的项目目录，如果在 Dockerfile 中有这么一段：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">...</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> . /app/</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">...</span></span></code></pre>
+<p>并且构建镜像以 <code>testDir</code> 为上下文根目录：<code>docker build -f Dockerfile -t XXX ./testDir/</code>，那么在容器中，<strong><code>testDir</code> 本身不会在里面</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>app/</span></span>
+<span class="line"><span>|--- DEF.txt</span></span>
+<span class="line"><span>|--- testDir2/</span></span>
+<span class="line"><span>		|</span></span>
+<span class="line"><span>		|--- FGH.txt</span></span>
+<span class="line"><span>		|--- IJK.txt</span></span></code></pre>
+</li>
+</ul>
+<h5 id="add-指令自动解压并复制文件"><code>ADD</code> 指令：自动解压并复制文件</h5>
+<ul>
+<li>和 <code>COPY</code> 语法几乎相同，<strong>真正需要 <code>ADD</code> 的场景是自动解压缩</strong>，即 <code>&#x3C;src></code> 路径是一个 <code>*.zip/*.bz/*.xz/*.gz/*.tar</code> 时会自动解压缩；<strong>其他时候应该使用语义明确的 <code>COPY</code></strong>；</li>
+</ul>
+<h5 id="cmd-指令设置容器启动命令"><code>CMD</code> 指令：设置容器启动命令</h5>
+<ul>
+<li>
+<p>用于指定默认的容器主进程的启动命令（容器启动指令 <code>docker run</code> 将在 3.1 介绍），语法和 <code>RUN</code> 相同；</p>
+</li>
+<li>
+<p>如果指定了该命令，那么当运行 <code>docker run</code> 后，<strong>默认运行容器中的 <code>/bin/bash</code></strong> 的行为将被更改为 <code>CMD</code> 后的指令；</p>
+</li>
+<li>
+<p><strong>易错点：前台执行 &#x26;&#x26; 后台执行</strong>；先问大家伙一个问题，下面的指令有意义吗？</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nginx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> echo </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;h1>Hello, nginx!&#x3C;/h1>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> > /usr/share/nginx/html/index.html</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> systemctl start nginx</span></span></code></pre>
+<p>如果你认为没有任何问题的话，恭喜你，<strong>你成功地将 传统虚拟机 和 docker 容器搞混了！</strong> 请你好好复习 <strong>1.2 和 1.4</strong> 的内容：容器本身就是一种进程，<strong>它不是虚拟机、内部不存在守护进程，因此不允许在“后台”启动应用，必须在前台，否则会直接退出</strong>；</p>
+<blockquote>
+<p>引用官方文档的一句话：对于容器而言，其启动程序就是容器应用进程，容器就是为了主进程而存在的，主进程退出，容器就失去了存在的意义，从而退出；</p>
+</blockquote>
+<p>上面的 <code>CMD systemctl start nginx</code> 会被解释成：<code>CMD ["sh", "-c", "service nginx start"]</code>，这样运行完这条指令后主进程直接结束！</p>
+<p><strong>想要在容器生存周期内持续运行 <code>nginx</code>，必须以指定前台的方式运行，如下：</strong></p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nginx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> echo </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;h1>Hello, nginx!&#x3C;/h1>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> > /usr/share/nginx/html/index.html</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [</span><span style="color:#032563;--shiki-dark:#ADDCFF">"nginx"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"-g"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"daemon off;"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span></span></code></pre>
+</li>
+</ul>
+<h5 id="entrypoint-指令设置容器入口点"><code>ENTRYPOINT</code> 指令：设置容器入口点</h5>
+<ul>
+<li>
+<p>语法和 <code>RUN</code>、<code>CMD</code> 都相同，<strong>它存在的主要作用有两个：① 更方便地从外部添加运行参数；② 更方便地进行容器运行前准备工作</strong>；</p>
+</li>
+<li>
+<p>想理解主要作用，需要知道 <code>ENTRYPOINT</code> 如何工作：<strong>当指定 <code>ENTRYPOINT</code> 后，<code>CMD</code> 指令的意义发生变化：<code>CMD</code> 默认值变为空，并且<code>CMD</code> 将作为 <code>ENTRYPOINT</code> 的参数进行传递</strong>；这使得 <code>ENTRYPOINT</code> 实现了上述两个优点；分别举一个栗子🌰说明：</p>
+<p><strong>①</strong> 假设有一个镜像是这么设计的：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ubuntu:18.04</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apt-get update \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; apt-get install -y curl \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; rm -rf /var/lib/apt/lists/*</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"curl"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"-s"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"http://myip.ipip.net"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span></code></pre>
+<p>如果<strong>想向里面的 <code>curl</code> 命令添加参数</strong>，例如 <code>-i</code>，是做不到的；</p>
+<p>（之后会介绍 <code>docker run [options] &#x3C;containerName> [CMD]</code> 启动容器的命令，在”容器名“后面的参数是 <code>CMD</code>，会覆盖 <code>Dockerfile</code> 中的 <code>CMD</code> 指令）</p>
+<p>但是如果这么写就不一样了：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ubuntu:18.04</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apt-get update \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; apt-get install -y curl \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; rm -rf /var/lib/apt/lists/*</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ENTRYPOINT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"curl"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"-s"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"http://myip.ipip.net"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span></code></pre>
+<p>这样在 <code>docker run</code> 最后指定 <code>CMD</code> 时，这个参数会传递给 <code>ENTRYPOINT</code> 作为参数，完美解决这个传参问题；</p>
+<p><strong>②</strong> 再假设我们在使用一个数据库镜像，可能需要以 <code>root</code> 身份完成一些数据库配置、初始化的工作，再根据需要<strong>切换用户以保证安全性</strong>；<strong>比如官方 <code>Redis</code> 镜像是这么做的</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># File: Dockerfile</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> alpine:3.4</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">...</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># root 身份建立用户组相关设置</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> addgroup -S redis &#x26;&#x26; adduser -S -G redis redis</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">...</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ENTRYPOINT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [</span><span style="color:#032563;--shiki-dark:#ADDCFF">"docker-entrypoint.sh"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]		# 容器启动后执行该脚本</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">EXPOSE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 6379</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"redis-server"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]	# 因为上文有 ENTRYPOINT，所以这里不是指容器的启动命令，</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">						# 而是指传给 ENTRYPOINT 的默认参数是 "redis-server"</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">#!/bin/sh</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># allow the container to be started with `--user`</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#023B95;--shiki-dark:#91CBFF">$1</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'redis-server'</span><span style="color:#A0111F;--shiki-dark:#FF9492"> -a</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "$(</span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -u</span><span style="color:#032563;--shiki-dark:#ADDCFF">)"</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> '0'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]; </span><span style="color:#A0111F;--shiki-dark:#FF9492">then</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    find</span><span style="color:#032563;--shiki-dark:#ADDCFF"> .</span><span style="color:#A0111F;--shiki-dark:#FF9492"> \!</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -user</span><span style="color:#032563;--shiki-dark:#ADDCFF"> redis</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -exec</span><span style="color:#032563;--shiki-dark:#ADDCFF"> chown</span><span style="color:#032563;--shiki-dark:#ADDCFF"> redis</span><span style="color:#032563;--shiki-dark:#ADDCFF"> '{}'</span><span style="color:#032563;--shiki-dark:#ADDCFF"> +</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    exec</span><span style="color:#032563;--shiki-dark:#ADDCFF"> gosu</span><span style="color:#032563;--shiki-dark:#ADDCFF"> redis</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "</span><span style="color:#023B95;--shiki-dark:#91CBFF">$0</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "</span><span style="color:#023B95;--shiki-dark:#91CBFF">$@</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">fi</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">exec</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "</span><span style="color:#023B95;--shiki-dark:#91CBFF">$@</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这个脚本指的就是根据 CMD 参数的内容来判断，如果是 redis-server 的话，</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 则切换到 redis 用户身份启动服务器，否则依旧使用 root 身份执行</span></span></code></pre>
+</li>
+</ul>
+<h5 id="env-指令设置环境变量"><code>ENV</code> 指令：设置环境变量</h5>
+<ul>
+<li>
+<p>语法：<code>ENV &#x3C;key> &#x3C;value></code> 或 <code>ENV &#x3C;key1>=&#x3C;value1> [&#x3C;key2>=&#x3C;value2> ...]</code>（语法特殊，只有多个环境变量参数间不用加逗号），<strong>环境变量将停留在容器的全生命周期中</strong>；</p>
+</li>
+<li>
+<p>它的作用：设置合适的环境变量可以让维护工作变得轻松，例如 <code>node</code> 官方镜像的 Dockerfile：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ENV</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> NODE_VERSION 7.2.0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> curl -SLO </span><span style="color:#032563;--shiki-dark:#ADDCFF">"https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  &#x26;&#x26; curl -SLO </span><span style="color:#032563;--shiki-dark:#ADDCFF">"https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt.asc"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  &#x26;&#x26; gpg --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  &#x26;&#x26; grep </span><span style="color:#032563;--shiki-dark:#ADDCFF">" node-v$NODE_VERSION-linux-x64.tar.xz</span><span style="color:#A0111F;--shiki-dark:#FF9492">\$</span><span style="color:#032563;--shiki-dark:#ADDCFF">"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> SHASUMS256.txt | sha256sum -c - \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  &#x26;&#x26; tar -xJf </span><span style="color:#032563;--shiki-dark:#ADDCFF">"node-v$NODE_VERSION-linux-x64.tar.xz"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> -C /usr/local --strip-components=1 \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  &#x26;&#x26; rm </span><span style="color:#032563;--shiki-dark:#ADDCFF">"node-v$NODE_VERSION-linux-x64.tar.xz"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> SHASUMS256.txt.asc SHASUMS256.txt \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  &#x26;&#x26; ln -s /usr/local/bin/node /usr/local/bin/nodejs</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ...</span></span></code></pre>
+</li>
+</ul>
+<h5 id="arg-指令设置构建参数"><code>ARG</code> 指令：设置构建参数</h5>
+<ul>
+<li>
+<p>语法与 <code>ENV</code> 相同，不过 <code>ARG</code> 只是<strong>构建镜像时临时存在的环境变量</strong>，并且<strong>只在 <code>FROM</code> 中生效</strong>，想要在其他语句中使用，必须重新指定，举几个栗子🌰：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 情况 1 ----------------------------</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${DOCKER_USERNAME}/alpine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x ; echo ${DOCKER_USERNAME} # 这步是无效输出</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 情况 2 -----------------------------</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${DOCKER_USERNAME}/alpine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 要想在 FROM 之后使用，必须再次指定</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x ; echo ${DOCKER_USERNAME} # 这样才是有效输出</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 情况 3（多阶段构建，后面说） -----------</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这个变量在每个 FROM 中都生效（使用的场合必须要都是 FROM）</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${DOCKER_USERNAME}/alpine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x ; echo 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${DOCKER_USERNAME}/alpine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x ; echo 2</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 情况 4（多阶段构建）-------------------</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${DOCKER_USERNAME}/alpine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 在FROM 之后使用变量，必须在每个阶段分别指定</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x ; echo ${DOCKER_USERNAME} # 有效输出</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${DOCKER_USERNAME}/alpine</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 在FROM 之后使用变量，必须在每个阶段分别指定</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ARG</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DOCKER_USERNAME=library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> set -x ; echo ${DOCKER_USERNAME} # 有效输出</span></span></code></pre>
+</li>
+</ul>
+<h5 id="volume-指令定义匿名卷"><code>VOLUME</code> 指令：定义匿名卷</h5>
+<ul>
+<li>
+<p>语法：<code>VOLUME &#x3C;inContainerPath></code> 或 <code>VOLUME "&#x3C;inPath1>", "&#x3C;inPath2>, ..."</code>；</p>
+</li>
+<li>
+<p>它的作用：在 <a href="#needVolume">之前</a> 提到过，容器运行时应该尽量保持容器存储层不发生写操作，所以数据库类需要保存动态数据的应用，其数据库文件应该保存于卷(volume)中（后面 <strong>5.1</strong> 会介绍数据卷），而<strong>为了防止用户运行容器 <code>docker run</code> 忘记加 <code>-v</code> 参数（后面说）来指定目录挂载卷，可以在 <code>Dockerfile</code> 中写 <code>VOLUME</code> 匿名卷，相当于“没有指定目录名的默认卷”</strong>；</p>
+<p>这样在运行时如果用户不指定挂载，其应用也可以正常运行，不会向容器存储层写入大量数据；</p>
+<blockquote>
+<p>注意：匿名卷正因为匿名、没有指定在 <code>Host OS</code> 上的挂载目录，docker engine 会自动选择诸如： <code>/var/lib/docker/</code> 这样的一些位置存起来，在容器删除后也不会自动删除，得自己找，比较麻烦；</p>
+<p><strong>所以尽量自己记得挂载数据卷，不要依赖匿名卷</strong>；</p>
+</blockquote>
+</li>
+</ul>
+<h5 id="expose-指令声明端口"><code>EXPOSE</code> 指令：声明端口</h5>
+<ul>
+<li>语法：<code>EXPOSE &#x3C;port1> [port2 ...]</code> （和 <code>ENV</code> 一样，多个参数没逗号）；</li>
+<li>⚠ <strong>注意：是声明，而不是直接暴露</strong>，意味着在容器运行时<strong>并不会因为这个声明应用就会开启这个端口的服务</strong>；那它有什么用呢？</li>
+<li>它的作用：① <strong>帮助镜像使用者理解</strong>这个镜像服务的守护端口，以方便自行配置映射；② 当使用 <code>docker run</code> 的 <code>-P(大写)</code> 参数（后面介绍，是将容器端口开放到 <code>Host OS</code> 的随机端口）时，默认使用 <code>EXPOSE</code> 声明的端口；</li>
+<li><strong>辨析：<code>EXPOSE</code> 不能和 <code>docker run</code> 的 <code>-p(小写)</code> 参数</strong>（也是后面介绍）<strong>作用搞混，后者是真的会进行从宿主到容器的端口映射，而前者只是声明</strong>；</li>
+</ul>
+<h5 id="workdir-指令指定工作目录"><code>WORKDIR</code> 指令：指定工作目录</h5>
+<ul>
+<li>
+<p>语法：<code>WORKDIR &#x3C;inContainerDir></code>（如果容器内该目录不存在，则<strong>会自动创建</strong>）；</p>
+</li>
+<li>
+<p>它的作用：<strong>改变以后各层的工作目录位置</strong>，确保每一层的命令行默认位置都在该目录下；如果参数是<strong>相对路径</strong>，那么和<strong>之前的</strong>工作目录有关，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /a</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ...</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> b</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> c</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> pwd	# 此时在容器内命令行中打印的应该是 /a/b/c/</span></span></code></pre>
+</li>
+</ul>
+<h5 id="user-指令指定当前用户"><code>USER</code> 指令：指定当前用户</h5>
+<ul>
+<li>
+<p>语法：<code>USER &#x3C;userName>[:userGroup]</code>；</p>
+</li>
+<li>
+<p>它的作用：<strong>改变</strong>之后层的执行 <code>RUN</code>, <code>CMD</code> 以及 <code>ENTRYPOINT</code> 这类命令的<strong>身份</strong>（之前说过，docker 容器有一套完整独立的命名空间）；</p>
+</li>
+<li>
+<p>和 <code>WORKDIR</code> 的异同比较：</p>
+<ul>
+<li>和 <code>WORKDIR</code> 的作用效果类似，都是<strong>改变环境状态并影响以后的层</strong>；</li>
+<li>和 <code>WORKDIR</code> 不同的是，如果指定用户不存在，则无法切换——<strong>此指令不会自动创建用户</strong>；</li>
+</ul>
+</li>
+<li>
+<p>⚠ 如果要建立一个用户、用户组（大多数时候用 <code>RUN</code>），并且在 <code>RUN</code> 的中途想要切换用户（不添加中间层的情况，就没法使用 <code>USER</code>），请 <strong>一定不要</strong> 使用 <code>su</code> 和 <code>sudo</code>，因为通常在刚下载的原始镜像中都需要比较麻烦的配置，而且在 TTY 缺失的环境下经常出错；</p>
+<blockquote>
+<p>尤其是这种情况：<strong>如果容器内的应用需要 “优雅停机”（接收信号量 <code>SIGABRT</code>）</strong>，那么一定需要这个应用的进程<strong>在容器内的 <code>PID</code> = 1</strong>；而运行 <code>su/sudo</code> 会先建立 <code>sudo</code> 进程，再建立后面的进程，不能保证容器应用的 <code>PID</code> = 1！</p>
+</blockquote>
+<p><strong>正确做法之一是下载并使用 <code>gosu</code></strong>，以 <code>redis</code> 镜像中用户设置和切换为例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 建立 redis 用户和用户组</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> groupadd -r redis &#x26;&#x26; useradd -r -g redis redis</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 下载 gosu</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> wget -O /usr/local/bin/gosu </span><span style="color:#032563;--shiki-dark:#ADDCFF">"https://github.com/tianon/gosu/releases/download/1.12/gosu-amd64"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; chmod +x /usr/local/bin/gosu \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x26;&#x26; gosu nobody true</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 设置 CMD，并使用 gosu 换另外的用户传参（gosu 使用方法：gosu + user + cmd）</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"exec"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"gosu"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"redis"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"redis-server"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span></code></pre>
+<p>至于使用 <code>gosu</code> 而不是 <code>su/sudo</code> 的深层原因，我看有篇博客写的不错，如果感兴趣这方面的原理可以戳 <a href="https://www.cnblogs.com/gaoyuechen/p/14336078.html">这里🔗</a>；不过看懂英文的话，最好看 <code>gosu</code> 官方解释：<a href="https://github.com/tianon/gosu">github 传送门</a>；</p>
+<p><strong>另一种正确方法比较方便，是使用 <code>chroot</code> 的 <code>--userspec</code> 参数</strong>：<code>chroot --userspec=&#x3C;userName></code>，可以完成相似效果；</p>
+</li>
+</ul>
+<h5 id="healthcheck-指令健壮性检查"><code>HEALTHCHECK</code> 指令：健壮性检查</h5>
+<ul>
+<li>
+<p>语法：<code>HEALTHCHECK [OPTIONS] CMD &#x3C;HOST_COMMAND></code> 或 <code>HEALTHCHECK NONE</code>；</p>
+<ul>
+<li><strong><code>HEALTHCHECK</code> 和 <code>CMD</code>、<code>ENTRYPOINT</code> 一样，只可以出现一次，如果写了多个，只有最后一个生效</strong>；</li>
+<li><code>[options]</code>：<code>--interval=&#x3C;带单位的数值></code>、<code>--timeout=&#x3C;...></code> 前面两个都默认 <code>30s</code>；<code>--retries=&#x3C;N></code> 默认 3 次，超过则认为不健康；</li>
+<li><code>CMD &#x3C;...></code>：检查时由宿主机向容器内执行的指令，指令返回值代表本次检查是否成功：<code>0:成功, 1:失败, 2:放弃结果</code>；</li>
+<li><code>NONE</code>：如果基础镜像有健康检查指令，使用这行可以屏蔽掉其健康检查指令；</li>
+</ul>
+</li>
+<li>
+<p>它的作用：引用官方文档的话：</p>
+<blockquote>
+<p>在没有 <code>HEALTHCHECK</code> 指令前，Docker engine 只可以通过容器内主进程是否退出来判断容器是否状态异常。很多情况下这没问题，但是如果程序进入<strong>死锁</strong>状态，或者<strong>死循环</strong>状态，应用进程并不退出，但是该容器已经无法提供服务了。</p>
+<p>而自 1.12 之后，Docker 提供了 <code>HEALTHCHECK</code> 指令，通过该指令指定一行命令，用这行命令来判断容器主进程的服务状态是否还正常，从而<strong>比较真实地反应</strong>容器实际状态。</p>
+</blockquote>
+</li>
+<li>
+<p>举个例子🌰：对于一个网络服务而言，如果需要检查 WEB 服务是否还有响应，那么可以这么写：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nginx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apt-get update &#x26;&#x26; apt-get install -y curl &#x26;&#x26; rm -rf /var/lib/apt/lists/*</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">HEALTHCHECK</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> --interval=5s --timeout=3s \</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">  CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> curl -fs http://localhost/ || exit 1		# 使用 curl 来判断</span></span></code></pre>
+</li>
+<li>
+<p>健康检查的日志可以使用 <code>docker inspect --format '{{json .State.Health}}' &#x3C;containerName></code> 来查看（json 格式）；</p>
+</li>
+</ul>
+<h5 id="onbuild-指令多级构建准备"><code>ONBUILD</code> 指令：多级构建准备</h5>
+<ul>
+<li>
+<p>语法：<code>ONBUILD &#x3C;所有其他指令></code>；</p>
+</li>
+<li>
+<p>它的效果：它后面跟的是其它指令，而<strong>在当前镜像构建时并不会被执行</strong>。只有当以当前镜像为基础镜像，去构建下一级镜像的时候才会被执行；</p>
+</li>
+<li>
+<p>它的作用：<strong>提升镜像多级构建的重用性和扩展性</strong>；这句非常抽象，需要举例说明；首先说明<strong>什么是多级构建</strong>——利用已构建好的镜像为基础，构建下一级镜像（<strong>事实上所有镜像都是这么构建的，但多级构建更强调这几个镜像都是自己写出来的</strong>）</p>
+<blockquote>
+<p>以下的例子涉及 <code>node.js</code> 相关知识，只需了解 <code>node.js</code> 使用 <code>npm</code> 作为包管理器之一，相关包依赖和启动信息存在 <code>package.json</code> 中，可以类比成 <code>Python</code> 中的 <code>pip</code> 和 <code>requirements.txt</code>；部署项目时需要在根目录下执行 <code>npm install</code> 安装依赖，才能运行项目；</p>
+</blockquote>
+<p>🌰 假设我们在一个 <code>node.js</code> 项目中，目录情况如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- Dockerfile</span></span>
+<span class="line"><span> |--- package.json</span></span>
+<span class="line"><span> |--- ... 			# 其他项目文件</span></span></code></pre>
+<p>因此 Dockerfile 应该这么写：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> node:slim</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /app				# 创建并以 /app 为工作目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./package.json /app	# 将当前上下文目录下的 package.json 文件复制到镜像中的 /app/ 下</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"npm"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"install"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]	# 执行 sh -c npm install 安装项目依赖</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> . /app/				# 将当前上下文目录中(即客户端中的项目根目录)所有文件复制到 /app/ 下</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"npm"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"start"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]		# 设置容器默认启动命令为 npm start</span></span></code></pre>
+<p>很好。那如果还有一个项目，<strong>项目文件不一样，但依赖的包和它一模一样</strong>，如果想要定制为镜像，应该怎么办？你可能会说，简单！把 Dockerfile 直接复制过去不就行了？好，那如果还有 5 个、10个呢？<strong>直接复制 Dockerfile 一定不现实，会给版本控制造成极大阻碍</strong>（例如，如果你想把这些所有项目的镜像基础 <code>node:slim</code> 换成 <code>node:alpine</code>，那你得一个个改）；</p>
+<p>聪明的人会想，这也好办，直接把<strong>和项目无关的部分提出来</strong>——这样公共部分只要修改一次就行（<strong>这就是多级构建的思想</strong>，注意和后面的 <strong>多阶段构建区分</strong>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 公共镜像的 Dockerfile</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> node:slim</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /app</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"npm"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"start"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span></code></pre>
+<p>假设这个生成的镜像名叫 <code>my-node</code>，那么某一个用到这个镜像的项目的 Dockerfile 可以这么写：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 用到公共镜像的某个项目镜像的 Dockerfile</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> my-node</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./package.json /app</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"npm"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"install"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> . /app/</span></span></code></pre>
+<p>这么进行 “多级构建” 是没有问题的；但是，如果项目创建容器时，我想给<strong>每个项目的启动命令 <code>npm install</code> 都加个相同的参数呢</strong>？哦吼，完了，问题又回去了，是不是要一个个改呢……有些同学会说：那把 <code>RUN</code> 挪到公共镜像的 Dockerfile 中？不行。因为下面的 <code>COPY</code> 和 <code>RUN</code> 和项目有关，<strong>如果这样构建，某个项目的文件就进入公共镜像中，显然不符合重用的要求</strong>；</p>
+<p>这个时候，应该用 <code>ONBUILD</code> 完成：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 公共镜像的 Dockerfile</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> node:slim</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mkdir /app</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /app</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ONBUILD</span><span style="color:#A0111F;--shiki-dark:#FF9492"> COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./package.json /app</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ONBUILD</span><span style="color:#A0111F;--shiki-dark:#FF9492"> RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"npm"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"install"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ONBUILD</span><span style="color:#A0111F;--shiki-dark:#FF9492"> COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> . /app/</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [ </span><span style="color:#032563;--shiki-dark:#ADDCFF">"npm"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"start"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ]</span></span></code></pre>
+<p>这样 <code>ONBUILD</code> 这几步在构建公共镜像时不会运行，而各个项目只需要写：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> my-node</span></span></code></pre>
+<p>**这一句话就行！**是不是非常方便！</p>
+</li>
+</ul>
+<h5 id="label-指令添加镜像元数据-metadata"><code>LABEL</code> 指令：添加镜像元数据 metadata</h5>
+<ul>
+<li>
+<p>一般是用来申明镜像的作者、文档地址等：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LABEL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> org.opencontainers.image.authors=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"XXX"</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LABEL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> org.opencontainers.image.documentation=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"https://XXX"</span></span></code></pre>
+</li>
+</ul>
+<h5 id="shell-指令指定命令行运行参数"><code>SHELL</code> 指令：指定命令行运行参数</h5>
+<ul>
+<li>
+<p>语法：<code>SHELL ["executable", "params"]</code></p>
+</li>
+<li>
+<p>作用：用来指定 <code>RUN</code> <code>ENTRYPOINT</code> <code>CMD</code> 指令的 shell，Linux 中默认为 <code>["/bin/sh", "-c"]</code></p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SHELL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [</span><span style="color:#032563;--shiki-dark:#ADDCFF">"/bin/sh"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"-cex"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 命令转为 /bin/sh -cex "nginx"</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ENTRYPOINT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nginx</span></span></code></pre>
+</li>
+</ul>
+<h5 id="很重要的网站">很重要的网站</h5>
+<ul>
+<li>
+<p><code>Docker</code> 官方镜像 <code>Dockerfile</code>：<a href="https://github.com/docker-library/docs">Dockerfile contents - github</a>；</p>
+<p>在你不知道官方镜像的设计，或者想学习官方 Dockerfile 的用法时，这是极好的了解途径；</p>
+</li>
+</ul>
+<h4 id="242-从容器快照定制">2.4.2 从容器快照定制</h4>
+<p><strong>见 3.4 容器的导入和导出</strong></p>
+<h4 id="243-构建镜像">2.4.3 构建镜像</h4>
+<ul>
+<li>
+<p>语法：<code>docker build [options] &#x3C;contextPath></code></p>
+</li>
+<li>
+<p><code>[options]</code> 中 <strong>最常用的是 <code>-t &#x3C;tagName></code>，给生成的镜像固定一个标签</strong>、<code>-f &#x3C;DockerfilePath></code> 指定 <code>Dockerfile</code>；</p>
+</li>
+<li>
+<p><span id="user-content-contextPath"><code>&#x3C;contextPath></code> 指<strong>上下文路径</strong>，想要理解它，就需要理解部分 <code>docker build</code> 的工作原理</span>：</p>
+<img src="data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwBACdASogABYAPtVcpEyoJaOiMAwBABqJYwCdACHXiw7KPVANDohYutjyWyasAP703fNUYPACQcdhxTm5ocGQwQ+ViKstYGVVOk8mh/8iOeeZnSmroD9EpJWeSAAA" alt="" width="1488" height="1015" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7fbf6c0a75901765474d5336182e7c817d2da454b2e7b95eaf1a5c2ea14f7b76.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwBACdASogABYAPtVcpEyoJaOiMAwBABqJYwCdACHXiw7KPVANDohYutjyWyasAP703fNUYPACQcdhxTm5ocGQwQ+ViKstYGVVOk8mh/8iOeeZnSmroD9EpJWeSAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1488/1015"><noscript><img src="https://cdn.sjtuxhw.top/images/7fbf6c0a75901765474d5336182e7c817d2da454b2e7b95eaf1a5c2ea14f7b76.webp" alt="" width="1488" height="1015" loading="lazy"></noscript>
+<ul>
+<li>
+<p>Docker <strong>采用 C/S 架构设计</strong>，在运行时分为 Docker Engine（也就是服务端守护进程 <code>containerd</code>）和客户端工具（图片最上面的 4 个）；</p>
+</li>
+<li>
+<p>Docker 的引擎提供了一组 REST API，被称为 <a href="https://docs.docker.com/develop/sdk/">Docker Remote API</a>，而如 <code>docker</code> 命令这样的客户端工具，则是通过这组 API 与 Docker 引擎交互，从而完成各种功能；<strong>这种 C/S 分离式的设计，使得操作远程服务器的 docker engine 和本地一样轻松</strong>；</p>
+</li>
+<li>
+<p>所以什么是上下文路径（contextPath）？</p>
+<ol>
+<li>
+<p>构建镜像时，构建操作一定是在服务器端进行（C/S 架构），因此服务端会请求将 <strong><code>Dockerfile</code> 所在目录（这不是 contextPath，因为默认不用 <code>-f DockerfileName</code> 指定的，引擎默认是上下文目录下的 <code>Dockerfile</code>）下的</strong>所有文件打包，并从客户端传递给 <code>Docker Engine</code>；</p>
+<blockquote>
+<p>正因如此，① 应该将 <code>Dockerfile</code> 置于一个<strong>空目录</strong>下，或者<strong>项目根目录</strong>下；</p>
+<p>② 如果该目录下没有所需文件，那么应该把所需文件<strong>复制一份过来</strong>；</p>
+<p>③ 如果目录下有些东西确实不希望构建时传给 Docker 引擎，那么可以用 <code>.gitignore</code> 一样的语法写一个 <strong><code>.dockerignore</code></strong>，该文件是用于剔除不需要作为上下文传递给 Docker 引擎的；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>真正的 contextPath 是</strong>：<code>docker build</code> 指定<strong>要压缩给服务器的目录</strong>，<strong>并且从此以后，<code>Dockerfile</code> 中的所有的相对路径（如 <code>COPY</code> 等命令，也强烈建议是相对路径）的 “<code>.</code>” 都代表 <code>docker build</code> 中指定的上下文目录</strong>；</p>
+</li>
+</ol>
+</li>
+<li>
+<p>举个两个栗子🌰🌰帮助理解上面内容：</p>
+<ol>
+<li>
+<p>假设有一个项目结构是这样的，想要添加到 <code>nginx</code> 镜像中合成新的镜像：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- Dockerfile</span></span>
+<span class="line"><span> |--- .dockerignore</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- index.html</span></span>
+<span class="line"><span> |--- webConfig		# nginx 配置文件</span></span></code></pre>
+<p>由于 <code>Dockerfile</code> 恰在项目根目录下，因此可以这么写（这里只是演示什么是上下文目录，不建议这么做，建议使用<strong>数据卷或挂载主机目录</strong>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nginx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./index.html /usr/share/nginx/html/index.html</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./webConfig /etc/nginx/site-avaliable/webConfig</span></span></code></pre>
+<p>那么指令应该这么写：<code>docker build -t my_nginx:v1 .</code></p>
+<p>这里：</p>
+<p>① 无需指定 <code>Dockerfile</code>，是因为上下文目录恰好指定的是当前目录，该目录下又恰好有 <code>Dockerfile</code>，因此不用指定；</p>
+<p>② <code>Dockerfile</code> 中 <code>COPY</code> 语句中的 “源目录(第一参数)” 中的 “<code>.</code>” 指的是 <strong>contextPath</strong>，也是在服务器端解压后的 “<code>.</code>”，<strong>而非客户端的“当前目录”</strong>；</p>
+</li>
+<li>
+<p>再假设有一个项目结构是这样的，想以 <code>src/</code> 为整个项目打包进容器：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- Dockerfile</span></span>
+<span class="line"><span> |--- .dockerignore</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- src/</span></span>
+<span class="line"><span> 		|--- index.html</span></span>
+<span class="line"><span> 		|--- webConfig		# nginx 配置文件</span></span></code></pre>
+<p>那么如果 <code>Dockerfile</code> 这么写：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nginx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./index.html /usr/share/nginx/html/index.html</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ./webConfig /etc/nginx/site-avaliable/webConfig</span></span></code></pre>
+<p>则指令应该这么写：<code>docker build -f ./Dockerfile -t my_nginx:v1 ./src/</code></p>
+<p>这里：</p>
+<p>① <strong>指定了上下文路径是 <code>src/</code>，意味着只会给 docker engine 压缩打包这个目录，仅此而已</strong>；</p>
+<p>② 在这个上下文目录（<code>src/</code>）中，没有 <code>Dockerfile</code>，因此需要指定 <code>Dockerfile</code> 在客户端的位置； <code>-f</code> 参数指定 <code>Dockerfile</code>，<strong>这个路径和 contextPath 无关，真的是客户端的路径</strong>；</p>
+<p>③ 在 <code>Dockerfile</code> 中，<code>COPY</code> 的源路径（第一参数）中的 “<code>.</code>” 可以理解为的是在服务器端<strong>刚解压后的当前路径</strong>，如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> . &#x3C;--- 它就是上下文路径在 Dockerfile 中表示的含义</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- index.html</span></span>
+<span class="line"><span> |--- webConfig</span></span></code></pre>
+</li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="244-多阶段构建">2.4.4 多阶段构建</h4>
+<ul>
+<li>
+<p><strong>多阶段构建和多级构建的对比：后者的目的是为了提升重用性，多写了几个镜像并依赖构建；前者是因为原本的镜像过于庞大，要拆解镜像层次，人为降低镜像的体积</strong>；前者一次只会一次构建出一个镜像，后者强调分步构建好几个镜像；</p>
+</li>
+<li>
+<p>使用方法：<strong>就是一个 Dockerfile 文件中写好几个 <code>FROM</code></strong>，引入 <code>as</code> 关键字，使得外部可以通过 <code>docker build</code> 的 <code>--target</code> 参数<strong>指定构建的阶段</strong>；并且多阶段之间的镜像<strong>可以相互复制文件</strong>！</p>
+<p>举个例子🌰：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> golang:alpine </span><span style="color:#A0111F;--shiki-dark:#FF9492">as</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> builder</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apk --no-cache add git</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /go/src/github.com/go/helloworld/</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> go get -d -v github.com/go-sql-driver/mysql</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> app.go .</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o app .</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> alpine:latest </span><span style="color:#A0111F;--shiki-dark:#FF9492">as</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> apk --no-cache add ca-certificates</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /root/</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这里是使用上一阶段(--from=0) “builder” 镜像的文件</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 0 是“上一个”的简写，还可以 --from=builder</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">COPY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> --from=0 /go/src/github.com/go/helloworld/app .</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [</span><span style="color:#032563;--shiki-dark:#ADDCFF">"./app"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span></span></code></pre>
+<p>也可以只构建 <code>builder</code>：<code>docker build --target builder -t XXX:XX .</code></p>
+</li>
+<li>
+<p>⚠ <strong>当需要的容器服务过于多的时候，写 <code>Dockerfile</code> 变得很繁琐（例如一个镜像中同时需要 python、nginx、redis 服务等），建议使用 <code>docker compose</code>（见 Chapter 7）</strong>；</p>
+</li>
+</ul>
+<h2 id="chapter-3-操作容器">Chapter 3. 操作容器</h2>
+<h3 id="31-创建和启动容器">3.1 创建和启动容器</h3>
+<h4 id="311-新建容器并启动">3.1.1 新建容器并启动</h4>
+<ul>
+<li>
+<p>语法：<code>docker run [options] &#x3C;IMAGE_NAME or ID> [CMD]</code>；</p>
+<ul>
+<li>
+<p><code>[options]</code>：① <code>-i</code> 启动容器内 bash 并绑定于 stdin 允许交互；</p>
+<p>② <code>-t</code> 分配伪终端（显示命令提示符，<strong>常和 <code>-i</code> 联用将容器 I/O 绑定在当前 TTY 上：<code>-it</code></strong>）；</p>
+<blockquote>
+<p>如果使用 <code>-i</code> 参数，<code>[CMD]</code> 为必须项，且一般填写 <code>/bin/bash</code> 或 sh；</p>
+</blockquote>
+<p>③ <code>-d</code> 拒绝和当前终端连接（detach，在启动容器后不与当前 TTY 关联，与 <code>-it</code> 互斥，此时 <strong>stdout 的内容可以使用 <code>docker container logs</code> 查看</strong>）；</p>
+<p>④ <code>-p &#x3C;host_port:container_port></code> 将容器指定端口映射到主机指定端口；</p>
+<p>⑤ <code>-P</code> 将容器端口开放到 <code>Host OS</code> 的随机端口；</p>
+<p>⑥ <code>-v &#x3C;host_dir:container_dir></code> 将主机指定目录作为<strong>数据卷</strong>挂载到容器指定目录上，<strong>不会覆盖</strong> Dockerfile 中的 <code>VOLUME</code> 指令。因为如果有 <code>VOLUME</code> 指令，那么在构建镜像时匿名卷已被创建；（<strong>详细见 Chapter 5</strong>）</p>
+<p>⑦ <code>--name &#x3C;containerName></code> 为容器命名，<strong>在容器互联、集群时非常重要</strong>；</p>
+<p>⑧ <code>--network</code> 参数见 <strong>6.2 容器互联</strong>；</p>
+</li>
+<li>
+<p><code>[CMD]</code>：<strong>会覆盖 Dockerfile 中的 <code>CMD</code> 指令</strong>；</p>
+</li>
+</ul>
+</li>
+<li>
+<p>运行该命令后 docker engine 在干什么：</p>
+<ol>
+<li>检查本地是否存在指定的镜像，不存在就从 Docker Registory 下载；</li>
+<li>利用镜像创建并启动一个容器；</li>
+<li>分配一个文件系统，并在只读的镜像层外面挂载一层可读写层；</li>
+<li>从宿主主机配置的网桥接口中桥接一个虚拟接口到容器中去；</li>
+<li>从地址池配置一个 ip 地址给容器；</li>
+<li>执行用户指定的应用程序；</li>
+<li>执行完毕后容器被终止；</li>
+</ol>
+</li>
+</ul>
+<h4 id="312-启动已终止的容器">3.1.2 启动已终止的容器</h4>
+<p>就一句：<code>docker container start &#x3C;ID></code>（如果容器没有exit，应该用 <code>restart</code>）；</p>
+<h3 id="32-终止容器">3.2 终止容器</h3>
+<p>也就一句：<code>docker container stop &#x3C;ID></code>；</p>
+<p>此外，查看所有<strong>正在运行的</strong>容器：<code>docker container ls</code>；</p>
+<p>⚠ <strong>处于终止状态的容器需要在后面加 <code>-a</code> 参数：<code>docker container ls -a</code></strong>；</p>
+<h3 id="33-进入容器">3.3 进入容器</h3>
+<p>本质上就是在容器中创建一个 bash 程序，并把 I/O 绑定到当前 TTY 上。总共两种方法：</p>
+<ul>
+<li><code>docker attach &#x3C;ID></code>，不建议使用，因为执行 <code>exit</code> 退出这个 bash 后，会给整个容器发送 SIGABRT 信号，导致终止；</li>
+<li><code>docker exec -it &#x3C;ID> bash</code>：使用 <code>exit</code> 退出 bash 不影响原来容器；显然 <code>docker exec</code> 不止可以进入容器，还能干其他事（把 <code>-it</code> 去掉，最后一个参数换成要运行的命令等等，详细内容请参阅官方文档，或者运行 <code>docker exec --help</code>）；</li>
+</ul>
+<h3 id="34-导入和导出">3.4 导入和导出</h3>
+<ul>
+<li>
+<p>将容器保存为快照（<strong>这会丢弃容器的元数据</strong>）：<code>docker export &#x3C;ID> > compressFile.tar</code>；</p>
+</li>
+<li>
+<p>将<strong>容器快照展开为镜像</strong>（这是镜像的另一种创建方式：<strong>从容器创建</strong>）：<code>cat compressFile.tar | docker import - &#x3C;REPO_NAME></code></p>
+<blockquote>
+<p>复习一下，<code>REPO_NAME</code> = <code>userName/IMAGE_NAME:tag</code>；</p>
+</blockquote>
+<p>除了管道流方法以外，还可以从指定地址展开镜像：<code>docker import http://example.com/exampleimage.tgz example/imagerepo</code>；</p>
+</li>
+</ul>
+<h3 id="35-删除容器">3.5 删除容器</h3>
+<ul>
+<li>
+<p>删除<strong>处于终止状态的</strong>容器：<code>docker container rm &#x3C;ID></code>；</p>
+<ul>
+<li>如果需要删除任何状态的容器（包括正在运行的），则需添加 <code>-f</code> 参数，这会给正在运行的容器先发送 <code>SIGKILL</code> 信号；</li>
+<li>如果实在需要在停止容器的同时删除挂载的数据卷：添加 <code>-v</code> 参数；</li>
+</ul>
+</li>
+<li>
+<p>清除<strong>所有</strong>处于终止状态的容器：<code>docker container prune</code></p>
+<blockquote>
+<p>复习一下：清除所有虚悬镜像：<code>docker image prune</code></p>
+</blockquote>
+</li>
+</ul>
+<h2 id="chapter-4-访问仓库">Chapter 4. 访问仓库</h2>
+<h3 id="41-docker-hub">4.1 Docker Hub</h3>
+<ul>
+<li>
+<p>登录/登出 docker 账户：<code>docker login/logout</code>；</p>
+</li>
+<li>
+<p>查找相关镜像：<code>docker search [--filter=starts=N] &#x3C;...></code>（里面示例筛选器是筛选 N 星以上的镜像）；</p>
+</li>
+<li>
+<p>推送镜像到自己账户的公共仓库中（需登录）：<code>docker push &#x3C;userName/IMGAE_NAME:tag></code>；</p>
+<blockquote>
+<p>提示：<strong>目前自动构建（Automated build）仅支持付费用户</strong>，没钱没用过，不讨论；</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="42-私有仓库管理">4.2 私有仓库管理</h3>
+<p><code>docker-registry</code> 相关命令，平时没啥人用，不作介绍；</p>
+<h2 id="chapter-5-数据管理">Chapter 5. 数据管理</h2>
+<h3 id="51-数据卷">5.1 数据卷</h3>
+<p>在之前已经无数次接触到数据卷的概念，现在详细说明数据卷的概念和使用；</p>
+<ul>
+<li>
+<p>概念和特征：是一个可供一个或多个容器使用的特殊目录，<strong>可以理解为 Linux 下对目录或文件进行 <code>mount</code></strong>；</p>
+<ul>
+<li>
+<p>数据卷可以<strong>在容器之间共享和重用</strong>；</p>
+</li>
+<li>
+<p>对数据卷的修改会立马生效；但对数据卷的更新，不会影响镜像（挂载的特征）；</p>
+</li>
+<li>
+<p>数据卷默认会一直存在，即使容器被删除（<strong>没有自动回收机制，独立于容器，需要手动删除</strong>）</p>
+<blockquote>
+<p>数据无价，谨慎删除；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>匿名卷也是一个数据卷</strong>；</p>
+</li>
+</ul>
+</li>
+<li>
+<p>管理数据卷：docker 支持在没有启动容器时，手动对数据卷进行管理；</p>
+<ul>
+<li>
+<p>查看所有数据卷：<code>docker volume ls</code>；</p>
+</li>
+<li>
+<p>查看特定数据卷详细信息：<code>docker volume inspect &#x3C;volumeName></code>；</p>
+</li>
+<li>
+<p>创建数据卷：<code>docker volume create &#x3C;volumeName></code>；</p>
+<blockquote>
+<p>和匿名卷一样，默认挂载于 <code>/var/lib/docker/containers/</code> 中；</p>
+</blockquote>
+</li>
+<li>
+<p>启动一个挂载指定数据卷的容器：3.1.1 介绍过，<code>-v</code> 参数，<strong>等价于：<code>--mount source=&#x3C;volumeName>,target=&#x3C;containerPath></code></strong>；</p>
+</li>
+<li>
+<p>手动删除数据卷：<code>docker volume rm &#x3C;volumeName></code>；</p>
+</li>
+<li>
+<p>清理<strong>没有被当前容器使用的</strong>数据卷：<code>docker volume prune</code>；</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="52-挂载主机目录">5.2 挂载主机目录</h3>
+<ul>
+<li>
+<p>和数据卷比较：挂载主机目录和挂载数据卷极其类似，不过前者是自定义位置，后者默认和匿名卷都放在一起；</p>
+</li>
+<li>
+<p>使用：<code>docker run</code> 的 <code>-v</code> 参数，<strong>如果 Host OS 中没有指定目录，会自动创建</strong>；</p>
+<p>或者：<code>docker run</code> 的 <code>--mount type=bind,source=&#x3C;dir>,target=&#x3C;cDir></code> ，如果本地目录不存在，则报错；</p>
+<p><strong>也可以仅赋予只读权限：<code>--mount type=bind,source=&#x3C;dir>,target=&#x3C;cDir>,readonly</code></strong>；</p>
+</li>
+<li>
+<p><strong>甚至可以只挂载一个主机文件</strong>；</p>
+</li>
+</ul>
+<h2 id="chapter-6-网络配置">Chapter 6. 网络配置</h2>
+<h3 id="61-外部访问">6.1 外部访问</h3>
+<p>绝大部分内容已在 3.1.1 启动容器时介绍，这里仅介绍一些高级用法；</p>
+<ul>
+<li>
+<p><code>-p</code> 参数可以多次使用来绑定多个端口：<code>docker run -d -p 80:80 -p 443:443 nginx:alpine</code></p>
+</li>
+<li>
+<p><code>-P</code> 参数的 “随机” 是针对 Host OS 的端口随机分配，一般会按照 Dockerfile 中的 <code>EXPOSE</code> 分配指定的容器内部端口；</p>
+<blockquote>
+<p>等价于在 <code>docker run</code> 中加入参数：<code>-p 127.0.0.1::&#x3C;EXPOSE_port></code></p>
+</blockquote>
+</li>
+</ul>
+<h3 id="62-容器互联">6.2 容器互联</h3>
+<p>以前会使用<code>docker run</code> 的 <code>--link</code> 参数，进行点对点的连接；但随着结点数的增大，这么做不容于配置；正确做法是<strong>自行配置容器间的网络</strong>；</p>
+<ul>
+<li>
+<p>新建容器网络：<code>docker network create -d bridge &#x3C;netName></code></p>
+<blockquote>
+<p><code>-d</code> 参数指定网络类型，参数值有 <code>bridge</code>（网桥） 和 <code>overlay</code>，前者用的多，后者需要配合 <code>swarm mode</code> 配置集群，暂时不介绍；</p>
+</blockquote>
+</li>
+<li>
+<p>运行容器同时将容器连接到网络：<code>docker run</code> 的 <code>--network &#x3C;netName></code></p>
+<blockquote>
+<p>注意：如果要容器连接网络，强烈建议自己为<strong>容器命名</strong>：<code>--name</code> 参数，因为容器间交互识别就靠容器名——<strong>在一个容器中可以访问同网络的另一个容器：<code>ping &#x3C;containerName></code></strong>；</p>
+</blockquote>
+</li>
+</ul>
+<p><strong>其实更方便的做法是：使用 <code>Docker compose</code>（Chapter 7）</strong>；</p>
+<h3 id="63-dns-配置">6.3 DNS 配置</h3>
+<p>这个操作在特殊场合有用（因为一般默认容器中的 DNS 设置就够用了），比如某些同学想用 <code>Grasscutter</code> 建立 Ys 私服的时候，包装成 Docker 镜像时就需要将一系列网络代理到本机上——如果使用 DNS 劫持的方法就需要在容器内配置 DNS；</p>
+<p>最方便的方法是构建镜像时自己写一个 <code>HOST</code> 文件在放到<code>/etc/hosts</code>；</p>
+<p>当然，也可以通过 <code>docker run</code> 的 <code>-h HOSTNAME</code> 写入 <code>/etc/hosts</code> 和 <code>/etc/hostname</code> ，还可以通过 <code>docker run</code> 的 <code>--dns=IP_ADDR</code> 写入 DNS 服务器地址（在 <code>/etc/resolv.conf</code>）；</p>
+<p>还可以通过修改主机 <code>/etc/docker/daemon.json</code> 来<strong>同时修改所有容器的 DNS 服务器</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "dns"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : [</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    "114.114.114.114"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">    "8.8.8.8"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  ]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h2 id="chapter-7-docker-compose">Chapter 7. Docker Compose</h2>
+<h3 id="71-简介">7.1 简介</h3>
+<ul>
+<li>
+<p>地位：由 <code>Python</code> 编写的 Docker 官方的开源项目；</p>
+</li>
+<li>
+<p>定位：定义和运行多个 Docker 容器的应用（Defining and running multi-container Docker applications）；</p>
+</li>
+<li>
+<p>作用：允许用户通过一个单独的 <code>docker-compose.yml</code> 模板文件（YAML 格式）来定义一组相关联的应用容器为一个项目（project），<strong>很方便地实现容器运行设置、互联</strong>；</p>
+</li>
+<li>
+<p><strong>两个重要概念</strong>：服务和项目</p>
+<ul>
+<li>服务 (<code>service</code>)：一个应用的容器，实际上可以包括若干运行相同镜像的容器实例；</li>
+<li>项目 (<code>project</code>)：由一组关联的应用容器组成的一个完整业务单元，在 <code>docker-compose.yml</code> 文件中定义；</li>
+</ul>
+<blockquote>
+<p><code>Compose</code> 的默认管理对象是项目，通过子命令对项目中的一组容器进行便捷地生命周期管理；</p>
+</blockquote>
+</li>
+<li>
+<p>和 docker 普通用法的比较【重要】：docker compose <strong>不在于构建镜像</strong>，而在于<strong>直接一条龙拉取已有镜像/按 <code>Dockerfile</code> 构建自定义镜像（前面章节的内容），并按配置运行一组容器</strong>；</p>
+</li>
+<li>
+<p><strong>举例认识</strong>🌰：假设有一个项目，使用 <code>Python</code> 建立一个记录页面访问次数的 Web 服务，使用 <code>Flask</code> 框架、<code>redis</code> 服务器；</p>
+<blockquote>
+<p>（本部分无需看懂，只需要感受 <code>docker compose</code> 使用便捷就行）</p>
+<p><strong>如果使用 docker 原来的方法，编写 <code>Dockerfile</code> 来构建容器，那么需要作很多事</strong>：从一个 Python 镜像中开始构建、安装 flask、安装 redis、复制项目文件、删除安装的 apt 缓存和安装包等文件，运行 <code>docker run</code> 还要加各种参数，例如挂载、端口、网络互联……</p>
+<p>但如果使用 <code>docker compose</code> 就不一样了：</p>
+</blockquote>
+<p>编写模板文件：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># File: docker-compose.yml</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">version</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">'3'</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">services</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 容器内的所有服务</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  web</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># web 服务</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 镜像构建方法是当前页面的自定义镜像：./Dockerfile</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    ports</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 运行该 web 服务的容器时，进行端口映射，相当于 docker run 的 -p</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">     - </span><span style="color:#032563;--shiki-dark:#ADDCFF">"5000:5000"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  redis</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># redis 服务</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    image</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"redis:alpine"</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 镜像构建方法是直接从 redis:alpine 拉取</span></span></code></pre>
+<p>编写 web 服务的镜像构建 Dockerfile（python + flask + 项目文件）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="dockerfile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> python:3.6-alpine</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> . /code</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WORKDIR</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> /code</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">RUN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> pip install redis flask</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMD</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [</span><span style="color:#032563;--shiki-dark:#ADDCFF">"python"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"app.py"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span></span></code></pre>
+<p>最后直接运行：<code>docker compose up -d</code> ，结束！</p>
+</li>
+</ul>
+<h3 id="72-安装">7.2 安装</h3>
+<blockquote>
+<p>需要已经安装 Docker 及其服务；</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">DOCKER_CONFIG</span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF">/usr/local/lib/docker/cli-plugins</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> mkdir</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -p</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $DOCKER_CONFIG</span><span style="color:#032563;--shiki-dark:#ADDCFF">/cli-plugins</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 国内加速：</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># sudo curl -SL https://download.fastgit.org/docker/compose/releases/download/v2.6.1/docker-compose-linux-x86_64 -o $DOCKER_CONFIG/cli-plugins/docker-compose</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> curl</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -SL</span><span style="color:#032563;--shiki-dark:#ADDCFF"> https://github.com/docker/compose/releases/download/v2.6.1/docker-compose-linux-x86_64</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $DOCKER_CONFIG</span><span style="color:#032563;--shiki-dark:#ADDCFF">/cli-plugins/docker-compose</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> chmod</span><span style="color:#032563;--shiki-dark:#ADDCFF"> +x</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $DOCKER_CONFIG</span><span style="color:#032563;--shiki-dark:#ADDCFF">/cli-plugins</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">docker</span><span style="color:#032563;--shiki-dark:#ADDCFF"> compose</span><span style="color:#032563;--shiki-dark:#ADDCFF"> version</span></span></code></pre>
+<h3 id="73-compose-命令">7.3 compose 命令</h3>
+<blockquote>
+<p>对于 Compose 来说，大部分命令的对象既可以是项目本身，也可以指定为项目中的服务或者容器。如果没有特别的说明，命令对象将是项目，这意味着项目中所有的服务都会受到命令影响；</p>
+</blockquote>
+<p>语法：<code>docker compose [options] [compose-command]</code>；</p>
+<h4 id="options-参数">[options] 参数</h4>
+<ul>
+<li><code>-f template</code> 指定 docker compose 模板，默认 <code>docker-compose.yml</code>；</li>
+<li><code>-p Name</code> 指定项目名称；</li>
+<li><code>--verbose</code> 运行时调试信息更详细；</li>
+</ul>
+<h4 id="compose-command-命令">[compose-command] 命令</h4>
+<h5 id="构建运行命令">构建&#x26;运行命令</h5>
+<ul>
+<li>
+<p><code>pull</code>：拉取模板中的基础镜像；</p>
+</li>
+<li>
+<p><code>build [options]</code>：按模板构建项目中的所有镜像并组合为容器；</p>
+<ul>
+<li><code>--force-rm</code>：删除构建过程中产生的临时镜像；</li>
+<li><code>--no-cache</code>： 不使用缓存构建；</li>
+</ul>
+</li>
+<li>
+<p><code>start [serviceName]</code>：启动<strong>已存在的指定服务容器</strong>；</p>
+</li>
+<li>
+<p><code>restart [-t TIMEOUT]</code>：重启项目中的服务；</p>
+<ul>
+<li><code>-t TIMEOUT</code>：重启前停止容器；</li>
+</ul>
+</li>
+<li>
+<p><code>run [options] &#x3C;serviceName> [CMD]</code>：手动<strong>按 <code>docker run</code> 一样的参数</strong>启动指定容器，用的少，因为不如在 <code>docker-compose</code> 里设置并且 <code>up</code>  启动；</p>
+</li>
+<li>
+<p><strong><code>up [options]</code>：强大的命令，可以一次性实现上述所有命令（构建镜像、（重新）创建服务、启动服务，并关联服务相关容器）</strong>；</p>
+<ul>
+<li><code>-d</code>（detach）：后台运行；</li>
+<li>其他选项和上面的前 4 条命令一样；</li>
+</ul>
+</li>
+</ul>
+<h5 id="停止管理命令">停止&#x26;管理命令</h5>
+<ul>
+<li><code>down</code>：停止 <code>up</code> 所启动的容器，同时移除网络；</li>
+<li><code>stop [serviceName]</code>：仅停止指定服务容器，不删除任何东西，可以通过 <code>start</code> 再启动；</li>
+<li><code>kill [-s SIGNAL] [serviceName]</code>：通过 <code>-s</code> 传递终止信号结束服务容器 ；</li>
+<li><code>pause/unpause [serviceName]</code>：暂停指定服务容器 / 恢复被暂停的服务容器；</li>
+<li><code>rm [options] [serviceName]</code>：删除所有处于停止状态的服务容器，options 参数和 docker 一样；</li>
+<li><code>exec [options]</code>：进入指定容器，参数和 docker 一样；</li>
+</ul>
+<h5 id="维护命令">维护命令</h5>
+<ul>
+<li><code>images</code>：列出模板中所含的所有镜像；</li>
+<li><code>ps</code>：列出项目中<strong>当前所有容器</strong>；</li>
+<li><code>top</code>：查看<strong>各服务容器里运行的进程</strong>（这样就不用在容器里装 <code>procps</code> 包了）；</li>
+<li><code>logs [serviceName]</code>：查看某个服务容器的 stdout 输出，对调试有用；</li>
+<li><code>version</code>：版本信息；</li>
+<li><code>help</code>：帮助；</li>
+</ul>
+<h3 id="74-docker-compose-模板">7.4 docker-compose 模板</h3>
+<p>和 7.1 里说的一样，<code>docker-compose.yml</code> 同时完成指定构建什么镜像（自己不会设计镜像）和 <code>docker run</code> 的工作，所有<strong>可以将下面的选项和前几章的指令一一对照</strong>；</p>
+<p>下面直接在文件中说明：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">version</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"3"</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 指定一个版本</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">services</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 必不可缺的部分，是容器运行的核心——服务</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	webApp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 服务名，可以自己取，代表容器的其中一个服务。</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">				# 注意，每个服务都可以指定一个构建镜像</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		image</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;XX/XX></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# image 和 build 选项二选一（必选，因为容器必须要从镜像开始）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;dir></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# image 指这个容器从已存在的镜像构建，值是 REPO_NAME</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">						# build 指这个容器将自行构建镜像，值是上下文目录（必须包含 Dockerfile）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 但如果上下文目录和 Dockerfile 不在一起，请详细指定，如左</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			context</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;dir></span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			dockerfile</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;path></span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			args</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">				# 这里相当于 docker build 的参数，不过不能缩写，没有“--”</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">				</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		container_name</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;name></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 谨慎使用，会降低模板文件的扩展性，因为容器名唯一</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		command</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;CMD></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 这里覆盖 Dockerfile 里的 CMD 指令 或者是默认的 CMD 指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		devices</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这里在 Dockerfile 中没讲过，可以映射硬件设备</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">"/dev/&#x3C;host_device>:/dev/&#x3C;container_device>"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		depends_on</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 这里可以解决依赖问题，会先启动依赖服务</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;serviceName></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		dns</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># DNS 服务器，对应 docker run 的 --dns 参数</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;IP_ADDR></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		tmpfs</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 Dockerfile 中的 VOLUME 指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;dir></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		env_file</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 Dockerfile 的 ENV 指令</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">						# 通过文件载入环境变量，环境变量文件规范如下：</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;ENV_file></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 以 “#” 作行注释、后缀名 *.env</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">							# 内容 “key=value” 顶格、中间不能有空格</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">							# 有表达特殊含义的 value 必须用引号引起，特殊词包括：</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">							#  y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		environment</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 环境变量少可以这么用，多的话建议用上面的 env_file</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">key=value</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		expose</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 Dockerfile 的 EXPOSE 指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;port>"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		ports</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 docker run 的 -p 参数</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;host_port>:&#x3C;container_port>"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		extra_hosts</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 docker run 的 -h 参数，可以进行 DNS 劫持</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">"domain:IP"</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 会在 /etc/hosts 文件中添加："IP domain"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		healthcheck</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 Dockerfile 的 HEALTHCHECK 指令</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			test</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: [</span><span style="color:#032563;--shiki-dark:#ADDCFF">"CMD"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;COMMAND>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			interval</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;time></span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			timeout</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;time></span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			retries</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">N</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		labels</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:			</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 对应 Dockerfile 的 LABEL 指令</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			name</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">value</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		user</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;name></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 对应 Dockerfile 的 USER 指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		working_dir</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;dir></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 对应 Dockerfile 的 WORKDIR 指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		entrypoint</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;COMMAND></span><span style="color:#66707B;--shiki-dark:#BDC4CC"> # 对应 Dockerfile 的 ENTRYPOINT 指令</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		restart</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;options></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 指定容器退出后的重启策略</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">							# 相当有用的选项，对保持服务始终运行十分有效</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">							# 在生产环境中推荐配置为 always 或者 unless-stopped</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        logging</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 设置容器输出日志</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        	driver</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;"json-file"/"syslog"/"none"></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 写成 json 还是和系统一致</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        	options</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 日志轮替选项</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        		max-size</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Nk"</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> # 或 "Nm"</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        		max-file</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">N</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 如此还可以写下一个服务……</span></span></code></pre>
+<p>还有<strong>两个重要选项 和 一个重要的行为</strong>需要单独拎出来说：</p>
+<p><strong>① <code>volumes</code> 挂载选项</strong>：对应 Dockerfile 的 <code>VOLUME</code> 指令，用法如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">version</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"3"</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">services</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	&#x3C;serviceName></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		volumes</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;host_dir>:&#x3C;container_dir></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 对应 docker run 本机目录挂载（可选）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;volumName>:&#x3C;container_dir></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 对应 docker run 数据卷挂载（可选）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果上面使用了数据卷名（volumnName），那么需要声明创建一个数据卷：</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">volumes</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	&#x3C;volumeName></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 和匿名卷放在一个位置，不用给它值</span></span></code></pre>
+<p><strong>② <code>networks</code> 网络选项</strong>：对应 docker run 的 <code>--network</code> 参数，用法如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">version</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"3"</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">services</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	&#x3C;serviceName></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		networks</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 容器加入某个指定网络，可以同时加入多个网络</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;netName></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 上面使用了 networks 就必须指定网络名称</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">networks</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	&#x3C;netName1></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:						</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果名字是 default，设置默认网络，一般不用设置</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		driver</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;bridge/overlays></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 对应 docker network create 的 -d 参数</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">		</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	&#x3C;netName2></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		external</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果不希望 docker compose 创建网络，想自己 docker network create，那么引入外部设置网络需要 external 选项</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			name</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;external_netName></span></span></code></pre>
+<p>⚠ <strong>重要行为：<code>docker-compose.yml</code> 读取环境变量</strong></p>
+<p>如果在模板文件中使用 <code>${XXX}</code> 的变量，模板会先搜索<strong>系统环境变量</strong>，再搜索<strong>之前设置的 <code>env_files/environment</code> 选项</strong>；</p>
+<hr>
+<p>docker 入门基础篇完【EOF】</p>
+<p>预计将会跟进 docker 底层实现分析、<code>Kubernetes</code> 集群 等内容；</p></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="8xvIW" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-393dd540-7522-4bc6-ad4a-e0813a12c0d3&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="从 Makefile 的构建规则到 CMake 的目标、变量与编译选项"><meta property="article:published_time" content="2026-08-03T08:29:46.034Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/advanced-cmake/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Advanced CMake · SSRVodka's Blog"><meta property="og:description" content="从 Makefile 的构建规则到 CMake 的目标、变量与编译选项"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/advanced-cmake/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Advanced CMake","headline":"Advanced CMake","description":"从 Makefile 的构建规则到 CMake 的目标、变量与编译选项","url":"https://blog.sjtuxhw.top/knowledge/tools/advanced-cmake/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.034Z"}</script><title>Advanced CMake · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.034Z">Aug 3, 2026</time></div><h1>Advanced CMake</h1><p class="page-intro">从 Makefile 的构建规则到 CMake 的目标、变量与编译选项</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/CMake/">CMake</a></li><li><a href="/tags/Make/">Make</a></li><li><a href="/tags/Programming/">Programming</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/CMake</p><ol><li><a href="/knowledge/tools/advanced-cmake/" aria-current="page">Advanced CMake</a></li><li><a href="/knowledge/tools/getting-started-with-gcc-cmake-and-gdb/">Getting Started with GCC, CMake and GDB</a></li><li><a href="/knowledge/tools/makefile-quick-start/">Makefile Quick Start</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FCMake">CMake</a> / Advanced CMake</nav><div class="prose"><p><i>written by SJTU-XHW</i></p>
+<p><i>Reference: </i> <a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html">CMake Tutor</a></p>
+<p><i>本人知识浅薄，文章难免有问题或缺漏，欢迎批评指正！</i></p>
+<p>本文目标：在前文（GNU Tutor）<strong>初步了解 CMake、C++ 编译过程后</strong>，继续深入学习 CMake 在 C++ 构建中的使用；</p>
+<hr>
+<p>[TOC]</p>
+<blockquote>
+<p>⚠ <strong>劝退警告：如果你只想用 IDE 一键编译运行，而不想了解构建和编译细节，那么这篇文章不是为你准备的！</strong></p>
+</blockquote>
+<h2 id="chapter-0-make-介绍">Chapter 0. Make 介绍</h2>
+<blockquote>
+<p><strong>对 Make 没兴趣的这章可以跳过</strong>！</p>
+<p>CMake 生成的 Makefile 究竟是什么？语法是怎样？为什么要有它？</p>
+<p>由于现在是 21 世纪 20 年代，所以像 <code>make</code> 这样底层的古董就点到为止；；</p>
+</blockquote>
+<ul>
+<li>
+<p>地位：GNU 计划的一个开源程序；</p>
+</li>
+<li>
+<p>作用</p>
+<ol>
+<li>制定整个项目的<strong>编译规则</strong>（利用 <code>Makefile</code> 定义整个编译流程以及各个目标文件与源文件之间的依赖关系），自动化编译步骤，以此提高开发效率；</li>
+<li>二次编译时，仅重新编译你的修改会影响到的部分，从而降低编译的时间；</li>
+</ol>
+</li>
+<li>
+<p>劣势：为什么上面说 “点到为止”？因为它比较底层，导致抽象层级不高，<strong>不能跨平台</strong>，每个平台有各自的 make 程序，导致编写 <code>Makefile</code> 较为繁琐；</p>
+<blockquote>
+<p>例如在 前文 “GNU Tutor” 中提到的 MinGW 编译器中的 make 和 Unix 系统下的 make 就有所差别；</p>
+</blockquote>
+<p><strong>这一劣势将由 CMake 进行弥补</strong>，之后讨论；</p>
+</li>
+</ul>
+<h3 id="01-makefile-的规则">0.1 Makefile 的规则</h3>
+<h4 id="011-显式规则">0.1.1 显式规则</h4>
+<ul>
+<li>
+<p>定义：显式规则说明了如何生成一个或多个目标文件。这是由 Makefile 的书写者明显指出要生成的文件、文件的依赖文件和生成的命令；</p>
+</li>
+<li>
+<p>基本语法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">&#x3C;target></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : &#x3C;prerequisites></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;command></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># And   &#x3C;-- Makefile 的行注释是 “#” 字符</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">&#x3C;pTarget></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	&#x3C;command></span></span></code></pre>
+<ul>
+<li>
+<p><code>target</code>：可以是一个object file（<code>*.o</code>），也可以是一个执行文件（最终目标）；</p>
+</li>
+<li>
+<p><code>pTarget</code>：在一个 makefile 中定义不用的编译或是和编译无关的命令，比如程序的打包，程序的备份，等等；被称为<strong>伪目标</strong>；</p>
+<blockquote>
+<p><code>pTarget</code> 部分在运行 <code>make</code> 的时候不会自动调用，外界可以使用 <code>make [pTargetName]</code> 来手动调用，例如：<code>make clean</code>，<code>make install</code> （如果 Makefile 中定义了的话）</p>
+</blockquote>
+</li>
+<li>
+<p><code>prerequisites</code>：生成该 <code>target</code> 所依赖的文件<strong>和</strong> <code>target</code>；</p>
+</li>
+<li>
+<p><code>command</code>：该 <code>target</code> 或 <code>motion</code> 要执行的命令（任意的 shell 命令）</p>
+</li>
+</ul>
+<p><strong>这指明了文件的依赖关系，即：<code>target</code> 这一个或多个的目标文件依赖于 <code>prerequisites</code> 中的文件，其生成规则定义在 <code>command</code> 中。</strong></p>
+<blockquote>
+<p>有有同学会问，Make 是怎么做到 **上面的第二条作用（仅重新编译修改的部分）**的呢？</p>
+<p>很简单，如果 <code>prerequisites</code> 文件的日期要比 <code>targets</code> 文件的日期要新，或者 <code>target</code> 不存在的话，那么，make 就会执行后续定义的 <code>command</code>；</p>
+</blockquote>
+</li>
+<li>
+<p>示例：这个例子可以不需要了解项目依赖关系；废话少说，上栗子🌰：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 假设有一个项目包含 3 个头文件、8个源文件（名称如下）：</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 最终目标 edit</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">edit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : main.o kbd.o command.o display.o </span><span style="color:#A0111F;--shiki-dark:#FF9492">\</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        insert.o search.o files.o utils.o</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -o edit main.o kbd.o command.o display.o \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        insert.o search.o files.o utils.o</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 中间目标</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">main.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : main.c defs.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c main.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">kbd.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : kbd.c defs.h command.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c kbd.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">command.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : command.c defs.h command.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c command.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">display.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : display.c defs.h buffer.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c display.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">insert.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : insert.c defs.h buffer.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c insert.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">search.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : search.c defs.h buffer.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c search.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">files.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : files.c defs.h buffer.h command.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c files.c</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">utils.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : utils.c defs.h</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -c utils.c</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 伪目标</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">clean</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    rm edit main.o kbd.o command.o display.o \</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        insert.o search.o files.o utils.o</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">backup</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	cp edit main.o kbd.o command.o display.o </span><span style="color:#A0111F;--shiki-dark:#FF9492">\</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">     insert.o search.o files.o utils.o /opt/</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">install</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	# ...</span></span></code></pre>
+<ul>
+<li>
+<p>中间目标一般都是 <code>*.o</code> ；最终目标视需求而定，可以是可执行文件，也可以是动/静态链接库；</p>
+</li>
+<li>
+<p><code>prerequisites</code> 是目标的依赖，一般是 <code>*.h/c/cpp</code>；</p>
+</li>
+<li>
+<p><code>command</code> 是获得目标 / 完成动作的操作；上面的例子中，<strong><code>cc</code> 是 C 的编译器命令，<code>cp</code> 和 <code>rm</code> 是 Unix 系统的命令</strong>；</p>
+<blockquote>
+<ol>
+<li><strong>必须以制表符（或者说 <code>\t</code>、Tab 键）开头</strong>；</li>
+<li>默认工作目录为 Makefile 所在目录；</li>
+</ol>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>（规范）伪目标声明</strong>：对于<strong>伪目标</strong>而言，应该使用 <code>.PHONY</code> 关键字声明，更符合规范；</p>
+<p>例如上面例子的规范写法应该加上：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.PHONY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : clean backup install</span></span></code></pre>
+<p>另外，规范来说，请将所有伪目标写在后面，以防读者误认为最终目标；</p>
+<ul>
+<li>
+<p>作用：防止与文件名/最终目标重名，增强可读性；</p>
+</li>
+<li>
+<p>特点：伪目标<strong>可以有依赖</strong>，这样相当于是<strong>委托调用</strong>，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.PHONY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : cleanall cleanobj cleandiff</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">cleanall</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : cleanobj cleandiff</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    rm program</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">cleanobj</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    rm *.o</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">cleandiff</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    rm *.diff</span></span></code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>指定文件查找目录：<code>VPATH</code> 关键字（知道就行）；</p>
+</li>
+</ul>
+<h4 id="012-隐晦规则">0.1.2 隐晦规则</h4>
+<blockquote>
+<p>作用：make 有自动推导的功能，所以隐晦的规则可以让我们比较简略地书写 Makefile；</p>
+</blockquote>
+<ol>
+<li>生成 <code>*.o</code> 时，默认将同名的 <code>*.c/cpp</code> 加入依赖中，同时<strong>省去相应的编译命令</strong>；</li>
+<li>当 make 在 Makefile 中找不到与目标同名的 <code>*.c/cpp</code>，那么 make 认为这个目标为伪目标；</li>
+</ol>
+<p>因此，利用隐晦规则，最开始的例子可以简化为：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">objects = main.o kbd.o command.o display.o </span><span style="color:#A0111F;--shiki-dark:#FF9492">\</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    insert.o search.o files.o utils.o</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">edit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : </span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">objects</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    cc -o edit </span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">objects</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">main.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">kbd.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h command.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">command.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h command.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">display.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h buffer.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">insert.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h buffer.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">search.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h buffer.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">files.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h buffer.h command.h</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">utils.o</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : defs.h</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.PHONY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> : clean</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">clean</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> :</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    -rm edit </span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">objects</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span></span></code></pre>
+<blockquote>
+<p>注：上面的 “<code>-rm edit</code>” 前面有个 “-”，表示中间如果出现错误，也请继续进行的意思（忽略错误）；</p>
+</blockquote>
+<blockquote>
+<p>这里正好补充一下 Makefile 的变量使用：</p>
+<ul>
+<li>定义：<code>name=value</code>；调用：<code>${variableName}</code>；</li>
+<li><strong>类似 C++ 中的宏替换</strong>（后面介绍赋值运算符）；</li>
+</ul>
+</blockquote>
+<h4 id="013-文件指示-和-编译设置">0.1.3 文件指示 和 编译设置</h4>
+<p><strong>文件指示一共包含 3 个部分</strong>：</p>
+<ol>
+<li><strong>在一个 Makefile 中引用另一个 Makefile</strong>，就像 C 语言中的 #include 一样；</li>
+<li>根据某些情况<strong>指定 Makefile 中的有效部分</strong>，就像 C 语言中的预编译 #if 一样；</li>
+<li>还有就是<strong>定义一个多行的命令</strong>，不会深入介绍，感兴趣请查看 <a href="https://seisman.github.io/how-to-write-makefile/index.html">教程</a>；</li>
+</ol>
+<p>这里就介绍第一个：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">include</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> foo.make *.mk </span><span style="color:#032563;--shiki-dark:#ADDCFF">${</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">bar</span><span style="color:#032563;--shiki-dark:#ADDCFF">}</span></span></code></pre>
+<p>上面这行代码的含义是：包含 <code>foo.make</code>，所有后缀为 <code>mk</code> 的，和在变量 <code>${bar}</code> 中的文件作为 Makefile；</p>
+<p>此外，以 UNIX 为例，make 自动包含了 <code>/usr/local/bin</code> 和 <code>/usr/include</code> 中的文件；</p>
+<p>还可以加上 “-” 表示读取错误全部忽略：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">-include</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> foo.make *.mk </span><span style="color:#032563;--shiki-dark:#ADDCFF">${</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">bar</span><span style="color:#032563;--shiki-dark:#ADDCFF">}</span></span></code></pre>
+<p><strong>编译设置</strong> 最常用的是设置 C++ 编译器，可以由修改内置变量完成：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">CC := clang</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">CXX := clang++</span></span></code></pre>
+<blockquote>
+<p>上面的代码含义是：<strong>将 C 编译器改为 <code>clang</code>，将 C++ 编译器改为 <code>clang++</code></strong>；</p>
+</blockquote>
+<h4 id="014-赋值运算符">0.1.4 赋值运算符</h4>
+<blockquote>
+<p>看到上面的例子，大家可能有些疑惑，<code>:=</code> 和 <code>=</code> 赋值有区别吗？答案是，有的。</p>
+</blockquote>
+<ul>
+<li>
+<p><code>=</code> 是<strong>保留计算式</strong>的赋值；</p>
+</li>
+<li>
+<p><code>:=</code> 是<strong>立刻计算结果</strong>并覆盖原来的值；</p>
+</li>
+<li>
+<p><code>?=</code> 是如果没有被赋值过就赋予等号后面的值；</p>
+</li>
+<li>
+<p><code>+=</code> 是添加等号后面的值；</p>
+</li>
+</ul>
+<p>举个例子体会一下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">x = foo</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">y = </span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">x</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> bar</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">x = xyz</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">all</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	@</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">echo "</span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">y</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">"</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">x := foo</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">y := </span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">x</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> bar</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">x := xyz</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">all</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	@</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">echo "</span><span style="color:#032563;--shiki-dark:#ADDCFF">$(</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">y</span><span style="color:#032563;--shiki-dark:#ADDCFF">)</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">"</span></span></code></pre>
+<p>上面一段 Makefile 运行 <code>make all</code> 会输出：<code>xyz bar</code>；</p>
+<p>而下面一段会输出：<code>foo bar</code>；</p>
+<h4 id="015-小结make-的工作方式">0.1.5 小结：Make 的工作方式</h4>
+<ol>
+<li>
+<p>读入所有的 Makefile；</p>
+</li>
+<li>
+<p>读入被 include 的其它 Makefile；</p>
+</li>
+<li>
+<p>初始化文件中的变量；</p>
+</li>
+<li>
+<p>推导隐晦规则，并分析所有规则；</p>
+</li>
+<li>
+<p>为所有的目标文件创建依赖关系链；</p>
+</li>
+<li>
+<p>根据依赖关系，决定哪些目标要重新生成；</p>
+</li>
+<li>
+<p>执行生成命令；</p>
+</li>
+</ol>
+<h3 id="02-make-命令的使用">0.2 Make 命令的使用</h3>
+<ul>
+<li>Windows 上如果安装 <code>MinGW</code> 编译器套件，那么应该使用 <code>mingw32-make</code> 来进行；不讨论 <code>MSVC</code> 编译器套件 ~ 用它的大多数是用了微软的 Visual Studio 的套件；</li>
+<li>Linux 本身就是 GNU 产物，直接安装 <code>make</code> 就能用了；</li>
+</ul>
+<h2 id="chapter-1-cmake-命令使用">Chapter 1. CMake 命令使用</h2>
+<p>众所周知，CMake 可以完成 2 步：① 将 CMakeLists.txt 翻译生成 Makefile；② 代替 make 完成编译构建；</p>
+<p>下面我们特指 ① 为 <strong>生成</strong>，② 为 <strong>编译/构建</strong>；</p>
+<h3 id="11-生成指令">1.1 生成指令</h3>
+<p>总体语法：<code>cmake [options] &#x3C;projectDir></code>（<code>projectDir</code> 需含有 <code>CMakeLists.txt</code>）；</p>
+<p>下面介绍 <code>[options]</code>：</p>
+<ul>
+<li>
+<p>指定生成 Makefile 等中间文件的目录（生成时会将所有文件放入该目录）：<code>-B &#x3C;dirName></code>（<code>dirName</code> 默认当前目录，下同）；</p>
+</li>
+<li>
+<p><strong>指定生成的 Makefile 种类</strong>：<code>-G &#x3C;Makefile-Type></code>；</p>
+<blockquote>
+<p>这里 Unix 类系统（macOS 和 Linux）会默认 <code>"Unix Makefiles"</code>，<strong>大多数情况下无需更改</strong>，因为<strong>使用 Unix 内置的 GNU/Make 程序和 GNU/GCC 编译器</strong>；</p>
+<p>这里<strong>对于 Windows 用户很重要</strong>，因为 Windows 的 make 工具种类很多，针对您所安装的编译器对应的 <code>make</code>，需要进行合理选择，取值有（有空格，命令行里记得加双引号）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Visual Studio 17 2022		&#x3C;--- 使用 VS IDE 的同学不需要指定，IDE 会自动设置</span></span>
+<span class="line"><span>Visual Studio 16 2019</span></span>
+<span class="line"><span>Visual Studio 15 2017 [arch]</span></span>
+<span class="line"><span>Visual Studio 14 2015 [arch]</span></span>
+<span class="line"><span>Visual Studio 12 2013 [arch]</span></span>
+<span class="line"><span>Visual Studio 11 2012 [arch]</span></span>
+<span class="line"><span>Visual Studio 9 2008 [arch]</span></span>
+<span class="line"><span>Borland Makefiles</span></span>
+<span class="line"><span>NMake Makefiles			&#x3C;--- 使用 nmake 的同学选这个</span></span>
+<span class="line"><span>NMake Makefiles JOM</span></span>
+<span class="line"><span>MSYS Makefiles</span></span>
+<span class="line"><span>MinGW Makefiles			&#x3C;--- 使用正宗 MinGW 编译器的同学选这个</span></span>
+<span class="line"><span>Green Hills MULTI</span></span>
+<span class="line"><span>Unix Makefiles			&#x3C;--- Unix 系统的同学不需要指定，系统会自动设置</span></span>
+<span class="line"><span>Ninja					&#x3C;--- 使用 Ninja 的同学选这个</span></span>
+<span class="line"><span>Ninja Multi-Config</span></span>
+<span class="line"><span>Watcom WMake</span></span>
+<span class="line"><span>CodeBlocks - MinGW Makefiles	&#x3C;--- 你的 codeblocks 装了什么编译器？</span></span>
+<span class="line"><span>CodeBlocks - NMake Makefiles</span></span>
+<span class="line"><span>CodeBlocks - NMake Makefiles JOM</span></span>
+<span class="line"><span>CodeBlocks - Ninja</span></span>
+<span class="line"><span>CodeBlocks - Unix Makefiles</span></span>
+<span class="line"><span>CodeLite - MinGW Makefiles</span></span>
+<span class="line"><span>CodeLite - NMake Makefiles</span></span>
+<span class="line"><span>CodeLite - Ninja</span></span>
+<span class="line"><span>CodeLite - Unix Makefiles</span></span>
+<span class="line"><span>Eclipse CDT4 - NMake Makefiles</span></span>
+<span class="line"><span>Eclipse CDT4 - MinGW Makefiles</span></span>
+<span class="line"><span>Eclipse CDT4 - Ninja</span></span>
+<span class="line"><span>Eclipse CDT4 - Unix Makefiles</span></span>
+<span class="line"><span>Kate - MinGW Makefiles</span></span>
+<span class="line"><span>Kate - NMake Makefiles</span></span>
+<span class="line"><span>Kate - Ninja</span></span>
+<span class="line"><span>Kate - Ninja Multi-Config</span></span>
+<span class="line"><span>Kate - Unix Makefiles</span></span>
+<span class="line"><span>Sublime Text 2 - MinGW Makefiles</span></span>
+<span class="line"><span>Sublime Text 2 - NMake Makefiles</span></span>
+<span class="line"><span>Sublime Text 2 - Ninja</span></span>
+<span class="line"><span>Sublime Text 2 - Unix Makefiles</span></span></code></pre>
+</blockquote>
+</li>
+</ul>
+<h3 id="12-编译构建指令">1.2 编译构建指令</h3>
+<ul>
+<li>
+<p><strong>构建编译</strong>（可代替 <code>make</code>）：<code>cmake --build &#x3C;dirName></code>；</p>
+<blockquote>
+<p>和 Make 一样，可以仅重新编译你的修改会影响到的部分，从而降低编译的时间；</p>
+</blockquote>
+</li>
+</ul>
+<h2 id="chapter-2-cmakelist-常见函数">Chapter 2. CMakeList 常见函数</h2>
+<blockquote>
+<p>注：CMake 的函数名不区分大小写；</p>
+<p>以下函数分为 3 个等级：optional 可选、recommended 推荐书写、necessary 必要；</p>
+<p>众所周知，C++ 项目的编译和构建的目标可以是 <strong>可执行文件</strong>，也可以是<strong>静/动态链接库</strong>；以下函数如果仅用于某个特定目标，那么会标注 <strong>in EXE Project</strong> 或 <strong>in LIB Project</strong>；</p>
+</blockquote>
+<ul>
+<li>
+<p>【optional】指定 CMake 版本，可选低于版本产生致命错误：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ver 建议是当前系统中的 CMake 版本</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;ver> [FATAL_ERROR])</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 例如我的 CMake 版本是 3.12，并且想让其他人生成时，CMake低于这个版本就报错，那么这么写：</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12 FATAL_ERROR)</span></span></code></pre>
+</li>
+<li>
+<p>【recommended】指定 Project 名称、使用编译器语言（不填写也可自动识别）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;projectName> [LANGUAGES CXX])</span></span></code></pre>
+<blockquote>
+<p><strong>注意，这里指定项目名称后，变量 <code>${PROJECT_NAME}</code> 就被设定了，可以在后面使用</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p>【optional】告诉编译器从哪里寻找非标准 C++ 的头文件：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INCLUDE_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;dir>)</span></span></code></pre>
+<blockquote>
+<p>可以理解为：</p>
+<p>Makefile 中的 include 关键字：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="makefile"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">include</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;dir>/*</span></span></code></pre>
+<p>或者 g++ 中的 <code>-I</code> 参数：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">g++</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [...] -I</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">dir</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [...]</span></span></code></pre>
+</blockquote>
+</li>
+<li>
+<p>【optional】向指定目标规定寻找非标准 C++ 头文件路径：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_INCLUDE_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;targetName> [</span><span style="color:#023B95;--shiki-dark:#91CBFF">INTERFACE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> | </span><span style="color:#023B95;--shiki-dark:#91CBFF">PRIVATE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> | </span><span style="color:#023B95;--shiki-dark:#91CBFF">PUBLIC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] &#x3C;dir>)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># PUBLIC 表示这个项目的外部使用者能看到</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># PRIVATE 则对外部完全隐藏，即不希望调用这个项目目标的使用者知道“这个项目引入了该头文件”</span></span></code></pre>
+<blockquote>
+<p><strong><code>INCLUDE_DIRECTORIES</code> 和 <code>TARGET_INCLUDE_DIRECTORIES</code> 比较：</strong></p>
+<p>前者是向整个项目（包括子目录和库）添加了寻找头文件的寻找路径；</p>
+<p>后者是向特定目标添加了寻找头文件的寻找路径，<strong>同时可以指定暴露级别</strong>；</p>
+<p><strong>这就和不同范围设置 C++ 标准异曲同工</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (CMAKE_CXX_STANDARD 11)		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 全局设置 C++ 规范</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ---------------------------------------------------------------------</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_COMPILE_FEATURES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;targetName> [...] cxx_std_11)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 设置特定库的规范</span></span></code></pre>
+<p>从项目规范性上说，<strong>建议使用 <code>TARGET_INCLUDE_DIRECTORY</code> 而非 <code>INCLUDE_DIRECTORY</code></strong>；</p>
+</blockquote>
+</li>
+<li>
+<p>【necessary <strong>in EXE Project</strong>】将指定源文件加入构建为 <strong>可执行文件</strong> 的目标中：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;exeName> &#x3C;sourceFileNames>)</span></span></code></pre>
+<blockquote>
+<p>位于 <code>TARGET_LINK_LIBRARIES</code> 前，在其他函数之后；</p>
+<p><strong>注意，和 Make 的隐晦规则恰好相反，如果这个头文件被某一源文件引入的话，可以省略对应的头文件</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p>【recommended】查找指定目录下的所有源文件，并将文件名存入变量：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;dir> &#x3C;variableName>)</span></span></code></pre>
+<blockquote>
+<p>此后就能使用变量：<code>${&#x3C;variableName>}</code>；</p>
+</blockquote>
+</li>
+<li>
+<p>【optional】给项目加入子目录（<strong>即读取这个目录下的 <code>CMakeLists.txt</code></strong>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_SUBDIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;dir>)</span></span></code></pre>
+<blockquote>
+<p>书写这个函数后，在主 <code>CMakeLists.txt</code> 中就可以直接指明子目录下生成的目标名，<strong>这在导入并链接自己编写的 动/静态链接库 时用的较多</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p>【necessary <strong>in LIB Project</strong>】将指定源文件加入构建为 <strong>链接库</strong> 的目标中：</p>
+<blockquote>
+<p>请大家复习一下什么是 “静态链接库”、什么是 “动态链接库”：</p>
+<p>静态链接库是 <strong>运行前、编译时可以链接进入到目标文件中</strong>，优点是分发时文件个数少，不依赖外部文件；缺点是修改了静态链接库的内容的话程序整体需要重新编译；</p>
+<p>动态链接库是 <strong>运行时才链接到目标文件中</strong>，优点是只要 API 不变，修改动态链接库可以单独进行编译，并且节省内存（仅在调用库函数时才加载到内存中）；缺点是文件分发数多，不便管理；</p>
+<p><strong>注：C++ 的库的隐含规则——链接库文件名是 “lib” + 库名 + 后缀</strong>；</p>
+</blockquote>
+<ol>
+<li>
+<p><strong>目标为静态链接库</strong>（后缀名可能是 <code>*.a</code>、<code>*.lib</code>，<strong>和操作系统、编译器类型都有关系</strong>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_LIBRARY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;libName> [STATIC] &#x3C;sourceFileNames>)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 默认 STATIC</span></span></code></pre>
+</li>
+<li>
+<p><strong>目标为动态链接库</strong>（后缀名可能是 <code>*.so</code>、<code>*.dll</code>、<code>*.dylib</code>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 动态链接库一般不和主程序一起编译，因为这样还不如用静态链接库</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_LIBRARY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;libName> SHARED &#x3C;sourceFileNames>)</span></span></code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>【optional】告诉编译器从哪里寻找非标准 C++ 的<strong>动态链接库</strong>，<strong>一般也同时指定非标准头文件查找目录（include_directories 或 target_include_directories）</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LINK_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;dir>)</span></span></code></pre>
+<blockquote>
+<p>可以理解为 g++ 的 <code>-L</code> 参数：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">g++</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [...] -L </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">dir</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> [...]</span></span></code></pre>
+</blockquote>
+</li>
+<li>
+<p>【optional】<strong>向 可执行文件目标 或 链接库目标 链接一些库</strong>：</p>
+<blockquote>
+<p>众所周知，想要链接库，必须要有 <strong>头文件、动/静态链接库文件</strong>，并且把它们都引入自己的项目中</p>
+</blockquote>
+<ol>
+<li>
+<p><strong>要链接的库是自己编写的 / 第三方静态链接库</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果是自己编写的静态链接库，请确保使用了 add_subdirectory 引入该库的 CMakeLists</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 或者在当前 CMakeLists 中指定编译的库，需要 add_library</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果是第三方静态链接库，则建议引入头文件，使用 include_directory</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;targetName> &#x3C;libName/libFileName>)</span></span></code></pre>
+</li>
+<li>
+<p><strong>要链接的库是动态链接库</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INCLUDE_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;dir>)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 引入非标准头文件查找目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LINK_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;dir>)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 引入非标准链接库查找目录</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 如果最终目标是可执行文件，那么 add_executable 应该写在这里</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;targetName> &#x3C;libName/libFileName>)</span></span></code></pre>
+</li>
+<li>
+<p><strong>要链接的库是标准 C++ 库</strong>（一般这种情况是这个标准 C++ 库不在标准位置，<strong>最常见的是官方的 C++ 扩充，例如 Qt 的库</strong>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 指定标准库名，如果它在环境变量中，那么就不需要后面的 PATHS 参数</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FIND_PACKAGE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;stdLibDirName> [REQUIRED] [</span><span style="color:#A0111F;--shiki-dark:#FF9492">PATHS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;dir>])</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 指定标准库以何种形式链接到目标中</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># PUBLIC 和 PRIVATE 含义和之前的 TARGET_INCLUDE 的含义相同</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;targetName> [</span><span style="color:#023B95;--shiki-dark:#91CBFF">PUBLIC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> | </span><span style="color:#023B95;--shiki-dark:#91CBFF">PRIVATE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] &#x3C;stdLibDirName::stdLibName>)</span></span></code></pre>
+</li>
+</ol>
+</li>
+</ul>
+<h2 id="chapter-3-cmakelists-变量控制">Chapter 3. CMakeLists 变量控制</h2>
+<h3 id="31-常用内置变量">3.1 常用内置变量</h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#66707B;--shiki-dark:#BDC4CC">		# 这是 CMakeLists.txt 所在目录</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#66707B;--shiki-dark:#BDC4CC">					# 项目名称，上面介绍了</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CXX_STANDARD}</span><span style="color:#66707B;--shiki-dark:#BDC4CC">			# 这是 C++ 标准设置，如果要使用新特性，例如 auto 出现在 </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">								# C++ 11 中，那么应该指定标准版本为 11，否则会报错</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_C_FLAGS}</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CXX_FLAGS}</span><span style="color:#66707B;--shiki-dark:#BDC4CC">				# 这两个变量是传给 gcc/g++ 的编译器参数，</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">								# 一些常用的参数例如 -Wall 警告、-ggdb 调试行号</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 使用的规范是在后面添加，例如：</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#702C00;--shiki-dark:#FFB757">CMAKE_CXX_FLAGS</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "${CMAKE_CXX_FLAGS} -Wall -ggdb"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_BUILD_TYPE}</span><span style="color:#66707B;--shiki-dark:#BDC4CC">				# 这是设置编译类型，可以是 Release | Debug</span></span></code></pre>
+<h3 id="32-赋值和使用">3.2 赋值和使用</h3>
+<p>CMake 变量赋值函数 <code>SET</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;variableName> &#x3C;</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> [</span><span style="color:#A0111F;--shiki-dark:#FF9492">CACHE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] [</span><span style="color:#A0111F;--shiki-dark:#FF9492">STRING</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> | </span><span style="color:#A0111F;--shiki-dark:#FF9492">BOOL</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] [Description])</span></span></code></pre>
+<p>使用直接：<code>${&#x3C;variableName>}</code>；</p>
+<h3 id="33-编译时宏定义">3.3 编译时宏定义</h3>
+<blockquote>
+<p>假设程序中有一个量，不希望其他人知道，但其他代码都可以开源——那么需要实现：仅编译时将这个量传入；假设这个量在源码中以 <code>APP_ID</code> 表示，那么 CMakeLists.txt 应该这么写：</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	_APP_ID		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 设置 CMakeLists 临时环境变量</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	CACHE</span><span style="color:#A0111F;--shiki-dark:#FF9492"> STRING</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	&#x3C;Description></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 要求必须传入这个量，否则报错</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">IF</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (_APP_ID </span><span style="color:#A0111F;--shiki-dark:#FF9492">STREQUAL</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	MESSAGE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (SEND_ERROR &#x3C;prompt>)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ENDIF</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># ...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 编译时宏定义，相当于编译前加入了：#define APP_ID &#x3C;值></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_COMPILE_DEFINITIONS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (&#x3C;targetName> </span><span style="color:#023B95;--shiki-dark:#91CBFF">PRIVATE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> APP_ID=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"${_APP_ID}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span></code></pre>
+<p>这是传入临时值的方法是 cmake 的 <code>-D&#x3C;env=value></code> 参数，例如上面的<strong>生成指令</strong>应该这么写：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">cmake</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -D_APP_ID=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"XXX"</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#032563;--shiki-dark:#ADDCFF">Di</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">r</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span></span></code></pre>
+<h2 id="chapter-4-cmakelists-常见模板">Chapter 4. CMakeLists 常见模板</h2>
+<blockquote>
+<p>下面模板的项目依赖极其简单，但不能照抄，需要根据项目实际依赖情况进行调整；</p>
+</blockquote>
+<h3 id="41-普通-c-项目">4.1 普通 C++ 项目</h3>
+<p>项目结构如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .	# C++ 标准 11</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- main.cpp</span></span>
+<span class="line"><span> |--- App.h</span></span>
+<span class="line"><span> |--- App.cpp</span></span>
+<span class="line"><span> |--- CMakeLists.txt</span></span></code></pre>
+<p>模板：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (myApp)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (CMAKE_CXX_STANDARD 11)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> main.cpp App.cpp)</span></span></code></pre>
+<h3 id="42-多个目录的-c-项目">4.2 多个目录的 C++ 项目</h3>
+<blockquote>
+<p>多个目录可以考虑使用静态链接库，下面展示一种自定义静态链接库的 CMakeLists.txt 写法</p>
+</blockquote>
+<p>项目结构如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .	# 这个项目需要 Debug 模式构建，并且增添编译参数 “-Wall” 和 “-ggdb”</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- main.cpp</span></span>
+<span class="line"><span> |--- App.h</span></span>
+<span class="line"><span> |--- App.cpp</span></span>
+<span class="line"><span> |--- CMakeLists.txt</span></span>
+<span class="line"><span> |--- src/				# 这个目录需要编译为静态链接库并同时链接到主程序</span></span>
+<span class="line"><span> 		|</span></span>
+<span class="line"><span> 		|--- Manager.h</span></span>
+<span class="line"><span> 		|--- Manager.cpp</span></span>
+<span class="line"><span> 		|--- CMakeLists.txt</span></span></code></pre>
+<p>在项目根目录下的 CMakeLists.txt：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (myApp)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#702C00;--shiki-dark:#FFB757">CMAKE_CXX_FLAGS</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "${CMAKE_CXX_FLAG} -Wall -ggdb"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#702C00;--shiki-dark:#FFB757">CMAKE_BUILD_TYPE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Debug)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (. MAIN_SRC)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_SUBDIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (src/)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${MAIN_SRC}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> myLib)</span></span></code></pre>
+<p>在 <code>src/</code> 目录下的 CMakeLists.txt：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (. LIB_SRC)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_LIBRARY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (myLib </span><span style="color:#A0111F;--shiki-dark:#FF9492">${LIB_SRC}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 默认静态链接库</span></span></code></pre>
+<h3 id="43-使用动态链接库的-c-项目">4.3 使用动态链接库的 C++ 项目</h3>
+<p>项目结构如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span> .	# 项目使用 C++ 11 规范</span></span>
+<span class="line"><span> |</span></span>
+<span class="line"><span> |--- main.cpp</span></span>
+<span class="line"><span> |--- App.cpp</span></span>
+<span class="line"><span> |--- App.h</span></span>
+<span class="line"><span> |--- CMakeLists.txt</span></span>
+<span class="line"><span> |--- core/				# 这个 core 目录要求链接到主程序</span></span>
+<span class="line"><span> 		|</span></span>
+<span class="line"><span> 		|--- lib/</span></span>
+<span class="line"><span> 		|		|</span></span>
+<span class="line"><span> 		|		|--- libManager.so</span></span>
+<span class="line"><span> 		|</span></span>
+<span class="line"><span> 		|--- include/</span></span>
+<span class="line"><span> 				|</span></span>
+<span class="line"><span> 				|--- Manager.h</span></span></code></pre>
+<p>项目根目录下的 CMakeLists.txt 写法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (myApp)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (CMAKE_CXX_STANDARD 11)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (. SRC)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">LINK_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/core/lib/)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${SRC}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_INCLUDE_DIRECTORIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	${PROJECT_NAME}</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	PUBLIC</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/core/include/</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> libManager.so)</span></span></code></pre>
+<p>或者不用 <code>LINK_DIRECTORIES</code>，直接改为单独设置库的代码：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="cmake"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">CMAKE_MINIMUM_REQUIRED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">VERSION</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 3.12)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">PROJECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (myApp)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (CMAKE_CXX_STANDARD 11)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">AUX_SOURCE_DIRECTORY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (. SRC)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_EXECUTABLE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${SRC}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ADD_LIBRARY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Manager STATIC </span><span style="color:#023B95;--shiki-dark:#91CBFF">IMPORTED</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SET_TARGET_PROPERTIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Manager</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	PROPERTIES</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">		IMPORTED_LOCATION</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/core/lib/libManager.so</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">		INTERFACE_INCLUDE_DIRECTORIES</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ${CMAKE_CURRENT_SOURCE_DIR}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">/core/include/</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">TARGET_LINK_LIBRARIES</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">${PROJECT_NAME}</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Manager)</span></span></code></pre></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Ps1VM" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-d12e4fd9-295f-4165-bc57-6e5ceec6f612&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

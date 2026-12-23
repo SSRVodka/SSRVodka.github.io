@@ -1,0 +1,912 @@
+<!DOCTYPE html><html lang="cn" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="一些关于 MC 1.16.5 Forge mod loader 的基础开发知识"><meta name="keywords" content="MC, minecraft, 我的世界, 模组, forge, java, mod"><meta property="article:published_time" content="2023-09-05T21:04:06.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/writing/mc-forge-1/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="MC-Forge 开发笔记 · SSRVodka's Blog"><meta property="og:description" content="一些关于 MC 1.16.5 Forge mod loader 的基础开发知识"><meta property="og:url" content="https://blog.sjtuxhw.top/writing/mc-forge-1/"><meta property="og:image" content="https://cdn.sjtuxhw.top/images/de567656c8017a654f85ee2b213b3bc4441feb0b9c05caa9bfc5c6159e043be9.webp"><meta name="twitter:card" content="summary_large_image"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"MC-Forge 开发笔记","headline":"MC-Forge 开发笔记","description":"一些关于 MC 1.16.5 Forge mod loader 的基础开发知识","url":"https://blog.sjtuxhw.top/writing/mc-forge-1/","image":"https://cdn.sjtuxhw.top/images/de567656c8017a654f85ee2b213b3bc4441feb0b9c05caa9bfc5c6159e043be9.webp","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"cn","keywords":"MC, minecraft, 我的世界, 模组, forge, java, mod","datePublished":"2023-09-05T21:04:06.000Z"}</script><title>MC-Forge 开发笔记 · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:writing"><figure class="article-frontispiece"><img fetchpriority="high" src="https://cdn.sjtuxhw.top/images/de567656c8017a654f85ee2b213b3bc4441feb0b9c05caa9bfc5c6159e043be9.webp" data-progressive decoding="async" style="background-image:url('data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACQBACdASogABMAPtVYo0yoJSMwt/VYAhAaiWMAqSeAgaYglLdApSi7oZ7pj6AA/qBeNht5RKwHpZFA6qfSI2QJZx7fGFEGjTr8EOivAYNFmVz35+rI9lgAAAA=');background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1920/1134;--image-width:1920px;--image-ratio:1.693121693121693" alt="MC forge 1.16.5" width="1920" height="1134"></figure><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:writing">writing</span><time datetime="2023-09-05T21:04:06.000Z">Sep 5, 2023</time></div><h1>MC-Forge 开发笔记</h1><p class="page-intro">一些关于 MC 1.16.5 Forge mod loader 的基础开发知识</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Java/">Java</a></li><li><a href="/tags/Minecraft/">Minecraft</a></li><li><a href="/tags/Forge/">Forge</a></li></ul><span class="content-statistics" data-statistics-id="post-45ca796b-e6f0-474b-960d-a70497f88a5a" data-statistics-provider="waline" data-statistics-server="https://waline.sjtuxhw.top" data-view-trigger="page" data-positive-only="false" data-pagefind-ignore data-astro-cid-vjduhnch><span class="content-statistic" data-metric="views" role="img" aria-label="Views unavailable" title="Views unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="reactions" role="img" aria-label="Reactions unavailable" title="Reactions unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1-5 5 3 11 8 15 5-4 13-10 8-15Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="comments" role="img" aria-label="Comments unavailable" title="Comments unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M4 4h16v13H9l-5 4V4Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span></span><script type="module" src="/_astro/ContentStatistics.astro_astro_type_script_index_0_lang.BrQwTF5Z.js"></script></div></header><div class="article-shell"><div class="prose"><p><i>Reference: </i><a href="https://docs.minecraftforge.net/en/1.16.x/">Minecraft Forge Doc 1.16.x</a>、<a href="https://boson.v2mcdev.com/introducation/intro.html">Boson 1.16（导论部分）</a></p>
+<p><i>注意：以 MC 版本 1.16.5 为例</i></p>
+<hr>
+
+<h2 id="chapter-0-forge-导论">Chapter 0. Forge 导论</h2>
+<h3 id="01-forge-历史与定义">0.1 Forge 历史与定义</h3>
+<p><code>Minecraft</code> 其中发行版的一个大类是由 <code>Java</code>写的<strong>商业</strong>软件，这意味着：</p>
+<ul>
+<li><code>Minecraft</code> 容易反编译和修改：由于 <code>Java</code> 半解释型语言的特性（但凡换成 C++ 就很可能不会有今天 Mod 丰富的生态了，毕竟 Mojang 当年一直不给官方 API）；</li>
+<li>代码本身是闭源的、被混淆的：这毕竟是一款商业软件。</li>
+</ul>
+<p>为了给 <code>Minecraft</code> 增添更多的游戏特性，大家千方百计地寻找添加代码的办法。最终 <code>MCP</code>（Mod Coder Pack）项目诞生了，它<strong>规避了没有官方 API 的问题，通过反编译、反混淆直接修改 <code>Minecraft jar</code> 包中的内容</strong>。其发展过程中，人们研究各类的名称的产生如下：</p>
+<ul>
+<li>
+<p><code>notch</code> 名：<code>Minecraft</code> 各种类直接反编译、反混淆之后的名称，通常是无意义的字母数字组合。</p>
+<blockquote>
+<p>例如 <code>j</code> 就是一个典型的 <code>notch</code> 名；</p>
+</blockquote>
+</li>
+<li>
+<p><code>srg</code> 名：与 <code>notch</code> 名一一对应。极大的好处是<strong>在一个版本里是不会变动的</strong>，这意味着类名渐渐可读起来，有相应的前缀后缀来区分。之所以叫做<code>srg名</code>，是为了纪念MCP项目开发的领导者Searge；</p>
+<blockquote>
+<p>例如 <code>notch</code> 名 <code>j</code> 对应 <code>srg</code> 名的 <code>func_70114_g</code>。</p>
+</blockquote>
+</li>
+<li>
+<p><code>mcp</code> 名：这是当年 <code>MCP</code> 项目的 mod 开发者使用的最多的名称。在<code>mcp</code> 名中，<strong>代码已经是可读的了</strong>。和我们正常写java程序中的名称没什么两样，但是也会变动。</p>
+<blockquote>
+<p>例如，<code>notch</code> 名为 <code>j</code> 的函数，其 <code>srg</code> 名为 <code>func_70114_g</code>，其 <code>mcp</code> 名是 <code>getCollisionBox</code>；</p>
+</blockquote>
+</li>
+</ul>
+<p>随着时间推移和生态的扩展，大家发现这么做很不行，因为直接修改 Jar 文件写 mod 的方式太过于粗暴了，而且 Mod 和 Mod 之间的兼容性可以说基本没有。于是，<code>Forge</code> 项目就诞生了。</p>
+<p><code>Forge</code> 是通过修改 <code>Minecraft</code> 方式实现的<strong>第三方的 API</strong>，给广大 mod 开发者提供了标准化的接口的指引。而Forge本身也在 <code>Minecraft</code> 1.13 版本到来之后经历了一次重写，引入了大量函数式编程的API。</p>
+<aside class="sidenote" aria-label="forge-fabric"><p>随着时间的发展，<code>MCP</code> 项目现在已经死亡了，除了 <code>Forge</code> 这套API，<code>Fabric</code> 也风头正盛。</p></aside>
+<p><code>Forge</code> 的工作原理也采用了 <code>MCP</code>  的思路。在为指定版本的 <code>Minecraft</code> 安装完 <code>Forge</code> 之后，游戏的运行过程中，所有的内容都会反编译成 <code>srg</code> 运行，你编译好的 mod 同样也会被混淆成 <code>srg</code>，保证它可以正常运行。</p>
+<aside class="sidenote" aria-label="why-srg"><p>用 <code>srg</code> 名就是因为它每个版本不变。</p></aside>
+<h3 id="02-minecraft-的架构">0.2 Minecraft 的架构</h3>
+<p>除了了解 <code>Forge</code> 的历史和定义，<code>Minecraft</code> 的架构和运作方式在 Mod 开发中也绝对是必要的。</p>
+<p><code>Minecraft</code> 是一种 C/S 架构，整体逻辑如下：</p>
+<ul>
+<li>服务端：负责游戏的逻辑，数据的读写。</li>
+<li>客户端：接受用户的输入输出，根据来自服务端的数据来渲染游戏画面。</li>
+</ul>
+<img src="data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAwBQCdASodACAAPt1apk0opKOiMAgBEBuJagCdACHgUXt+/AwhWTa2lWeHJOW+TBweAAD+9Nx+ycQXXggnMofqVleDTzmPqUttuYyHRMxulxQVFKfhxYnxdWewk1gKfV4NSPA12YZzgBfBwekuxprdT/R4XW8x3ayL4hXW45hsZgCrsaAAAA==" alt="" width="1480" height="1634" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2f9a81e547cf08f8e19939528089996ac9dab4691f32851e59078779d91da34c.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAwBQCdASodACAAPt1apk0opKOiMAgBEBuJagCdACHgUXt+/AwhWTa2lWeHJOW+TBweAAD+9Nx+ycQXXggnMofqVleDTzmPqUttuYyHRMxulxQVFKfhxYnxdWewk1gKfV4NSPA12YZzgBfBwekuxprdT/R4XW8x3ayL4hXW45hsZgCrsaAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1480/1634"><noscript><img src="https://cdn.sjtuxhw.top/images/2f9a81e547cf08f8e19939528089996ac9dab4691f32851e59078779d91da34c.webp" alt="" width="1480" height="1634" loading="lazy"></noscript>
+<p>Tips 1. 这里客户端和服务端的区分<strong>仅是逻辑上的区分</strong>。</p>
+<ul>
+<li>实际上如果你处于单人模式，那么你的电脑上会<strong>同时存在</strong>服务端和客户端，而且他们处于不同的线程（<code>Server thread</code> &#x26; <code>Render thread</code>）；</li>
+<li>但是当你连接某个服务器时，你的电脑上只存在客户端，服务端被转移到了远程的一台服务器上。</li>
+</ul>
+<p>Tips 2. 客户端、服务端<strong>各存在一份数据模型</strong>。不过「客户端数据模型」只是「服务端数据模型」一个副本，虽然它们都有独立的游戏 <code>Tick</code>，也共享很多相同的代码，但是最终逻辑还是以服务端为准。</p>
+<p>Tips3. 客户端和服务端是存在于不同线程的，所以它们不可避免地需要同步数据。而数据同步都是通过<strong>网络数据包</strong>实现的。</p>
+<aside class="sidenote" aria-label="net-sync"><p>在大部分时候原版已经实现好了数据同步的方法，我们只需要调用已经实现好的方法就行。
+但是在某些情况下，原版没有实现对应的功能，或者不适合使用原版提供的功能，我们就得自己创建和发送网络数据包来完成数据的同步。【可能需要计算机网络基础、<code>Java</code> 网络编程基础】</p></aside>
+<p>在代码中，<strong>区分服务器端和客户端</strong>的方式：<code>World</code> 中有一个 <code>isRemote</code> 字段，开发时判断它就行。</p>
+<h3 id="03-minecraft-的运行模式">0.3 Minecraft 的运行模式</h3>
+<ul>
+<li><strong>离散事件驱动模式</strong>，详见数据结构书籍。这个模式包含了 3 个概念：
+<ul>
+<li>事件：“当方块被破坏” 这个就是一个事件，“当玩家死亡” 这个也是一个事件，甚至 “当渲染模型时” 这个也是一个事件；</li>
+<li>事件处理器：用来处理 “事件” 的函数。例如可以注册一个事件处理器来处理 “玩家死亡事件”，里面的内容是 “放置一个墓碑”；</li>
+<li>总线：总线是连接 “事件” 和 “事件处理器” 的工具，当 “事件” 发生的时候，“事件” 的信息将会被发送到总线上，然后总线会选择监听了这个 “事件” 的 “事件处理器”，执行这个事件处理器。</li>
+</ul>
+</li>
+<li>在Minecraft中，所写的逻辑基本上都是事件处理。</li>
+<li>在Forge开发里有两条总线，<code>Mod</code> 总线和 <code>Forge</code> 总线，所有和初始化相关的事件都是在 <code>Mod</code> 总线内，其他所有事件都在 <code>Forge</code> 总线内。</li>
+</ul>
+<h3 id="04-重要概念准备">0.4 重要概念准备</h3>
+<ul>
+<li>
+<p>注册：如果想往 <code>Minecraft</code> 里添加一些内容，那么你必须做的一件事就是注册。注册是一种机制，告诉游戏本身，有哪东西可以使用。你注册时需要的东西基本上可以分成两个部分：<strong>一个注册名</strong>和<strong>一个实例</strong>；</p>
+</li>
+<li>
+<p>资源地址（<code>ResourceLocation</code>）：<code>Minecraft</code> 管理、定位资源（音频 / 图片）的方式是<strong>采用特殊格式的字符串</strong>。格式为：<code>&#x3C;domain>:&#x3C;UNIX-Style relative path></code>。</p>
+<ul>
+<li>域可以是 <code>minecraft</code>（原版资源），也可以是 mod 的名称。相对路径是相对于 mod 根目录下的 <code>assets</code> 目录而言（如果是原版资源，即域名为 <code>minecraft</code>，那么相对于 <code>.minecraft/assets</code>）;</li>
+<li>例如：<code>minecraft:textures/block/stone.png</code>，<code>mod1:textures/Alex.png</code>；</li>
+</ul>
+</li>
+<li>
+<p>模型和材质：在游戏中 <code>3D</code> 的对象基本上都有它的模型，模型和材质组合在一起规定了一个对象具体的样子。模型相当于是骨头，材质相当于是皮肤。在大部分时候，你的材质都是 png 图片【可能需要平面设计 和 PS 的相关功底】。</p>
+<blockquote>
+<p>注意保证<strong>材质背景是不透明的</strong>，也不要在材质中使用<strong>半透明像素</strong>，会有不可预知的问题。</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="05-开发环境">0.5 开发环境</h3>
+<aside class="sidenote" aria-label="dev-fg-background"><p><code>Minecraft Forge</code> 是由 <code>Gradle</code> 管理的项目，而 <code>Forge</code> 官方写了一个叫做 <code>ForgeGradle</code>（以后简称FG）的插件来负责整个 mod 开发环境的配置，本节主要介绍这个环境的配置和使用；</p></aside>
+<h4 id="051-前提">0.5.1 前提</h4>
+<ol>
+<li><code>JDK 8</code>（1.16.x 兼容版本）和 <code>64 bit JVM</code>；请确保您的操作系统已经安装并配置好环境变量 <code>JAVA_HOME</code>、<code>CLASS_PATH</code>；</li>
+<li>官网获得 <code>MDK(Mod Development Kit)</code>：我们这里 1.16.5 选择官网推荐的 <code>forge-36.2.34</code> <a href="https://files.minecraftforge.net/net/minecraftforge/forge/index_1.16.5.html">Downloads for Minecraft Forge for Minecraft 1.16.5</a>；</li>
+<li>Java 开发 IDE，可以选 VSCode / Eclipse / IDEA，本文<strong>以 IDEA 为例</strong>进行。</li>
+</ol>
+<h4 id="052-开发准备工作">0.5.2 开发准备工作</h4>
+<ol>
+<li>
+<p>这里我们将下载的 MDK 解压到一个空目录下；</p>
+<p>FG 项目结构：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>├─ .gitattributes		# Git 用来记录某些文件属性</span></span>
+<span class="line"><span>├─ .gitignore			# Git 用来忽略版本控制的记录文件</span></span>
+<span class="line"><span>├─ build.gradle			# Gradle 构建脚本</span></span>
+<span class="line"><span>├─ changelog.txt		# Forge 项目版本迭代情况</span></span>
+<span class="line"><span>├─ CREDITS.txt			# Forge 项目致谢和 credits</span></span>
+<span class="line"><span>├─ gradle.properties	# Gradle 属性文件，用来定义其他变量和设置</span></span>
+<span class="line"><span>├─ gradlew				# Unix 类系统执行 Gradle wrapper 的 shell</span></span>
+<span class="line"><span>├─ gradlew.bat			# Windows 系统 ~</span></span>
+<span class="line"><span>├─ LICENSE.txt			# Forge 项目证书</span></span>
+<span class="line"><span>├─ README.txt			# 基本安装指导说明书</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ gradle/</span></span>
+<span class="line"><span>│   └─wrapper/			# 这里包含了 Gradle Wrapper，这里使用的是 7.4.2</span></span>
+<span class="line"><span>│        ├─ gradle-wrapper.jar</span></span>
+<span class="line"><span>│        └─ gradle-wrapper.properties</span></span>
+<span class="line"><span>│</span></span>
+<span class="line"><span>├─ run/				# 在构建项目后会出现，相当于 .minecraft</span></span>
+<span class="line"><span>|</span></span>
+<span class="line"><span>└─src/					# 源文件目录</span></span>
+<span class="line"><span>   └─main/				# main 分组的源文件目录</span></span>
+<span class="line"><span>      ├─java/			# main 分组的 java 源文件</span></span>
+<span class="line"><span>      │  			# 这里是 java 的 package，将来在这里写 mod</span></span>
+<span class="line"><span>      │</span></span>
+<span class="line"><span>      └─resources/		# main 分组的资源目录</span></span>
+<span class="line"><span>          ├─ pack.mcmeta	# 被 minecraft 用来识别数据和资源包的文件</span></span>
+<span class="line"><span>          │</span></span>
+<span class="line"><span>          └─META-INF/	# Forge 资源 metadata 信息文件存放目录</span></span>
+<span class="line"><span>              └─ mods.toml	# mod 声明的文件</span></span></code></pre>
+<p><strong>其中最为重要的几个分别为</strong>：</p>
+<ul>
+<li><code>build.gradle</code>、<code>gradlew.bat</code>、<code>gradlew</code>、<code>gradle/</code> 目录；</li>
+</ul>
+<p>只要有了上面几个的数据，就能创建一个新 <code>mod</code> 项目；</p>
+</li>
+<li>
+<p>把上面说的重要的几个文件复制到新目录，以后这里是 mod 项目的根目录了（这么做是为了减少文件干扰，毕竟我们不需要版本控制，对吧）；</p>
+</li>
+<li>
+<p>用 IDEA 打开这个新目录，即可自动下载依赖配件、设置项目；如果中途出现错误，99% 是因为网络错误。请翻*GFW，或者上网找国内源解决；</p>
+</li>
+<li>
+<p>打开后，在 IDEA Terminal 下执行 <code>gradlew genIntellijRuns</code>（如果是 eclipse/vscode，那么后面一个词分别是 <code>genEclipseRuns</code> 和 <code>genVSCodeRuns</code>），它会进一步下载游戏需要的资源，并且设置 <code>Run Configure</code>；</p>
+</li>
+</ol>
+<h4 id="053-mod-的-gradle-脚本个性化刚入门介绍简单的个性化方式主要是编辑-buildgradle-的内容">0.5.3 mod 的 gradle 脚本个性化：刚入门，介绍简单的个性化方式，主要是编辑 <code>build.gradle</code> 的内容。</h4>
+<ul>
+<li>
+<p><strong>注意，在不知道含义的情况下，不能编辑其中的 <code>buildscript {}</code> 块。这些代码对于 <code>ForgeGradle</code> 来说是必须的</strong>；</p>
+</li>
+<li>
+<p><strong>更改构建的结果文件名</strong>：编辑 <code>archivesBaseName</code> 的值；</p>
+</li>
+<li>
+<p><strong>更改 <code>maven</code> 构建系统的根目录</strong>：编辑 <code>group</code> 的值；</p>
+</li>
+<li>
+<p><strong>更改 mod 版本信息</strong>：编辑 <code>version</code> 的值；</p>
+</li>
+<li>
+<p><strong>将其中所有 “examplemod” 都替换为自己 mod id（自己定，唯一，只能有小写字母，不能有大写/空格/其他字符，切记！！！）</strong>；</p>
+</li>
+<li>
+<p><strong>设置项目名称映射（mappings）</strong>：在 <code>minecraft{}</code> 块中，第一个就是 <code>mappings</code>，默认官方的 mappings。但是，官方的<strong>没有参数和 <code>javadocs</code> 提示</strong>。如果之后用的不习惯，可以换成以前 <code>MCP</code> 的 mappings（现在已经停止维护）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">minecraft {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 这是最后一次 mappings 的更新</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    mappings channel</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'snapshot'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, version</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#032563;--shiki-dark:#ADDCFF"> '20210309-1.16.5'</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+</li>
+</ul>
+<aside class="sidenote" aria-label="sync-gradle-project"><p><strong>注意：修改完 <code>build.gradle</code> 脚本后需要重新进行前面的步骤进行设置</strong>；</p></aside>
+<h4 id="054-forge-项目的构建和测试">0.5.4 forge 项目的构建和测试</h4>
+<ul>
+<li>
+<p>当 mod 开发结束后，根目录运行 <code>gradlew build</code>，会向 <code>build/libs</code> 中构建 <code>[archivesBaseName]-[version].jar</code>，您可以直接将这个包放在安装了 forge 的 minecraft 游戏的 <code>mod</code> 目录中，即可加载；</p>
+</li>
+<li>
+<p>当然，每写一次就要加入游戏目录的操作不现实。所以测试中，可以使用 <code>Run Configure</code> 来运行测试的 Minecraft 服务器 + 客户端，<strong>这时会加入开发目录（之前说过，<code>src/main/java</code>）的所有 mod jar 包</strong>；</p>
+<blockquote>
+<p>具体命令：启动服务器 <code>gradlew runServer</code>，自动绑定在 <code>localhost</code> 的指定端口；启动客户端 <code>gradlew runClient</code>；</p>
+<p><strong>测试时建议就用上面的测试服务器环境哦~ 别去网络上正式的服务器测试</strong>😂</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="06-mod-结构设计">0.6 Mod 结构设计</h3>
+<ul>
+<li>
+<p>和普通 Java 项目一样，设定好 top level package，然后为 mod 起一个唯一的名字；比如，我的 top level package 名叫做 <code>com.test</code>，然后我起个包名 <code>helloMC</code>，于是叫 <code>com.test.helloMC</code>；</p>
+<aside class="sidenote" aria-label="sup-mod-doamin"><p>还是补充一下，如果以后做 Java Web，top level package 的名字需要是自己有的域名前缀，例如我有 <code>xxx.org</code>，那么为这个域名开发 Java Web 服务的规范就是 top level package <code>org.xxx</code>；</p></aside>
+</li>
+<li>
+<p><code>mods.toml</code> 文件设计：上面说过，这个文件定义了 mod 的元信息（metadata），<strong>可以被 mod 使用者在游戏添加 mod 的界面看到</strong>；</p>
+<ul>
+<li>
+<p>一个信息文件能够描述多个 mod；</p>
+</li>
+<li>
+<p><code>mods.toml</code> 的语言是 <code>TOML</code>（可以理解为和 <code>YAML</code> 差不多的东西，语法不一样），必须要被存放于 <code>src/main/resources/META-INF/</code> 下；</p>
+</li>
+<li>
+<p>一个 <code>mods.toml</code> 最基本的模板如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="toml"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    modLoader=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"javafml"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # A version range to match for said mod loader - for regular FML @Mod it will be the forge version</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # Forge for 1.16.5 is version 36</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    loaderVersion=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"[36,)"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # The license for your mod. This is mandatory and allows for easier comprehension of your redistributive properties.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # Review your options at https://choosealicense.com/. All rights reserved is the default copyright stance, and is thus the default here.</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    license=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"All Rights Reserved"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # A URL to refer people to when problems occur with this mod</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    issueTrackerURL=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"github.com/MinecraftForge/MinecraftForge/issues"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # If the mods defined in this file should show as separate resource packs</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    showAsResourcePack=</span><span style="color:#023B95;--shiki-dark:#91CBFF">false</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    [[</span><span style="color:#702C00;--shiki-dark:#FFB757">mods</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      modId=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"examplemod"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      version=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"1.0.0.0"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      displayName=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Example Mod"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      updateJSONURL=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"minecraftforge.net/versions.json"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      displayURL=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"minecraftforge.net"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      logoFile=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"logo.png"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      credits=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"I'd like to thank my mother and father."</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      authors=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Author"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      description=</span><span style="color:#032563;--shiki-dark:#ADDCFF">'''</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">      Lets you craft dirt into diamonds. This is a traditional mod that has existed for eons. It is ancient. The holy Notch created it. Jeb rainbowfied it. Dinnerbone made it upside down. Etc.</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">      '''</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      [[</span><span style="color:#702C00;--shiki-dark:#FFB757">dependencies</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#702C00;--shiki-dark:#FFB757">examplemod</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        modId=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"forge"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        mandatory=</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        versionRange=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"[36,)"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        ordering=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"NONE"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        side=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"BOTH"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      [[</span><span style="color:#702C00;--shiki-dark:#FFB757">dependencies</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#702C00;--shiki-dark:#FFB757">examplemod</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        modId=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"minecraft"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        mandatory=</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        versionRange=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"[1.16.5,1.17)"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        ordering=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"NONE"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        side=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"BOTH"</span></span></code></pre>
+<p>以下是必须要填写的信息列表：</p>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <th>Property</th>
+        <th>Type</th>
+        <th>Default</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>modid</td>
+        <td>string</td>
+        <td>mandatory</td>
+        <td>The modid this file is linked to (also the modid in build.gradle).</td>
+    </tr>
+    <tr>
+        <td>version</td>
+        <td>string</td>
+        <td>mandatory</td>
+        <td>The version of the mod. It should be just numbers separated by dots, ideally conforming to Forge’s Semantic Versioning structure.</td>
+    </tr>
+    <tr>
+        <td>displayName</td>
+        <td>string</td>
+        <td>mandatory</td>
+        <td>The user-friendly name of this mod.</td>
+    </tr>
+    <tr>
+        <td>updateJSONURL</td>
+        <td>string</td>
+        <td>""</td>
+        <td>The URL to a version JSON.</td>
+    </tr>
+    <tr>
+        <td>displayURL</td>
+        <td>string</td>
+        <td>""</td>
+        <td>A link to the mod’s homepage.</td>
+    </tr>
+    <tr>
+        <td>logoFile</td>
+        <td>string</td>
+        <td>""</td>
+        <td>The filename of the mod’s logo. It must be placed in the root resource folder, not in a subfolder.</td>
+    </tr>
+    <tr>
+        <td>credits</td>
+        <td>string</td>
+        <td>""</td>
+        <td>A string that contains any acknowledgements you want to mention.</td>
+    </tr>
+    <tr>
+        <td>authors</td>
+        <td>string</td>
+        <td>""</td>
+        <td>The authors of this mod.</td>
+    </tr>
+    <tr>
+        <td>description</td>
+        <td>string</td>
+        <td>mandatory</td>
+        <td>A description of this mod.</td>
+    </tr>
+    <tr>
+        <td>dependencies</td>
+        <td>[list]</td>
+        <td>[]</td>
+        <td>A list of dependencies of this mod.</td>
+    </tr>
+</tbody></table></div>
+</li>
+</ul>
+</li>
+<li>
+<p><code>@Mod</code> annotation：在编写 mod 中，这个标识是用来提示 <code>Forge Mod Loader</code>，<strong>这个类是一个 Mod entry point</strong>；另外，这个标识的值需要是 <code>modid</code>（在 <code>build.gradle</code> 和 <code>mods.toml</code> 都写过）；</p>
+</li>
+<li>
+<p><strong>一个建议</strong>（不强制）：比起将源文件散落在文件夹中，使用 <code>sub-packages</code> 的结构可读性更强；例如像物体（items）、方块（blocks）、数据实体（tile entities，或者其他 sub-packages）应该放在 <code>common</code> 包，而屏幕（Screens）、渲染器（Renderers）应该放在 <code>client</code> 下；</p>
+<aside class="sidenote" aria-label="sup-tile-entities"><p>这里补充一下什么是 <code>tile entities</code>，后面用到详细说。
+Tile Entities就像简化的实体一样，绑定到Block上。 它们用于存储动态数据，执行基于tick的任务以及动态渲染。
+原本 Minecraft的一些例子是：处理库存（箱子），熔炉上的冶炼逻辑或信标的区域效应。 mod中存在更高级的示例，例如采石场，分拣机，管道和显示器。
+注意：不要滥用！如果使用不当会导致卡顿；</p></aside>
+</li>
+<li>
+<p>类名命名规范：<strong>在您创建的类名之后加上它们的父类名（即是什么），可以让读者更能理解这个类在干什么</strong>；</p>
+<aside class="sidenote" aria-label="dev-standard"><p>这其实是所有语言、所有场景开发的共同的规范。
+例如，一个自定义物品 <code>PowerRing</code>，它的类继承于 <code>Item</code>，因此最好定为 <code>PowerRingItem</code>;
+再如一个自定义方块 <code>NotDirt</code>，继承于 <code>Block</code>，因此命名为 <code>NotDirtBlock</code>；</p></aside>
+</li>
+</ul>
+<h3 id="07-mod-更新系统">0.7 Mod 更新系统</h3>
+<p>Forge 提供了一个可选的、轻量级的更新检查的框架，在作者提交更新后，使用 mod 的用户会在游戏中 mod 管理的按钮上看到更新，并且会写入 <code>changelogs.txt</code>，但不会自动下载升级；</p>
+<p>为了集成这个功能，只需设置上面 <code>mods.toml</code> 的可选参数 <code>updateJSONURL</code>，这个 URL 可以指向您提供 “update json” 的网站服务器或者 github 上（只要别人能访问到）；</p>
+<p>而这个 “update json” 的格式为：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "homepage"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;homepage/download page for your mod>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "&#x3C;mcversion>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "&#x3C;modversion>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;changelog for this version>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // List all versions of your mod for the given Minecraft version, along with their changelogs</span></span>
+<span class="line"><span style="color:#6E011A;--shiki-light-font-style:italic;--shiki-dark:#FFB1AF;--shiki-dark-font-style:italic">    ...</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "promos"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "&#x3C;mcversion>-latest"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;modversion>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // Declare the latest "bleeding-edge" version of your mod for the given Minecraft version</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "&#x3C;mcversion>-recommended"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"&#x3C;modversion>"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // Declare the latest "stable" version of your mod for the given Minecraft version</span></span>
+<span class="line"><span style="color:#6E011A;--shiki-light-font-style:italic;--shiki-dark:#FFB1AF;--shiki-dark-font-style:italic">    ...</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>值得注意的是：</p>
+<ul>
+<li><code>homepage</code> 的地址在使用者的 mod 需要更新时会显示出来，注意隐私；</li>
+<li>Forge 使用一套内置算法来判断当前版本和 update JSON 的版本哪个更新，大多数情况下应该没问题，如果有疑惑可以查阅 <code>ComparableVersion</code> 类或 <a href="https://semver.org/">Semantic Versioning</a>；</li>
+<li>上面的 <code>changelog</code> 字符串可以使用 <code>\n</code>，也可以给用户提供一个网站让他们在网站上详细看；</li>
+</ul>
+<h3 id="08-mod-进阶调试">0.8 Mod 进阶调试</h3>
+<p>Minecraft 自身提供了一个 Debug Profiler，能够分析出耗时的代码块，这对于 mod 开发者和服务器管理员非常有用；</p>
+<p>开始分析命令：<code>/debug start</code>，结束分析命令：<code>/debug end</code>；</p>
+<ul>
+<li>
+<p>建议最少给 Debug Profiler 的分析留出 1 min 时间，时间越多，分析约准确；</p>
+</li>
+<li>
+<p>要分析的实体（Entities）需要在当前世界中存在，不然分析不到它；</p>
+</li>
+</ul>
+<p>在结束分析后，会自动生成 <code>profile-results-yyyy-mm-dd_hh.mi.ss.txt</code>，</p>
+<p>文件格式：<code>&#x3C;the depth of the section> | &#x3C;the name of the section> - &#x3C;the percentage of time it took in relation to it’s parent>/&#x3C;how much time it took from the entire tick></code></p>
+<h3 id="09-第一个-mod跑通流程">0.9 第一个 Mod：跑通流程</h3>
+<p>上面说了很多内容，现在让我们以一个没有内容的测试 mod 来实际跑一遍：</p>
+<p><strong>step 1.</strong> 在 <code>src/main/java</code> 下创建一个包，例如 <code>com.test</code>，创建 Java 类 <code>HelloMC</code>；</p>
+<p><strong>step 2.</strong> 根据 0.6 节中介绍的 modid，<strong>需要用 <code>@Mod(&#x3C;modid>)</code> 修饰 mod 的 entry point 类</strong>，保持：<strong>@Mod 修饰值、<code>mods.toml</code> 的 <code>modid</code>、<code>build.gradle</code> 的 <code>examplemod</code> 三者一致</strong>。因此，我们需要给 <code>HelloMC</code> 加 <code>@Mod()</code> annotation。为了方便，我们另外创建一个类，专门存储全局变量，就定为 <code>Utils</code>（你也可以不用，看自己的编码习惯）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// File: HelloMC.java</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">package</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> com.test.</span><span style="color:#6E011A;--shiki-light-font-style:italic;--shiki-dark:#FFB1AF;--shiki-dark-font-style:italic">H</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">ello</span><span style="color:#6E011A;--shiki-light-font-style:italic;--shiki-dark:#FFB1AF;--shiki-dark-font-style:italic">MC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">import</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> net.minecraftforge.fml.common.Mod;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Mod</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Utils.MOD_ID)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> HelloMC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 这里先空着，因为没学</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// File: Utils.java</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">package</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> com.test.</span><span style="color:#6E011A;--shiki-light-font-style:italic;--shiki-dark:#FFB1AF;--shiki-dark-font-style:italic">U</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">tils;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> Utils</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> MOD_ID</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "mymod"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;		</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 自己写 modid</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><strong>step 3.</strong> 现在去写 <code>mods.toml</code>，注意填写 <code>mod_id</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="toml"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 上面使用的 @Mod 就在这个 modLoader 中，和 loaderVersion 不用改</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    modLoader=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"javafml"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    loaderVersion=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"[36,)"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 自己选证书：https://choosealicense.com/.</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    license=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"All Rights Reserved"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 自己定义 issue 提问网站，可选</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    issueTrackerURL=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"https://github.com/MinecraftForge/MinecraftForge/issues"</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    # 暂时用不到，不管它</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    showAsResourcePack=</span><span style="color:#023B95;--shiki-dark:#91CBFF">false</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    [[</span><span style="color:#702C00;--shiki-dark:#FFB757">mods</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      modId=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"yourID"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      version=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"1.0.0.0"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      displayName=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Example Mod"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      updateJSONURL=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"minecraftforge.net/versions.json"</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 中间这块都是可选的</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      displayURL=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"minecraftforge.net"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      logoFile=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"logo.png"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      credits=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"I'd like to thank my mother and father."</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      authors=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Author"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      description=</span><span style="color:#032563;--shiki-dark:#ADDCFF">'''</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">      Lets you craft dirt into diamonds. This is a traditional mod that has existed for eons. It is ancient. The holy Notch created it. Jeb rainbowfied it. Dinnerbone made it upside down. Etc.</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">      '''</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 下面的依赖是必要的，别碰</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      [[</span><span style="color:#702C00;--shiki-dark:#FFB757">dependencies</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#702C00;--shiki-dark:#FFB757">yourID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        modId=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"forge"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        mandatory=</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        versionRange=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"[36,)"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        ordering=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"NONE"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        side=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"BOTH"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">      [[</span><span style="color:#702C00;--shiki-dark:#FFB757">dependencies</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#702C00;--shiki-dark:#FFB757">yourID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        modId=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"minecraft"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        mandatory=</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        versionRange=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"[1.16.5,1.17)"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        ordering=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"NONE"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        side=</span><span style="color:#032563;--shiki-dark:#ADDCFF">"BOTH"</span></span></code></pre>
+<p><strong>step 4.</strong> 再到 <code>build.gradle</code> 中，将所有 <code>examplemod</code> 换成自己的 modid，修改个性化内容，然后构建！</p>
+<p><strong>step 5.</strong> 启动 IDEA 上的任务设置 “RunClient”，进入游戏查看自己的 mod 是否已经显示！</p>
+<h3 id="010-事件系统">0.10 事件系统</h3>
+<p>早在 0.3 节说明运行模式的时候，我们提到了 <code>Mod</code> 总线和 <code>Forge</code> 总线，这里在开发前必须要说清楚。Forge 自己的事件系统内是独立于 Minecraft 的事件系统的。</p>
+<p>使用 Forge 事件系统的方法有 2 种，先看个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> TestEventHandler</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">SubscribeEvent</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> pickupEvent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(EntityItemPickupEvent </span><span style="color:#702C00;--shiki-dark:#FFB757">event</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        System.out.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">println</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Item picked up!"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>这里定义了一个类 <code>TestEventHandler</code>，里面有个实例方法 <code>pickupEvent()</code>。注意 <code>@SubscribeEvent</code> 标记，<strong>它的作用就是指示下方的方法为事件处理器</strong>，而它监听的事件类型由它的参数决定（<code>EntityItemPickupEvent</code>，实体捡起物品这个事件）。</p>
+<p>但是只是让他声明为事件处理器还不够，还需要在合适的位置将含有事件处理器的类<strong>实例化</strong>，并<strong>注入事件总线中</strong>。是 <code>Forge</code> 总线还是 <code>Mod</code> 总线？</p>
+<ul>
+<li>
+<p><code>Mod</code> 总线：负责游戏的生命周期事件，也就是<strong>初始化过程的事件</strong>；注册方法：<code>FMLJavaModLoadingContext.get().getModEventBus().register(&#x3C;subscribed_event_obj>)</code>；</p>
+</li>
+<li>
+<p><code>Forge</code> 总线：负责的就是除了生命周期事件外的所有事件；注册方法：<code>MinecraftForge.EVENT_BUS.register(&#x3C;subscribed_event_obj>)</code>；</p>
+</li>
+</ul>
+<p>显然，上面 “实体捡起物品” 的事件在初始化过程之外，所以加入 <code>Forge</code> 总线：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">MinecraftForge.EVENT_BUS.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> TestEventHandler</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span></code></pre>
+<p>显然这样注册的方法比较麻烦，被称为 “实例注册方式”。还有一种：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Mod.EventBusSubscriber</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">modid</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "mymod"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">bus</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Bus.FORGE, </span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Dist.CLIENT)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> MyStaticClientOnlyEventHandler</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">SubscribeEvent</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> drawLast</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RenderWorldLastEvent </span><span style="color:#702C00;--shiki-dark:#FFB757">event</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        System.out.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">println</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Drawing!"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>不管传给注解的参数（都是可选的），我们发现，这个类中的事件处理器是<strong>静态的</strong>（另注：由于是渲染事件，所以仅客户端）。这里，我们就可以在整个类前加上注解 <code>@Mod.EventBusSubscriber([modid, bus, value])</code>，表示将类中的所有事件处理器都加入指定 modid、总线、端中。</p>
+<p>这里补充，如果是 <code>Mod</code> 总线，那么 <code>bus = Bus.MOD</code>，更多信息可以转到 <code>@Mod.EventBusSubscriber()</code> 的源码查看。</p>
+<h2 id="chapter-1-创建物品">Chapter 1. 创建物品</h2>
+<h3 id="11-第一个物品">1.1 第一个物品</h3>
+<p>本节了解，创建一个物品就 3 步【所有物品都是这样】：</p>
+<ol>
+<li>创建自己的物品类，一般继承于原版的物品的类 <code>Item</code>；</li>
+<li>在合适的位置实例化这个物品；</li>
+<li>将此物品对象注册进游戏；</li>
+</ol>
+<p>我们先以一个原版游戏中没有 “黑曜石锭” 为例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ObsidianIngot</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Item</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ObsdianIngot</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ItemGroup.MATERIALS));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>这里我们就写了一个构造函数，向父类的构造函数传递了一个 <code>Properties</code> 类的对象，而这个 <code>Properties</code> 对象调用了 <code>group()</code>，<strong>表示设置物品所在组为 <code>Materials</code> 组（杂项栏）</strong>。</p>
+<p>传给父类的 <code>Properties</code> 对象的作用是规定了物品的一些属性，比如：是不是食物，或者这个物品在创造模式的哪一个物品栏。这里的 <code>group()</code> 方法就是设置了物品在创造模式的杂项栏。</p>
+<p>如果不调用 <code>group()</code> 方法设置，那么这个物品就不会出现在创造模式物品栏，只能用 <code>/give</code> 获取；</p>
+<p>然后是实例化 + 注册。现在的 <code>Forge</code> 引入了 <code>DeferredRegister</code>的机制：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ItemRegistry</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DeferredRegister</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Item</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">item_reg</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        DeferredRegister.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">create</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ForgeRegistires.ITEMS, Utils.MOD_ID);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RegistryObject</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Item</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">obsdianIngot</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        item_reg.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"obsidian_ingot"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ObsidianIngot</span><span style="color:#A0111F;--shiki-dark:#FF9492">::new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>先使用 <code>DeferredRegister</code> 泛型类的静态方法 <code>create(&#x3C;ForgeRegistries.TYPE>, &#x3C;mod_id>)</code> 向 <code>mod_id</code> 的 mod 创建了一个 <code>DeferredRegister&#x3C;Type></code>  对象，表示<strong>这是专门注册 <code>Type</code> 类型实体的类</strong>。</p>
+<p>紧接着告诉这个对象要注册 “注册名为 ‘obsdian_ingot’（不能大写）、其对象构造方法为 <code>ObsidianIngot::new</code>” 的一个类的 <code>supplier</code>。</p>
+<p>最后，由于这个 <code>DeferredRegister</code> 泛型类帮助我们注册物品需要依赖<strong>注入事件</strong>。显然注册是一种初始化的事件，所以将 <code>DeferredRegister</code> 对象注入 <code>Mod</code> 总线（我们以 0.9 中的项目为例）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Mod</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Utils.MOD_ID)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> HelloMC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> HelloMC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // DeferredRegister 的 register 方法如果参数是总线，就将自己注入总线中</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        ItemRegistry.item_reg.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // 这里前面说过，获取 Mod 总线</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            FMLJavaModLoadingContext.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getModEventBus</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>运行后会发现新的、没有材质的物品出现在创造模式的物品栏中。</p>
+<h3 id="12-物品的模型和材质">1.2 物品的模型和材质</h3>
+<p>一个物品被注册后，还应该指定它的模型和材质。这种指定方式也是固定的，记忆即可。下面以上面的 <code>ObsidianIngot</code> 为例。</p>
+<p>第一步，在 <code>src/main/resources</code> 创建 <code>assets</code> 目录，表示这个 mod 存储资源的位置。并将目录补充为：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>resources/</span></span>
+<span class="line"><span>├── META-INF/</span></span>
+<span class="line"><span>│   └── mods.toml</span></span>
+<span class="line"><span>├── assets/</span></span>
+<span class="line"><span>│   └── mymod/		# 你的 modid</span></span>
+<span class="line"><span>│       ├── models/</span></span>
+<span class="line"><span>│       │   └── item/	# MC 中要求这个目录名，不能改，表示 item（物品）类型</span></span>
+<span class="line"><span>│       └── textures/</span></span>
+<span class="line"><span>│           └── item/</span></span>
+<span class="line"><span>└── pack.mcmeta</span></span></code></pre>
+<p>一定要创建 <code>pack.mcmeta</code>，这相当于为 mod <strong>规定了资源包</strong>。只有这么做，MC 才能发现 <code>assets</code> 中的资源。格式也是 <code>JSON</code>，模板：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{ </span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "pack"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "pack_format"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 看官网，pack_format = 10 时支持 MC 1.20 以下的版本</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "description"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"My Resource Pack"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "language"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "LANG_COUNTRY"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">      "name"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"My Custom Language"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">      "region"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"Country/Region name"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">      "bidirectional"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">false</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>第二步，在 <code>models/item</code> 的目录中创建 <code>obsidian_ingot.json</code>，文件名需要和之前<strong>物品注册名</strong>相同。</p>
+<p><code>item</code>（物品类）模型的 JSON 文件的模板如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 父模型，即由什么模型加载而来</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "parent"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/generated"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "textures"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // 指定了最底层的材质（格式在 0.4 中已经叙述）</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        "layer0"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"mymod:item/obsidian_ingot"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>在 <code>textures/item</code> 的目录中放入自己设计的材质 <code>obsidian_ingot.png</code>（游戏中 1</p><div></div>，<strong>仅贴图最好不要大于 32×32 像素</strong>），文件名也是物品注册名。<p></p>
+<p>最后启动游戏就会发现游戏自动读取了模型和材质。</p>
+<p>注：自己制作模型的网站戳 <a href="https://blockbench.net/">这里</a>；</p>
+<h4 id="补充blockbench-笔记">补充：BlockBench 笔记</h4>
+<ul>
+<li>绑骨：按照父级模型生长方向移动、旋转等操作，可以用作设计动画；</li>
+<li>顶点识别；</li>
+<li>隐藏的菜单：x/y/z 轴翻转；</li>
+<li>缩放参数：可以在不改变材质的情况下改变模型大小，允许小数；</li>
+<li>大纲视图的锁定：可以防止误操作；</li>
+<li>背景图的作用大部分是用来拾色的；</li>
+<li>后期添加模型过大，放不下空白材质时，可以为材质调整大小；</li>
+</ul>
+<h3 id="13-item-类和-itemstack-类">1.3 <code>Item</code> 类和 <code>ItemStack</code> 类</h3>
+<p>前面两节叙述了加入普通自定义物品（<code>item</code>）的大致流程。现在深入一下更抽象的层面，考虑这些物品背后的类，以便我们进一步对它们进行自定义。</p>
+<p>首先，很方便理解的是 <code>Item</code> 类，就是规定每种物品属性的类。细心的同学可能会提问，我们之前创建的 <code>ObsidianIngot</code> 这个类在游戏的框中显示的数量呢？一组应该是多少个呢？<code>Item</code> 类都没有定义。</p>
+<p>这是因为，设计者考虑到 <code>item</code> 的有些信息不会因为数量、耐久等参数的改变而改变，例如：</p>
+<ul>
+<li>使用/放置（左键/右键）的行为；</li>
+<li>在客户端上显示的名称及 Tooltip；</li>
+<li>合成配方；</li>
+<li>et cetera；</li>
+</ul>
+<p>这些抽象的属性都在 <code>Item</code> 类中得到定义；而数量、是否有/有多少耐久等信息，就单独提出去打包为一个类，其名曰 <code>ItemStack</code>。游戏中，玩家的物品栏、背包、手持物品等，<strong>都是 <code>ItemStack</code> 的实例</strong>。</p>
+<p>所以，可以将 <code>ItemStack</code> 和 <code>Item</code> 的关系看作<strong>类的聚集</strong>，在对 <code>ItemStack</code> 可以调用 <code>getItem()</code> 实例方法来获得其中含有的 <code>Item</code> 对象。</p>
+<h4 id="享元">享元</h4>
+<p>另外有个极其重要的概念——“<strong>享元（Flyweight Pattern）</strong>”，即<strong>一种特定物品只对应一个实例</strong>，而 <code>Item</code> 就是一个享元。这意味着，以 <code>Apple</code> 类为例，你在游戏里见到<strong>所有</strong>苹果都是 <code>Apple</code> 类的唯一实例。正因如此，我们在编写 mod 中，可以直接用 <code>==</code>（即  <code>&#x3C;ItemStack_obj>.getItem() == &#x3C;Item_obj></code>）来判断 <code>Item</code> 种类，不用担心 <code>==</code> 比较的是地址。</p>
+<h4 id="itemair"><code>Item.AIR</code></h4>
+<p>还有一件事，由于 <code>ItemStack</code> 是 <code>non-null</code> 的属性，永远是非空引用，所以 <strong>MC 中 “空的” 栏的 <code>ItemStack</code> 所含的 <code>Item</code> 对象是个特殊对象：<code>Items.AIR</code></strong>。判断 <code>ItemStack</code> 对应的栏目物品是否为空时，应该使用专用的实例函数 <code>isEmpty()</code>，不能直接判断是否为 <code>null</code>。</p>
+<h3 id="1-4-自定义物品组">1. 4 自定义物品组</h3>
+<p>物品组可以形象地理解为创造模式物品栏的分栏。我们在最开始就提到的类 <code>ItemGroup</code>，所以自定义物品组很简单——就写一个继承于 <code>ItemGroup</code> 类的子类就行。</p>
+<p>这个继承的类只需要写<strong>两个地方</strong>，一个是构造函数，直接使用父类的即可，<strong>第一个参数是物品组的名称 <code>String</code></strong>。（这个组就以 “ObsidianGroup” 为例）</p>
+<p>另一个是重写类里面的 <code>createIcon()</code> 实例方法（实际用途是创建物品栏的图标），要求返回一个 <code>ItemStack</code> 实例（毕竟需要将物品呈现在物品栏中），这个也很简单，用 <code>ItemStack</code> 构造函数构造个实例就行。<strong><code>ItemStack</code> 构造函数的第一参数就是已注册的 <code>Item</code> 实例对象</strong>。</p>
+<blockquote>
+<p>从哪获取已注册的 <code>Item</code> 实例？简单，之前我们注册完物品后，<code>DeferredRegister::register</code> 方法不是返回了一个 <code>RegisterObject&#x3C;Item></code>，它就是包裹了注册信息的 <code>Item</code>，直接用 <code>get()</code> 实例方法就能返回已注册的 <code>Item</code> 实例。</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ObsidianGroup</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#023B95;--shiki-dark:#91CBFF"> ItemGroup</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ObsidianGroup</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"obsidian_group"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ItemStack </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">createIcon</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // ItemRegistry.obsidianIngot 对象在 1.1 中定义，忘了回去看</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ItemStack</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ItemRegistry.obsidianIngot.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>这个简单的物品组类就做好了。但是想要将它显示在游戏里，还要将它在合适的位置实例化。</p>
+<p>我们再定义一个类，专门存放 mod 中实例化的 <code>ItemGroup</code> 的类，就叫 <code>ModGroup</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ModGroup</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ItemGroup</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> og_group</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ObsidianGroup</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>这样在物品类初始化的时候，用 <code>Properties::group()</code> 实例方法将物品加入 <code>og_group</code> 这个实例即可。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ObsidianIngot</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Item</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ObsidianIngot</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModGroup.itemGroup));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h3 id="15-食物">1.5 食物</h3>
+<p>食物就是一种特殊的 <code>Item</code>，也继承于 <code>Item</code> 来创建，只是比普通 <code>Item</code> 多几个属性（包括专门的类 <code>Food</code> 作为属性）。举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ObsidianApple</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Item</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 定义食物的属性，使用 Food 类</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Food</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> food</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Food.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">Builder</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">saturation</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        				  .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">hunger</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">20</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        				  // 使用接口创建 Supplier&#x3C;EffectInstance></span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        				  .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">effect</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> EffectInstance</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Effects.POISON, </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#023B95;--shiki-dark:#91CBFF">20</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">), </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        				  .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<blockquote>
+<p>为 Java 基础补充知识：<code>Java</code> <code>Supplier</code>是一个功能接口，代表结果的提供者，<strong>存在于 <code>java.util.function</code> 包</strong>。常用方法是 <code>get()</code>，源码如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">FunctionalInterface</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> Supplier</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">T</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"> T </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>可以用来返回一个<strong>特定</strong>的结果对象。我们可以用 <code>lambda</code> 表达式，例如上面 <code>() -> new EffectInstance(Effects.POISON, 3*20, 1)</code> 创建一个调用返回新 <code>EffectInstance</code> 对象的匿名函数。这个格式得到的左值就是 <code>supplier</code>。</p>
+<p>也可以定义一个完整的匿名函数：<code>() -> { return XXX; }</code></p>
+</blockquote>
+<p>其中，<code>Food::Builder()</code> 静态方法初始化 <code>Food.Builder</code> 类实例，用来在 <code>Food</code> 属性对象生成前设置好参数，支持 <code>saturation()</code>、<code>hunger()</code>、<code>effect()</code> 方法。</p>
+<p>需要说明的是，其中 <code>effect()</code> 方法的<strong>第一参数</strong>是 <code>Supplier&#x3C;EffectInstance></code>，<strong>第二参数</strong>是<strong>触发的概率</strong>。<code>EffectInstance</code> 类的初始化方法第一参数是 <strong><code>Effects</code> 类的枚举量</strong>（含有 MC 中几乎所有效果），第二参数是效果持续的游戏 Tick 时间，第三参数是对应的药水等级。</p>
+<blockquote>
+<p>一个游戏刻 <code>Tick</code> 就是主程序循环一次的时间，固定是 <code>0.05 s</code>；上面的 <code>3*20</code> 就是 3 秒。</p>
+</blockquote>
+<p>最后的 <code>Food.Builder::build()</code> 方法将 <code>Food.Builder</code> 及其中的设置构造为 <code>Food</code> 类的实例，可以在初始化物品时对 <code>Properties</code> 对象使用 <code>food()</code> 方法指定（和 <code>group()</code> 一样）。</p>
+<p>接下来的物品注册、模型和材质都与普通 <code>Item</code> 相差无几。</p>
+<h3 id="16-近战武器-和-工具">1.6 近战武器 和 工具</h3>
+<p><strong>MC 原版 1.16.5 的近战武器可以认为只有剑</strong>，如果想要自定义近战物品，就可以按剑的类的做法来做（入门不介绍攻击动画的制作，就复用剑的攻击动画）。</p>
+<p><strong>MC 原版 1.16.5 的工具就是耳熟能详几件：稿子、铲子、斧头、锄头</strong>。</p>
+<p>首先，细心的同学可以发现，木头、石头、铁、黄金和钻石种类的武器面板基础数据（除去附魔等加成的效率、耐久、伤害……）是不同的，并且损坏后修复的材料不同。但它们都是 “剑 / 稿 / 斧 / 锄 / 铲” 这个属性，所以这些额外的数据<strong>可以抽象为一个单独的类 / 枚举类型来管理</strong>，在初始化时再传给 “剑 / 稿 / 斧 / 锄 / 铲” 这个类。在 MC 中，它就是<strong>枚举类型 <code>ItemTier</code></strong>，即 “工具等级”（Tiered adj. 阶梯式的、分层的）。</p>
+<p>官方选择了<strong>接口类</strong>来设计 <code>ItemTier</code>，而由于 Java 的枚举类型在能够大量定义常量的同时，允许添加方法，因此我们只需写一个枚举类来 <code>implements</code> 它。举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> enum</span><span style="color:#702C00;--shiki-dark:#FFB757"> ModItemTier</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> ItemTier</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 规范来说，enum 内部先定义实例</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    OBSIDIAN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">2000</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">10.0F</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">4.0F</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">30</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> harvestLevel;		</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 精准采集等级</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> maxUses;			</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 最大耐久值</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> efficiency;		</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 效率值</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> attackDamage;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 伤害</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> enchantability;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 附魔能力</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 构造方法就是将属性值全部传进去</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    ModItemTier</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> harvestIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> maxUsesIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">float</span><span style="color:#702C00;--shiki-dark:#FFB757"> effIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">float</span><span style="color:#702C00;--shiki-dark:#FFB757"> attIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> enchantabilityIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.harvestLevel </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> harvestIn;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.maxUses </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> maxUsesIn;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.efficiency </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> effIn;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.attackDamage </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> attIn;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.enchantability </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> enchantabilityIn;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 下面的部分别看它长，就是把 get 方法简单覆盖一下 -------------------|</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getHarvestLevel</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.harvestLevel; }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getMaxUses</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.maxUses; }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getEfficiency</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.efficiency; }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getAttackDamage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.attackDamage; }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getEnchantability</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.enchantability; }</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // ------------------------------------------------------------|</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 之前提到的，修复材料需要单独写一下</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 但具体的合成表还需要以后写</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Ingredient </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getRepairMaterial</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Ingredient.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">fromItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ItemRegistry.obsidianIngot.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>别问为什么要重新写属性并且 <code>override</code>。因为这是个 <code>enum</code> 类型，不存在继承的说法，只能 <code>implements</code>  方法。</p>
+<p>再来看 “剑 / 稿 / 斧 / 锄 / 铲” 类的继承关系：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Item --> TieredItem (有工具等级的 item) --> SwordItem</span></span>
+<span class="line"><span>				|</span></span>
+<span class="line"><span>				└─-->    ToolItem	// 这里是下一节要说的 “工具”，也有工具等级</span></span>
+<span class="line"><span>							├─----------> PickaxeItem</span></span>
+<span class="line"><span>							├─----------> ShovelItem</span></span>
+<span class="line"><span>							├─----------> AxeItem</span></span>
+<span class="line"><span>							└─----------> HoeItem</span></span></code></pre>
+<p>这里简单到爆炸，只需要掌握这些类的初始化方法就行，以剑为例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> SwordItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ItemTier tier_obj, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">float</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Properties prop);</span></span></code></pre>
+<p>像这里以黑曜石剑为例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> ObsidianSword</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#023B95;--shiki-dark:#91CBFF"> SwordItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ObsidianSword</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // 这里的 OBSIDIAN 是之前定义 enum ModItemTier 时创建的实例</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // ItemGroup.COMBAT 是战斗物品组，对应创造模式物品栏“铁剑”图标一栏</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModIterTier.OBSIDIAN, </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#023B95;--shiki-dark:#91CBFF">2.4F</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ItemGroup.COMBAT));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><code>SwordItem</code> 构造函数的第一参数 <code>ItemTier</code> 后面的两个参数分别是<strong>攻击伤害、攻击速度</strong>；</p>
+<p>之后的模型、材质、物品注册也是完全和普通 <code>item</code> 相同。</p>
+<p>稿子、铲子、斧头、锄头也一样。</p>
+<p>注意：以上数据面板理论上只要不溢出都可以自行设置。但如果想要写成好的 Mod，这边建议自己试试平衡性，再调整数值。</p>
+<blockquote>
+<p>你问为什么不介绍 “弓” 这种远程武器？这大概是因为 minecraft java 到处是高耦合度的代码（尤其是弓这个动作复杂的 item），哪怕仅修改拉弓速度都要引入 7~8 个包，故不再这里叙述。实在想要改，建议直接改材质 + 附魔；</p>
+</blockquote>
+<h3 id="17-可穿戴装备">1.7 可穿戴装备</h3>
+<p>和近战武器/工具类似，可穿戴装备也有 “工具等级” 来管理和装备位置无关的数据，这就是 <code>IArmorMaterial</code> <strong>接口类</strong>，我们模仿 1.6 中的 <code>ModItemTier</code> 用一个枚举类来自定义：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> enum</span><span style="color:#702C00;--shiki-dark:#FFB757"> ObsidianArmorMaterial</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> IArmorMaterial</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    OBSIDIAN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#032563;--shiki-dark:#ADDCFF">        "obsidian"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">40</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[]{</span><span style="color:#023B95;--shiki-dark:#91CBFF">5</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">8</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">5</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">}, </span><span style="color:#023B95;--shiki-dark:#91CBFF">20</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, </span><span style="color:#023B95;--shiki-dark:#91CBFF">2.0F</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0.0F</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, () </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Ingredient.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">fromItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ItemRegistry.obsidianIngot.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 下面是 IArmorMaterial 需要拥有的属性：</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    												// 最大耐久数值数组</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#702C00;--shiki-dark:#FFB757">[] </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">MAX_DAMAGE_ARRAY</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[]{</span><span style="color:#023B95;--shiki-dark:#91CBFF">13</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">15</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">16</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span><span style="color:#023B95;--shiki-dark:#91CBFF">11</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">};</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 这个名字是给渲染端用的（也就是客户端），也是找材质用的名字。请确保此处、注册名、材质名三者写的是一个名字</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> maxDamageFactor;				</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 最大耐久衰减因数</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#702C00;--shiki-dark:#FFB757">[] </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">damageReductionAmountArray;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 减伤数组（保护效果）</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> enchantability;				</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 附魔能力</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> SoundEvent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> soundEvent;			</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 穿着音效</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> toughness;					</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 文档没说，可以自己尝试</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> knockbackResistance;		</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 击退抵抗数值</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 这个 LazyValue 可以理解为 Forge 包里面内含的一种容器，实现懒加载。泛型参数是懒加载的结果，而它初始化参数是对应泛型的 Supplier</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 这个属性相当于 ItemTier 中的 getRepairMaterial()</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> LazyValue</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Ingredient</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">repairMaterial;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 构造函数还是就把之前的属性给它们赋值一遍</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">    ObsidianArmorMaterial</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        String </span><span style="color:#702C00;--shiki-dark:#FFB757">armorName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> maxDamageF</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[]</span><span style="color:#702C00;--shiki-dark:#FFB757">damageReductionArray</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        int</span><span style="color:#702C00;--shiki-dark:#FFB757"> enchantAbility</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, SoundEvent </span><span style="color:#702C00;--shiki-dark:#FFB757">se</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">float</span><span style="color:#702C00;--shiki-dark:#FFB757"> tough</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">float</span><span style="color:#702C00;--shiki-dark:#FFB757"> knockResist</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Supplier&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Ingredient</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">repairMaterialSupplier</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.name </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> armorName; </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.maxDamageFactor </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> maxDamageF;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.damageReductionAmountArray </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> damageReductionArray;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.enchantability </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> enchantAbility;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.soundEvent </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> se; </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.toughness </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> tough;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.knockbackResistance </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> knockResist;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.repairMaterial </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> LazyValue&#x3C;>(repairMaterialSupplier);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 下面实现 IArmorMaterial 接口，只要给出所有的 get 方法就行。注意名字和参数。</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 注意，getName 因为是为客户端准备的函数，所以加上 annotation @OnlyIn 就行</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getDurability</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(EquipmentSlotType </span><span style="color:#702C00;--shiki-dark:#FFB757">slotIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> MAX_DAMAGE_ARRAY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[slotIn.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getIndex</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()] </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.maxDamageFactor;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getDamageReductionAmount</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(EquipmentSlotType </span><span style="color:#702C00;--shiki-dark:#FFB757">slotIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.damageReductionAmountArray[slotIn.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getIndex</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()];</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getEnchantability</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.enchantability;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> SoundEvent </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getSoundEvent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.soundEvent;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Ingredient </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getRepairMaterial</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.repairMaterial.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">OnlyIn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Dist.CLIENT)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.name;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getToughness</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.toughness;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> float</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getKnockbackResistance</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.knockbackResistance;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>接着，和其他 item 一样设置可穿戴装备对应的对象，并且注册。</p>
+<p>但是！一般情况我们无需继承不同的类，只需要创建 <code>ArmorItem</code> 类的不同实例，就能获得不同部位的 item 对象。这多半是因为可穿戴装备是盔甲，都设计成一套，例如注册时：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 回忆一下，item_reg 是之前在 ItemRegistry 类中定义的 DeferredRegister 类的实例</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RegistryObject</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Item</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">obsidianHelmet</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item_reg.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"obsidian_helmet"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, () </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ArmorItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModArmorMaterial.OBSIDIAN, EquipmentSlotType.HEAD, (</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Item.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModGroup.itemGroup)));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RegistryObject</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Item</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">obsidianChestplate</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item_reg.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"obsidian_chestplate"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, () </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ArmorItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModArmorMaterial.OBSIDIAN, EquipmentSlotType.CHEST, (</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Item.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModGroup.itemGroup)));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RegistryObject</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Item</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">obsidianLeggings</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item_reg.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"obsidian_leggings"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, () </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ArmorItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModArmorMaterial.OBSIDIAN, EquipmentSlotType.LEGS, (</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Item.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModGroup.itemGroup)));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RegistryObject</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Item</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">obsidianBoots</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item_reg.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">register</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"obsidian_boots"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, () </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ArmorItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModArmorMaterial.OBSIDIAN, EquipmentSlotType.FEET, (</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Item.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">Properties</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">group</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ModGroup.itemGroup)));</span></span>
+<span class="line"></span></code></pre>
+<p>现在传给 <code>DeferredRegister&#x3C;Item>::register()</code> 的第二参数不再是类自带的 <code>new</code> 方法，而是临时写的匿名函数，利用已存在的类 <code>ArmorItem</code> 的构造方法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 第一参数是之前定义的 可穿戴装备的“等级枚举类”</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 第二参数是盔甲的部位，会针对性读取材质的某一区域</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// 第三参数是原始的 item 对象的 supplier</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ArmorItem</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(IArmorMaterial material, EquipmentSlotType type, Supplier</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Item</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item);</span></span></code></pre>
+<p>现在最后一件事需要注意，<strong>就是盔甲的材质添加和其他 item 不一样</strong>。</p>
+<p><strong>首先</strong>从前面共用一个类可以看出，这里<strong>盔甲的材质也在一个图中</strong>。说 “一个图” 不是很准确，准确来说是<strong>穿着状态的盔甲全套一组图，物品栏中的盔甲又是另一组图</strong>。所以这里需要两组材质图，分布在不同 “<code>layer</code>” 中。因此，如果想自己创作，还需要专门的软件，例如上面提到的 blockbench；</p>
+<p><strong>其次</strong>，minecraft 自己把盔甲<strong>穿着</strong>的材质写死到 <code>minecraft:/</code> 资源作用域下，这意味着，我们不能在原来的地方加材质图，应该新建一个 <code>minecraft</code> 目录；而同时盔甲在物品栏的贴图也要自己设计，和普通 item 一样加 model json 和 扁平材质：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>resources/</span></span>
+<span class="line"><span>├── META-INF/</span></span>
+<span class="line"><span>│   └── mods.toml</span></span>
+<span class="line"><span>├── assets/</span></span>
+<span class="line"><span>│   ├── mymod/		# 你的 modid，之前材质存放的地方（作用域为 mymod:/）</span></span>
+<span class="line"><span>│   |   ├── models/</span></span>
+<span class="line"><span>│   |   │   └── item/					# 盔甲物品栏图标模型 json 存放位置</span></span>
+<span class="line"><span>│   |   └── textures/</span></span>
+<span class="line"><span>│   |       └── item/					# 盔甲物品栏材质图片存放位置</span></span>
+<span class="line"><span>|	|</span></span>
+<span class="line"><span>|	└── minecraft/	# 新建的目录，材质作用域是 minecraft:/</span></span>
+<span class="line"><span>|			└── textures/</span></span>
+<span class="line"><span>|					└── models/</span></span>
+<span class="line"><span>|							└── armor/	# 盔甲穿着材质图片存放位置</span></span>
+<span class="line"><span>|									└── ...</span></span>
+<span class="line"><span>|			</span></span>
+<span class="line"><span>└── pack.mcmeta</span></span></code></pre>
+<p><strong>注意</strong>，盔甲材质图命名格式：<code>&#x3C;Ingredient名称ID>_layer_1</code>（穿着贴图）和 <code>&#x3C;Ingredient名称ID>_layer_2</code>（物品栏贴图）；</p>
+<h3 id="18-item-属性重写">1.8 Item 属性重写</h3>
+<p>现在回忆一下，在 <code>minecraft</code> 中拉弓，是不是随着时间延长，弓的贴图会变化？这是怎么做到的呢？<strong>这里利用了模型 JSON 中的 <code>"overrides"</code> 项的设定</strong>，我们来看原版 minecraft 弓的模型 JSON 的一部分：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{ </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // ...</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "overrides"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: [</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "predicate"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">                "pulling"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "model"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/bow_pulling_0"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        },</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "predicate"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">                "pulling"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">                "pull"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">0.65</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "model"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/bow_pulling_1"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        },</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "predicate"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">                "pulling"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">                "pull"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">0.9</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "model"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/bow_pulling_2"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // ...</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>在 <code>overrides</code> 配置项中，可以看到许多组类似这样：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "predicate"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "pulling"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  },</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "model"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/bow_pulling_0"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>的组，这好理解，<code>predicate</code> 项就是编程语言中的 IF（如果判断），在其中的是<strong>条件对</strong>，如果满足了条件对，那么模型和材质会采用同组中的 <code>model</code> 项对应的材质。</p>
+<p>按照这个原理，我们可以设计一种 “根据堆叠数量变色” 的特殊 item。这种 item 的类的定义和普通 item 一样，但<strong>注册</strong>有所差别：<strong>需要向 <code>MOD</code> 总线中添加 <code>propertyOverrideRegistry</code> 的特殊事件</strong>，用来初始化并在游戏中监听物品变化，及时覆盖材质。</p>
+<p>假设我们注册好的对象叫：<code>RegisterObject&#x3C;Item> magicIngot</code>，那么需要写这么个类来作为属性覆盖的事件处理器：</p>
+<blockquote>
+<p><strong>这是我们第一次向总线中加入事件，不知道含义的可以回到 0.10 事件系统 这节复习一下</strong>。</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Mod.EventBusSubscriber</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">bus</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Mod.EventBusSubscriber.Bus.MOD, </span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Dist.CLIENT)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> PropertyRegistry</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">SubscribeEvent</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> propertyOverrideRegistry</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(FMLClientSetupEvent </span><span style="color:#702C00;--shiki-dark:#FFB757">event</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        event.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">enqueueWork</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        	() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                ItemModelProperties.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">registerProperty</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                	ItemRegistry.magicIngot.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(),</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ResourceLocation</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Utils.MOD_ID, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"size"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    (itemStack, clientWorld, livingEntity) </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> itemStack.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getCount</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>首先 <code>@Mod</code> 和 <code>@SubscribeEvent</code> 就是经典的静态的事件注册方法，在 0.10 中介绍过；</p>
+<p>那么在接收 <code>FMLClientSetupEvent</code> 事件中，方法 <code>propertyOverrideRegistry</code> 做了什么？</p>
+<p>首先了解 <code>FMLClientSetupEvent</code> 是在 Java FML（Forge Model Loader）加载时必然触发的事件，所以这里的意思是<strong>在 Java FML 加载的时候运行 <code>PropertyRegistry#propertyOverrideRegistry</code> 这个方法</strong>，方法体就一行 <code>event.enqueueWork(Supplier&#x3C;?>)</code>，这个可以理解为运行里面的 <code>enqueueWork</code> 的 supplier，我们唯一要做的就是把 overrides 这个 item 的情况注册一下。看看注册 item overrides 的函数声明：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">ItemModelsProperties.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">registerProperty</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	RegisterObject</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Item</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">	registered_item,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ResourceLocation		resourceLocation,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Supplier</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;?></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">				supplier	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// ? 为 游戏中想要监测的属性类型</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">);										</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// supplier 就是调用获取数据的匿名函数</span></span></code></pre>
+<p>注意，从上面的实例代码可以看出，这里的 <code>ResourceLocation</code> 的作用就是将获取的数据绑定到指定的资源名称，方便在接下来的 JSON 文件中使用并 <code>overrides</code>；它的初始化函数第二参数是资源名称，<strong>必须要记住</strong>，它和外面的 JSON 文件 <code>predicate</code> 条件中的键的名称要一致（如果用到的话）；</p>
+<p>上面示例中的 <code>itemStack.getCount()</code> 就是获取 itemStack 的堆叠数量。</p>
+<p>最后来看补充的模型文件：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "parent"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/generated"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "textures"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">        "layer0"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/iron_ingot"</span><span style="color:#66707B;--shiki-dark:#BDC4CC">		// 这里投机取巧，普通模式就用了铁锭的材质</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    },									</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// 下面是 overrides 添加的部分</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">    "overrides"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: [</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "predicate"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: {</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">                "&#x3C;modid>:size"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#023B95;--shiki-dark:#91CBFF">16</span><span style="color:#66707B;--shiki-dark:#BDC4CC">		// 这里注意，&#x3C;modid> 替换为自己的 modid</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            },							</span><span style="color:#66707B;--shiki-dark:#BDC4CC">// size 就是要求记住的、之前注册的名称</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">            "model"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"item/gold_ingot"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>最后放上相应的 texture 试运行一下，应该能见到预期的效果。</p>
+<h2 id="chapter-ex-1-localization--language">Chapter EX-1. Localization &#x26; Language</h2>
+<p>这一章不是必要的，主要讲述如何给之前的物品添加名称，并且提供语言支持。前面的章节创建的 item 名称都是内部的类名，开发者也许懂，但使用者可能会不理解。</p>
+<p>这是 minecraft 为了提升可维护性，方便本地化，默认是没有物体名称，item 只有自己的<strong>编号（<code>transitionKey</code>）</strong>，也就是之前看到的和类名/包名/属性名很像的 <code>XXX.XXX.XXX</code>；</p>
+<p>实际命名和语言的本地化则需要开发者自己完成，有两者方法，第一种比较简单，用 JSON 文件组成<strong>从前面的编号到名字的映射工作</strong>；第二种是使用 <code>I18n.format</code> 的方法，以后用到再提。</p>
+<p>前者使用比较容易，首先找到前面说的 item 的编号（在 <code>Item</code> 类内部，大家可以自己到源码中找一找）；下一步，是创建一个 <code>lang</code> 目录，位置如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>resources/</span></span>
+<span class="line"><span>├── META-INF/</span></span>
+<span class="line"><span>│   └── mods.toml</span></span>
+<span class="line"><span>├── assets/</span></span>
+<span class="line"><span>│   ├── mymod/		# 你的 modid，之前材质存放的地方（作用域为 mymod:/）</span></span>
+<span class="line"><span>│   |   ├── models/</span></span>
+<span class="line"><span>│   |   ├── textures/</span></span>
+<span class="line"><span>|	|  	└── lang/	# 这里是新建的 lang 目录</span></span>
+<span class="line"><span>|	|</span></span>
+<span class="line"><span>|	└── minecraft/</span></span>
+<span class="line"><span>|			</span></span>
+<span class="line"><span>└── pack.mcmeta</span></span></code></pre>
+<p>在 <code>lang/</code> 中写一个简体中文的 JSON map，举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// file: zh_cn.json</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "item.XXX.obsidian_ingot"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"黑曜石锭"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "item.XXX.obsidian_apple"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">"黑曜石苹果"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "item.XXX.obsidian_sword"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span><span style="color:#032563;--shiki-dark:#ADDCFF">"黑曜石剑"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">  "itemGroup.obsidian_group"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">"黑曜石物品栏"</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>键是之前说的 item 编号，后面是名字/翻译内容；</p>
+<p>当然如果想让自己的 mod 国际化，还可以写 <code>zh_tw.json</code>、<code>en_us.json</code>，具体还有哪些语言可用，可以参阅 <a href="https://minecraft-zh.gamepedia.com/index.php?title=%E8%AF%AD%E8%A8%80&#x26;variant=zh#%E5%8F%AF%E7%94%A8%E8%AF%AD%E8%A8%80">wiki</a>；</p>
+<p>To be continued…</p></div></div><section class="reaction-zone" aria-label="Reader reactions and comments"><p class="reaction-fallback">Comments are powered by Waline, an external service.</p><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z5hKsu" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;post-45ca796b-e6f0-474b-960d-a70497f88a5a&quot;],&quot;comments&quot;:[0,true],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;cn&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone"><div></div><p class="reaction-fallback" role="status">Loading reader comments…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

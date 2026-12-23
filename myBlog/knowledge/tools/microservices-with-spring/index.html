@@ -1,0 +1,753 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="从单体应用拆分入手，梳理服务边界、远程调用与微服务设计"><meta property="article:published_time" content="2026-08-03T08:29:46.085Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/microservices-with-spring/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Microservices with Spring · SSRVodka's Blog"><meta property="og:description" content="从单体应用拆分入手，梳理服务边界、远程调用与微服务设计"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/microservices-with-spring/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Microservices with Spring","headline":"Microservices with Spring","description":"从单体应用拆分入手，梳理服务边界、远程调用与微服务设计","url":"https://blog.sjtuxhw.top/knowledge/tools/microservices-with-spring/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.085Z"}</script><title>Microservices with Spring · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.085Z">Aug 3, 2026</time></div><h1>Microservices with Spring</h1><p class="page-intro">从单体应用拆分入手，梳理服务边界、远程调用与微服务设计</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Spring/">Spring</a></li><li><a href="/tags/Java/">Java</a></li><li><a href="/tags/Distributed-Systems/">Distributed-Systems</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/MicroService</p><ol><li><a href="/knowledge/tools/microservices-with-spring/" aria-current="page">Microservices with Spring</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FMicroService">MicroService</a> / Microservices with Spring</nav><div class="prose"><p>[TOC]</p>
+<h1 id="chapter-0-基本概念">Chapter 0. 基本概念</h1>
+<ul>
+<li>
+<p>微服务是一种软件架构风格。专注于单一职责的小型业务为基础，组成复杂大型应用。</p>
+</li>
+<li>
+<p>需要解决的问题：服务拆分、远程调用（RPC）、服务治理（可用性与调度）、请求路由、身份认证、配置管 理、分布式事务（一致性问题）、异步通信……</p>
+</li>
+<li>
+<p>特征：粒度小，团队自治，服务自治；</p>
+</li>
+<li>
+<p>优点：</p>
+<ul>
+<li>易于维护、单服务开发便捷；</li>
+<li>系统耦合性低、更强的 fault tolerance；</li>
+<li>业务对齐（business alignment），即业务战略、目标、流程和组织结构与信息技术架构和资源之间的协调和整合；</li>
+</ul>
+</li>
+<li>
+<p>缺点：</p>
+<ul>
+<li>跨模块开发难度大；</li>
+<li>部署成本高，定位故障点难度增大（必须要建立完善的链路追踪机制、指标监控体系）；</li>
+<li>模块增多导致系统整体的稳定性下降；</li>
+<li>牺牲了系统性能；</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>对比而言，单体架构：</p>
+<ul>
+<li>优点：架构简单、部署成本低（适用于开发功能相对简单、规模较小的项目）；</li>
+<li>缺点：团队协作成本高，系统发布效率低、系统可用性差（软件可靠性差）；</li>
+</ul>
+</blockquote>
+<ul>
+<li>对应框架：Spring Cloud，全球范围广泛使用的微服务框架；
+<ul>
+<li>服务注册发现组件：Eureka、Nacos、Consul……</li>
+<li>服务远程调用（RPC）；OpenFeign、Dubbo……</li>
+<li>服务链路监控：Zipkin、Sleuth……</li>
+<li>统一配置管理：Spring Cloud Config、Nacos……</li>
+<li>统一网关路由：Spring Cloud Gateway、Zuul……</li>
+<li>流控、降级、保护：Hystix、Sentinel……</li>
+</ul>
+</li>
+</ul>
+<h1 id="chapter-1-基于实践学习将单体架构拆分">Chapter 1. 基于实践学习：将单体架构拆分</h1>
+<h2 id="11-基本思路">1.1 基本思路</h2>
+<ul>
+<li>拆分时机：
+<ul>
+<li>创业项目：先使用单体架构，快速开发、试错；规模扩大后再拆分；</li>
+<li>确定的大型项目：资金充足，目标明确，直接选择微服务架构；</li>
+</ul>
+</li>
+<li>拆分原则：
+<ul>
+<li>高内聚：每个微服务的职责尽量单一，包含的业务相互关联度高、<strong>完整度高</strong>；</li>
+<li>低耦合：每个微服务的功能要相对独立，尽量减少对其他微服务的依赖；</li>
+</ul>
+</li>
+<li>拆分方式：
+<ul>
+<li>纵向拆分：按业务模块拆分（用户认证管理、订单管理……）；</li>
+<li>横向拆分：抽取公共服务，提高复用性（用户登录、订单管理中有公共服务，例如风控、日志服务）；</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>具体如何拆分何种模式？</p>
+<ul>
+<li>
+<p>独立 Project：一个单体架构的项目拆分后，将每个 service 放在一个独立 Project 内；</p>
+<p>优点：相当解耦，关联度更低；</p>
+<p>缺点：对于小型项目而言仓库管理臃肿费力；</p>
+<p>适用：大型项目，每个 service 的业务逻辑相当复杂；</p>
+</li>
+<li>
+<p>Maven 聚合：一个单体项目拆分后，所有 service 都存放在一个 project 中，这个 project 专门用于管理依赖，每个 service 都是 project 的一个 module；</p>
+<p>适用：中小型项目，敏捷开发；</p>
+</li>
+</ul>
+</blockquote>
+<h2 id="12-远程调用-rpc以-spring-resttemplate-为例">1.2 远程调用 RPC：以 Spring <code>RestTemplate</code> 为例</h2>
+<p>拆分的问题：经常会遇到一个服务依赖另一个服务的情况。这可以直接通过服务间远程调用（RPC）来完成。</p>
+<blockquote>
+<p>远程调用 RPC 更像是一种软件协议，能**让一个程序和本地执行流程一样，在远端执行一段代码**。</p>
+<p>在软件工程原理的 23 个设计模式中，更像是利用了 Proxy 设计模式。调用者无需关心远程信息交互的具体细节，只需按照接口像调用本地服务一样即可完成目标。</p>
+</blockquote>
+<p>在 Spring 中，一种轻量级的远程调用的方法是，使用接口：<code>RestTemplate</code>，调用它就相当于在 Java 代码中向 RESTful API 发送网络请求并且获取回复。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ResponseEntity</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	String url,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    HttpMethod method,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Nullable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> HttpEntity</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;?></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> requestEntity,	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* request body */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">   	Class</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">T</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> responseType,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Map</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">String, </span><span style="color:#A0111F;--shiki-dark:#FF9492">?></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> uriVariables</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<blockquote>
+<p>规避类型擦除：<code>new ParameterizedTypeReference&#x3C;T>() {}</code>；</p>
+</blockquote>
+<p>但是有一些不可避免的问题：</p>
+<ul>
+<li>若代码中写死 <code>url</code>，则 负载均衡、可用性轮换等等策略全部失效；</li>
+<li>若业务逻辑中的远程调用的部分较多，则 <code>RestTemplate</code> 对象散落各处不方便维护；</li>
+<li>……</li>
+</ul>
+<p>于是我们需要更严格、复杂的架构将服务间的远程调用管理起来。一种思路就是 “<strong>发布-订阅者模式</strong>”；</p>
+<h2 id="13-微服务的注册与发现机制">1.3 微服务的注册与发现机制</h2>
+<h3 id="131-发布-订阅模式架构">1.3.1 发布-订阅模式（架构）</h3>
+<p>发布-订阅者模式（pub-sub pattern）；</p>
+<img src="data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAwCdASogAA4APt1iqUyopiQiMAgBEBuJQBdgBaDyQdDwAP7wrXk7r6vKOODPMhrwM/VVJ5XK5y3/ikNd3HVVLwAAAA==" alt="" width="528" height="234" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8375c1d182fdf637f2930682df52fa8dac4e21b1380f236620f9c3e3f9c165b0.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAwCdASogAA4APt1iqUyopiQiMAgBEBuJQBdgBaDyQdDwAP7wrXk7r6vKOODPMhrwM/VVJ5XK5y3/ikNd3HVVLwAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:528/234"><noscript><img src="https://cdn.sjtuxhw.top/images/8375c1d182fdf637f2930682df52fa8dac4e21b1380f236620f9c3e3f9c165b0.webp" alt="" width="528" height="234" loading="lazy"></noscript>
+<p>The Pub/Sub (Publisher/Subscriber) model is a messaging pattern used in software architecture to facilitate asynchronous communication between different components or systems. In this model, publishers produce messages that are then consumed by subscribers.</p>
+<p>发布-订阅模型，作为一种消息传递模式，用在一些软件架构中，来实现不同组件、系统间的**异步通信**。</p>
+<ul>
+<li>
+<p>subscribers：消息的获取方，publishers：消息生产方；</p>
+</li>
+<li>
+<p>topics：一种订阅频道 / 分类（channels / categories）；</p>
+<p>发布者可以按照消息的业务含义为消息打上话题标签（并且无需知道订阅者的特性），而订阅者可以按照 topics 来订阅、获取部分感兴趣的消息（并且无需知道发布者的特性）；</p>
+<p>Topics help categorize messages and enable targeted message delivery to interested subscribers.</p>
+</li>
+<li>
+<p>message brokers：一种中间件/中间人（intermediaries），负责在 publishers 和 subscribers 间使用合适的策略传递消息（调度队列、延时……）；</p>
+<ul>
+<li>message brokers 可以按 topics 维护一些消息队列；</li>
+<li>确保消息发送给正确的订阅者，并且提供额外的特性：<strong>消息持久化、可扩展性、可靠性</strong>；</li>
+</ul>
+</li>
+<li>
+<p>message：可以是任何形式的数据信息（text, JSON, binary, etc）；</p>
+</li>
+<li>
+<p>subscription：订阅代表了 subscriber 和某个 topics 建立的一个关联。它定义了：</p>
+<ul>
+<li>订阅者订阅了什么 topic 的消息；</li>
+<li>订阅设置，例如是否事务、是否有订阅内容保证（at-most-once / at-least-once）等等；</li>
+</ul>
+</li>
+</ul>
+<p>发布-订阅模型的理论过程：</p>
+<ol>
+<li>
+<p>发布者创建并发送消息给 pub/sub system，并且根据消息内容类型放入指定 topic 或者说 channel 中；</p>
+</li>
+<li>
+<p>订阅者向 pub/sub system 表达需要订阅某个/些 topic 的意愿，有信息就会收到；</p>
+</li>
+<li>
+<p>message brokers 根据收到发布者的 topic 对收到的消息分类，再根据所有 topics 的订阅情况 forward 给所有订阅了这个 topic 的 subscribers；</p>
+</li>
+<li>
+<p>以上过程全部异步，发布者不需要关心订阅者的状态即可发布；订阅者无需关心发布者的状态即可接受消息。</p>
+</li>
+</ol>
+<p>发布-订阅模型的优势：</p>
+<ul>
+<li>decoupling &#x26; scalability：将消息生产方和消息接受方解耦，不仅无需关心对方状态和交互细节，而且 scalable，便捷地增减 publishers 和 subscribers 的数量而无需影响现有组件；</li>
+<li>asynchronous communication：异步通信能力；</li>
+<li>event-driven architecture：发布者和订阅者互不耦合，但发布者的事件行为可以影响订阅者；</li>
+<li>dynamic subscription：允许运行时动态更换订阅，去耦合，全面的灵活性；</li>
+</ul>
+<p>发布-订阅模型的适用场景：</p>
+<ul>
+<li>消息队列系统；</li>
+<li>需要构建 scalable web app 的时候，尤其是在线文档、实时更新的场景；</li>
+<li>微服务架构间的远程通信；</li>
+<li>……</li>
+</ul>
+<p>发布-订阅模型不应该使用的场景：</p>
+<ul>
+<li>对交互时延有极强需求的场景，例如游戏；</li>
+<li>低复杂度的交互场景，例如系统只有两个组件间的交互，贸然引入会增大不必要的复杂度；</li>
+<li>……</li>
+</ul>
+<p>回到微服务远程调用的主题上。为了确保服务远程调用的灵活性、可用性，我们可以借鉴 发布-订阅者模式，通过注册、发现、订阅的流程，动态调度服务的访问方式。</p>
+<p>这样既可以有效地、统一地管理远程访问，提升可维护性，又可以便捷地进行调度，充分利用服务资源。</p>
+<h3 id="132-注册中心">1.3.2 注册中心</h3>
+<p>在微服务架构中，规避微服务间直接远程调用缺陷的一种方式就是引入注册中心机制，借鉴发布-订阅模式，引入注册中心后的主要步骤如下：</p>
+<ol>
+<li>服务发布者向注册中心注册服务信息（提供何种服务，即 topic，还有地址在哪里）；</li>
+<li>服务订阅者向注册中心订阅感兴趣的服务。此时注册中心可以将**当前可用的**发布者信息告诉订阅者；</li>
+<li>订阅者（或者注册中心）可以进行负载均衡，选择一个发布者向其请求服务（远程调用）。</li>
+</ol>
+<p>由于我们利用了发布-订阅模式，所以即便是已经获取服务列表的订阅者，也能从注册中心实时获取当前发布者的可用情况。例如：</p>
+<blockquote>
+<p>假设订阅者从注册中心获取了 3 个可能的服务发布者，但是一段时间后其中一个服务提供方 A 宕机。</p>
+<p>这个时候 A 不再通过注册中心的 health check（heart beat），注册中心认为 A 不再有效，于是向所有订阅了 A 服务所在 topic 的所有订阅者推送变更。</p>
+<p>这就保证了订阅者订阅列表的有效性。创建了新的服务实例也是如此！实现了 scalable service，随意增减服务实例数量、负载均衡。</p>
+</blockquote>
+<hr>
+<p>在代码方面，我们知道在 Spring Cloud 中，注册中心有很多实现，例如 Alibaba 的 Nacos，Netflix 的 Eureka。我们就以其中的 Nacos 为例。我们只需要将注册中心部署在固定 IP 的服务器上即可。</p>
+<p>配置好 Nacos，在注册服务客户端（也就是提供服务方）引入 nacos 注册发现服务，还需要对 Spring 进行配置，指定 registry server 的地址和需要的服务名。最后启动这个服务实例即可完成注册！</p>
+<p>而在服务调用端，需要在项目中引入 Nacos Client，它实现了 Spring Cloud 的 <code>DiscoveryClient</code> 接口。</p>
+<p>我们直接注入 <code>DiscoverClient</code>，使用如下方法：</p>
+<ul>
+<li><code>DiscoverClient.getInstances(String serviceName) -> List&#x3C;ServiceInstance></code>，<code>serviceName</code> 是服务提供方在 Nacos 中注册的服务名；</li>
+<li>而我们可以通过 <code>ServiceInstance</code> 获取 <code>uri / host / port</code> 信息，手动写负载均衡或其他处理工作。</li>
+</ul>
+<blockquote>
+<p>注：Nacos 需要导入依赖 <code>spring-cloud-starter-alibaba-nacos-discovery</code>，并且进行配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	cloud</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		nacos.server-addr</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span></code></pre>
+</blockquote>
+<h3 id="133-更优雅的远程调用openfeign">1.3.3 更优雅的远程调用：OpenFeign</h3>
+<h4 id="初步认识-openfeign">初步认识 OpenFeign</h4>
+<p>但是这里有个问题，我们通过 <code>DiscoverClient</code> 获取可用服务列表，然后再处理一系列可能的异常，然后还要手写 <code>RestTemplate</code> 进行远程调用，最后才能访问服务！</p>
+<p>如此繁琐的远程调用，我们应该进行封装！好在同样有框架能够更轻松地帮助我们完成远程调用：OpenFeign；</p>
+<blockquote>
+<p>注：我们还要对负载均衡算法进行封装。使用 Spring cloud load balancer 就能解决问题。</p>
+</blockquote>
+<p>引入 OpenFeign 的方法如下：</p>
+<ul>
+<li>
+<p>引入 OpenFeign 依赖；</p>
+</li>
+<li>
+<p>在 Springboot Application 启动类注解 <code>@EnableFeignClients</code> 启用 OpenFeign 的特性；</p>
+</li>
+<li>
+<p>定义接口，用于指定要远程调用的服务名、远程调用服务名的 endpoint。举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">FeignClient</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "item-service"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 需要向注册中心申请的服务名 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> ItemClient</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 告诉 OpenFeign 需要连接远程服务的 endpoint 相当于指定 RestTemplate 的 uri 和 HttpMethod */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">GetMapping</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"/items"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 告诉 OpenFeign 的传入参数、请求体信息，以及服务返回 JSON 对应的类型，相当于指定 RestTemplate 的 RequestEntity，responseType，uriVariables */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ItemDto</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryItemByIds</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(@</span><span style="color:#A0111F;--shiki-dark:#FF9492">RequestParam</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"ids"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) Collection&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">ids</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+</li>
+</ul>
+<p>这样相当于实现了 proxy 设计模式（这个 interface 对应 Spring 生成的实例就是 proxy），在调用远程服务就像调用本地服务一样简单！</p>
+<h4 id="openfeign-连接池优化">OpenFeign 连接池优化</h4>
+<p>OpenFeign 的底层实现非常类似我们手动使用 <code>DiscoverClient</code>，并且考虑负载均衡、服务异常的情况。</p>
+<p>感兴趣的同学可以步进调试观察其底层行为。</p>
+<p>值得注意的是，OpenFeign 底层默认的远程调用的方式是利用 <code>HttpURLConnection</code> 类（位于 <code>FeignBlockingLoadBalancerClient</code> 的 <code>delegate</code> 成员变量），而这个 Java 内置类比较底层，不支持连接池，不像 apache 的 <code>HttpClient</code> 和 <code>OkHttp</code>，可能造成资源利用率较低。</p>
+<p>好在我们可以为 OpenFeign 的底层请求更换具有连接池的连接类，这样可以减小创建和销毁连接的开销，有助于提升程序性能。只需导入依赖相应依赖（例如 <code>feign-okhttp</code>），并且在 <code>application.yaml/properties</code> 中配置开启即可（例如 <code>feign.okhttp.enabled = true</code>）；</p>
+<blockquote>
+<p>注意，是在 OpenFeign 调用方模块设定才有效！</p>
+</blockquote>
+<h4 id="openfeign-最佳实践">OpenFeign 最佳实践</h4>
+<p>到这里仍然没有结束，我们还需要知道 OpenFeign 框架的最佳实践。</p>
+<p>上面介绍引入 OpenFeign 的方法实际上是有严重问题的。我们发现，当单体架构的程序被拆成微服务后，有可能多个服务依赖同一个微服务，难不成所有用到的微服务都要定义一遍像 <code>ItemClient</code> 一样的接口？</p>
+<p>我们知道，代码重复是大忌，这不仅降低了可维护性（增添维护人员心智负担）、可扩展性（修改繁琐，不对修改开发），还降低了代码可读性和正确性。</p>
+<p>正确使用 OpenFeign 的方案有几种：</p>
+<ul>
+<li>
+<p>直接交给服务提供方编写 Feign Client，将服务提供方拆成 3 个模块：</p>
+<ul>
+<li><code>DTO</code> 中包含向服务调用方返回的数据类型；</li>
+<li><code>api</code> 中包含 <code>FeignClient</code> 接口以供调用；</li>
+<li><code>blz</code> 中包含原先的代码业务逻辑；</li>
+</ul>
+<p>最后其他服务只需引用该服务为依赖即可。</p>
+<p>优点：代码逻辑更合理，易于维护，耦合度更低；</p>
+<p>缺点：项目结构更复杂、编写麻烦；</p>
+</li>
+<li>
+<p>创建一个不属于任何一个微服务模块的、同级的 <code>api</code> module，专门管理 <code>FeignClient</code>，主要包含：</p>
+<ul>
+<li><code>client</code>：所有微服务想要向外暴露的 <code>FeignClient</code>；</li>
+<li><code>config</code>：所有微服务的配置类；</li>
+<li><code>dto</code>：所有微服务想要返回的数据类型；</li>
+</ul>
+<p>优点：项目结构清晰，无需改动原先微服务；</p>
+<p>缺点：代码耦合度增加，每个微服务模块都需要引入该模块为依赖（而前一种方法只需引入需要用的模块就行），所有微服务都需要和 <code>api</code> 一起开发；</p>
+<p>但是如果以这种方式创建 <code>FeignClient</code>，没法完成依赖注入（因为 Spring Application 没法自主扫描本包以外的 bean），就需要手动指定接口类型，并将其纳入 IoC Container 中。两种方法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 在 SpringApplication 启动类启用 FeignClient 时显示指定 bean 类型 */</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 方法一：为 Spring 指定 bean 扫描的包名（精确到子包） */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">EnableFeignClients</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">basePackages</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">package name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 方法二：利用反射手动指定 bean 对应接口的 Class 类型 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">EnableFeignClients</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">clients</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> { </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">classname</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.class })</span></span></code></pre>
+</li>
+</ul>
+<h4 id="openfeign-日志管理">OpenFeign 日志管理</h4>
+<p>OpenFeign 框架默认情况下仅在 <code>FeignClient</code> 所在包配置的日志级别为 <code>DEBUG</code> 时才会输出日志，并且自身的日志级别是 <code>NONE</code>（不输出），故需要我们手动配置。</p>
+<blockquote>
+<p>注：OpenFeign 自身的日志级别有 4 种：<code>NONE / BASIC / HEADERS / FULL</code>；</p>
+</blockquote>
+<p>定义 OpenFeign 的日志级别需要完成两件事：</p>
+<ol>
+<li>
+<p>定义配置类，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 没有 @Configuration / @Service 等注解，该 @Bean 不会被纳入 IoC Container */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> FeignConfig</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Logger.Level </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">feignLogLevel</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Logger.Level.FULL;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+</li>
+<li>
+<p>将配置类配置给指定 / 全局的 <code>FeignClient</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 指定 FeignClient */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">FeignClient</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "..."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">configuration</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> FeignConfig.class)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 全局 FeignClient 默认 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">EnableFeignClients</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">defaultConfiguration</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> FeignConfig.class)</span></span></code></pre>
+</li>
+</ol>
+<h2 id="14-微服务网关">1.4 微服务网关</h2>
+<p>在大致拆好微服务后，有个问题就随之出现：前端应该如何访问后端服务？难道前端还需要动态获取各个服务的地址？</p>
+<p>肯定不能这样，我们的期望是前后端的解耦，就是说单体架构和微服务架构下，前端是无需改变的，只需要向固定的地址发送不同请求就能得到对应的响应，这就需要一个中间层来完成这个任务。</p>
+<p>这个能将不同服务转发给某个符合条件的微服务的中间层就是网关。网关不仅能完成前面的 forward 的功能，还能**配合注册中心**进行负载均衡。</p>
+<blockquote>
+<p>功能：</p>
+<ul>
+<li>请求路由（路径针对什么微服务？）；</li>
+<li>转发（帮忙将 HTTP 请求 forward 给某个动态地址的实例）；</li>
+<li>身份校验（检查请求的 <code>Authorization</code> 是否合法）；</li>
+</ul>
+</blockquote>
+<p>这样，我们就不需要在每个微服务中进行身份校验等繁琐工作了。更安全的是，后端微服务甚至不需要向外暴露端口了，只需暴露网关，大大增强安全性。</p>
+<p>此外，引入网关后，后端实现了封装和解耦，在前端看来这和单体架构别无二致。</p>
+<h3 id="141-微服务网关框架spring-cloud-gateway">1.4.1 微服务网关框架：Spring Cloud Gateway</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Spring Cloud Gateway</th><th>Netflix Zuul</th></tr></thead><tbody><tr><td>基于 <code>WebFlux</code> 响应式编程</td><td>基于 <code>Servlet</code> 阻塞式编程</td></tr><tr><td>无需调优即有很好性能</td><td>需要调优才有接近Spring Cloud Gateway 的性能</td></tr><tr><td>正常维护</td><td>更新较慢</td></tr></tbody></table></div>
+<p>基于上述特点，我们以 Spring Cloud Gateway 为例。</p>
+<p>它的使用很简单：导入依赖、编写启动类、编写配置。</p>
+<h4 id="spring-cloud-gateway-配置示例">Spring Cloud Gateway 配置示例</h4>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	cloud</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		gateway</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			routes</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:		</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 路由规则列表</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">				- </span><span style="color:#024C1A;--shiki-dark:#72F088">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;Route ID></span><span style="color:#66707B;--shiki-dark:#BDC4CC"> # 独一无二的路由 ID</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				  uri</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">lb://&#x3C;service name></span><span style="color:#66707B;--shiki-dark:#BDC4CC"> # load balance，到指定服务</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				  predicates</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:	</span><span style="color:#66707B;--shiki-dark:#BDC4CC"># 筛选断言条件（列表）</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">				  	- </span><span style="color:#032563;--shiki-dark:#ADDCFF">Path=/xx/**</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 支持通配符</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				  filters</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">				  	- [</span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span><span style="color:#032563;--shiki-dark:#ADDCFF">=[...]</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			default-filters</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">				- [</span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">]</span><span style="color:#032563;--shiki-dark:#ADDCFF">=[...]</span></span></code></pre>
+<p>众所周知，<code>application.yaml</code> 中的配置内容相当于 XML Bean，都在向 Spring 框架的类型中填写初始化属性罢了。这里 <code>spring.cloud.gateway.routes</code> 对应的是 <code>Collection&#x3C;RouteDefinition></code> 类型。</p>
+<p>其中，<code>predicates</code> 属性可取以下值：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Name</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td>After</td><td>是某个时间点后的请求</td><td>After=2037-01-20T17:42<div></div>.789-07<div>America/Denver</div></td></tr><tr><td>Before</td><td>是某个时间点之前的请求</td><td>Before=2031-04-13T15:14<div></div>.433+08<div>Asia/Shanghai</div></td></tr><tr><td>Between</td><td>是某两个时间点之前的请求</td><td>Between=2037-01-20T17:42<div></div>.789-07<div>America/Denver</div>, 2037-01-21T17:42<div></div>.789-07<div>America/Denver</div></td></tr><tr><td>Cookie</td><td>请求必须包含某些cookie</td><td>Cookie=chocolate, ch.p</td></tr><tr><td>Header</td><td>请求必须包含某些header</td><td>Header=X-Request-Id, \d+</td></tr><tr><td>Host</td><td>请求必须是访问某个host（域名）</td><td>Host=**.somehost.org,**.anotherhost.org</td></tr><tr><td>Method</td><td>请求方式必须是指定方式</td><td>Method=GET,POST</td></tr><tr><td>Path</td><td>请求路径必须符合指定规则</td><td>Path=/red/{segment},/blue/**</td></tr><tr><td>Query</td><td>请求参数必须包含指定参数</td><td>Query=name, Jack 或者 Query=name</td></tr><tr><td>RemoteAddr</td><td>请求者的ip必须是指定范围</td><td>RemoteAddr=192.168.1.1/24</td></tr><tr><td>Weight</td><td>权重处理</td><td>Weight=group1, 2</td></tr><tr><td>X-Forwarded Remote Addr</td><td>基于请求的来源IP做判断</td><td>XForwardedRemoteAddr=192.168.1.1/24</td></tr></tbody></table></div>
+<p><code>filters</code> 可取以下值：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Name</th><th>Description</th><th>Example</th></tr></thead><tbody><tr><td>AddRequestHeader</td><td>给当前请求添加一个请求头</td><td>AddrequestHeader=headerName,headerValue</td></tr><tr><td>RemoveRequestHeader</td><td>移除请求中的一个请求头</td><td>RemoveRequestHeader=headerName</td></tr><tr><td>AddResponseHeader</td><td>给响应结果中添加一个响应头</td><td>AddResponseHeader=headerName,headerValue</td></tr><tr><td>RemoveResponseHeader</td><td>从响应结果中移除有一个响应头</td><td>RemoveResponseHeader=headerName</td></tr><tr><td>RewritePath</td><td>请求路径重写（ant path 语法）</td><td>RewritePath=/red/?(?&#x3C;segment|.*), /\{segment}</td></tr><tr><td>StripPrefix</td><td>去除请求路径中的N段前缀</td><td>StripPrefix=1，则路径/a/b转发时只保留/b</td></tr><tr><td>……</td><td>……</td><td>……</td></tr></tbody></table></div>
+<blockquote>
+<p>一共有 33 种，详见官网。</p>
+</blockquote>
+<p>值得注意的是，filter 是基于 router 生效的、作用于 router 的。Spring Cloud 中的 filter 分为两种：</p>
+<ul>
+<li>GlobalFilter：全局过滤器，作用于所有路由，在声明该过滤器后无需激活即可生效；</li>
+<li>GatewayFilter：路由过滤器，共 33 种，作用于指定路由，默认不生效。上面的在**配置文件**中写的 <code>filters</code> 就是这个过滤器！</li>
+</ul>
+<h4 id="spring-cloud-gateway-过滤机制-以及-spring-security-对比">Spring Cloud Gateway 过滤机制 以及 Spring Security 对比</h4>
+<p>这里只介绍了网关 forward 的配置，那么如果想对网关做更进一步的配置（例如身份验证），应该怎么操作？</p>
+<p>首先需要了解 Spring Cloud Gateway 的底层机制。</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAwAwCdASogAA8APt1ep00xJSOiMAgCIBuJZwAAetFrIlgAAP7w5mlCPr8exlmN+apr2zz4gAA=" alt="" width="1473" height="702" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c62beafbf03ff0e207c3241e1c6523ff0b851f45e8692bceed134e663dfc3cda.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAwAwCdASogAA8APt1ep00xJSOiMAgCIBuJZwAAetFrIlgAAP7w5mlCPr8exlmN+apr2zz4gAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1473/702"><noscript><img src="https://cdn.sjtuxhw.top/images/c62beafbf03ff0e207c3241e1c6523ff0b851f45e8692bceed134e663dfc3cda.webp" alt="" width="1473" height="702" loading="lazy"></noscript>
+<p>这里的思路几乎和 Spring Security 的过滤器链一模一样（责任链模式）。</p>
+<p>因此我们想加入身份验证功能，就需要在 Filter 的 <code>PRE</code> 部分定义检查逻辑。如果符合条件，则允许通过 <code>NettyRoutingFilter</code> 进行转发；否则抛出异常立即拒绝请求。</p>
+<p>现在做身份验证的思路就非常清楚了：自定义一个 Filter 类，最好像 Spring Security 的 <code>OncePerRequestFilter</code> 一样每次请求仅通过一次，插入到 <code>NettyRoutingFilter</code> 之前，就能完成任务。</p>
+<p><strong>但是有几点和之前的微服务架构截然不同</strong>！！！</p>
+<p>考虑第一点：网关如何向微服务传递当前登录用户的信息？</p>
+<p>注意到现在网关、各个微服务都是独立的服务了，和单体架构不同，我们<strong>不能</strong>通过保存在类似于 <code>SecurityContext</code> 这样的单线程上下文（<code>ThreadLocal</code>）中，把网关中检查的用户信息传给 forward 的目标服务了。</p>
+<p>回忆一下，网关向微服务 forward 实际上已经是一次新的 HTTP 请求了，而且我们之前在 Gateway 的 filters 参数中看到，gateway 可以配置额外添加请求头信息。因此不难想到，我们可以通过在网关的自定义 filter 中加入关于用户信息的请求头就能解决这个问题！</p>
+<p>但再考虑第二个问题：既然网关和微服务间通过传递请求头来完成用户信息传递，那微服务之间相互调用也很频繁，它们默认还是原来的请求方式（<code>Nacos + OpenFeign</code>），没有请求头，难道要更改原来的代码，每个微服务请求 Client Proxy 时还要主动记录和传递用户信息？</p>
+<p>是的！不过幸好 <code>OpenFeign</code> 有另一套方法帮我们加上这个请求头，所以不必担心。</p>
+<p>下面我们来认识一下如何自定义 filter，并且完成身份认证的功能。</p>
+<h4 id="自定义-global-filter">自定义 Global Filter</h4>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> GlobalFilter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * 定义 PRE 部分的 Gateway Global Filter </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> exchange</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> 经过该 filter 时，过滤器链的请求上下文，包括 request、response、前面的 filter 写入的信息；</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> chain</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> 过滤器链中下一条要执行的 filter</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@return</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> 类似 JavaScript 中的回调函数。采用了 WebFlux 的非阻塞的、响应式接口，因为 PRE 和 POST 间时间可能很长，所以实际上 POST 部分 filter 是通过定义这个回调的行为来完成的。</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Mono&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Void</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">filter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ServerWebExchange </span><span style="color:#702C00;--shiki-dark:#FFB757">exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, GatewayFilterChain </span><span style="color:#702C00;--shiki-dark:#FFB757">chain</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 合理的做法是，和 Spring Security 类似，返回 chain.filter(exchange)，将 filter 链委托给下一级 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 如果想要阻止请求（例如未认证），那么请拿到 response，set response code，并且返回一个 response.setComplete() 标识请求已经回复（拒绝） */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>还需要注意的是：</p>
+<ul>
+<li>global filter 需要继承于 <code>Ordered</code> 接口；</li>
+<li>并且重写 <code>int getOrder()</code> 方法，这样能为 filter 安排插入顺序。注意：返回的整型越小优先级越高，并且 <code>NettyRoutingFilter</code> 的 order 是最大整型，因此任意一个不是 <code>INT_MAX</code> 的 order 都会让 filter 排在它的前面；</li>
+<li>最后需要使用 <code>@Component</code> 纳入 Spring IoC Container 管理；</li>
+<li>最后还要选一个配置类，使用 <code>@Bean</code> 提供一个 <code>GlobalFilter</code> 实例！！</li>
+</ul>
+<h4 id="自定义-gateway-filter">自定义 Gateway Filter</h4>
+<p>这就是我们自定义写在 <code>filters</code> 配置文件中的 filter。本部分为进阶功能，一般使用不到。</p>
+<p>我们需要继承于 <code>AbstractGatewayFilterFactory&#x3C;Object></code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Component</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> PrintAnyGatewayFilterFactory</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> AbtractGatewayFilterFactory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Config</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* config 类型请使用你想要的，例如 List 或者自定义类型 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> GatewayFilter </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Config </span><span style="color:#702C00;--shiki-dark:#FFB757">config</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> GatewayFilter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Mono&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">filter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ServerWebExchange </span><span style="color:#702C00;--shiki-dark:#FFB757">exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, GatewayFilterChain </span><span style="color:#702C00;--shiki-dark:#FFB757">chain</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                /* same as Global Filter */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        };</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 定义传给 config 的数据类型 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Data</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	// lombok</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> Config</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        private</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> a;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        private</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> b;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        private</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> c;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 定义配置参数缩写名（类似设定命令行参数缩写） */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">shortcutFieldOrder</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> List.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">of</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"a"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"b"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"c"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 使用构造函数告诉 AbstractGatewayFilterFactory config 的配置类型 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> PrintAnyGatewayFilterFactory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Config.class);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>上面的 <code>Config</code> 类型可以换成任何的自定义类型，以完成参数配置需求。如果不需要任何参数，直接使用 <code>Object</code> 类型，后面 3 个函数也就没有必要了。</p>
+<p>这样前缀 <code>PrintAny</code>（去除 <code>GatewayFilterFactory</code>）就是配置名，我们就能自定义 filters 参数了：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	cloud</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		gateway</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			routes</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">				- </span><span style="color:#024C1A;--shiki-dark:#72F088">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				  uri</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			 	  predicates</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			 	  filters</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#024C1A;--shiki-dark:#72F088">PrintAny</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">&#x3C;config></span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 需要和自己定义的 config 类型匹配</span></span></code></pre>
+<p>此外，对于 <code>GatewayFilter</code> 如果想指定顺序，请使用 <code>OrderedGatewayFilter</code> 包装：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> GatewayFilter </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object config) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> OrderedGatewayFilter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> GatewayFilter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Mono&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">filter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ServerWebExchange </span><span style="color:#702C00;--shiki-dark:#FFB757">exchange</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, GatewayFilterChain </span><span style="color:#702C00;--shiki-dark:#FFB757">chain</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            /* same as Global Filter */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }, </span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* order */</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 10</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>总结一下，<code>GatewayFilter</code> 的定义使用了抽象工厂模式，满足了多样化定制需求。</p>
+<h4 id="spring-cloud-gateway-传递用户信息">Spring Cloud Gateway 传递用户信息</h4>
+<p>现在我们来解决之前提到的两个问题：</p>
+<ul>
+<li>网关如何向微服务传递当前登录用户的信息？</li>
+<li>微服务之间相互调用如何使用 <code>OpenFeign</code> 传递用户信息？</li>
+</ul>
+<p>对第一个问题，我们采用如下思路：</p>
+<img src="data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASogAAkAPt1apkyopSOiMAgBEBuJYwC06Glhi0WUj8SC1wAA/v4Bl4u0YhQbM3NhKoHGkb48Z0Kk5EnRoL+7AAAA" alt="" width="1414" height="381" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d48ba51e67c7c5b0b84367f5ca49a6f97311d23b6f917be66e1086f99fbbda33.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASogAAkAPt1apkyopSOiMAgBEBuJYwC06Glhi0WUj8SC1wAA/v4Bl4u0YhQbM3NhKoHGkb48Z0Kk5EnRoL+7AAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1414/381"><noscript><img src="https://cdn.sjtuxhw.top/images/d48ba51e67c7c5b0b84367f5ca49a6f97311d23b6f917be66e1086f99fbbda33.webp" alt="" width="1414" height="381" loading="lazy"></noscript>
+<p>这样我们微服务中的业务在本微服务内就沿用之前的 context 方案，无需更改，只需要修改进入微服务的拦截器即可；</p>
+<p>先看如何更改 <code>GlobalFilter</code> 的请求内容：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* ServerWebExchange.mutate() 方法可以返回已初始化的对象的 builder 以供修改 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">exchange.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">mutate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 传递修改 request 的 build 方法 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">request</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(builder </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> builder.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">head</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"info"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, info))</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">build</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span></code></pre>
+<p>对于新建拦截器，我们不必在每个微服务中都写一遍，只需在共同依赖的模块中写入即可。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> UserInfoInterceptor</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> HandlerInterceptor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> preHandle</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(HttpServletRequest </span><span style="color:#702C00;--shiki-dark:#FFB757">request</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, HttpServletResponse </span><span style="color:#702C00;--shiki-dark:#FFB757">response</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Object </span><span style="color:#702C00;--shiki-dark:#FFB757">handler</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">throws</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Exception {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 识别信息并保存到 context，不作拦截 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> afterCompletion</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(HttpServletRequest </span><span style="color:#702C00;--shiki-dark:#FFB757">request</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, HttpServletResponse </span><span style="color:#702C00;--shiki-dark:#FFB757">response</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Object </span><span style="color:#702C00;--shiki-dark:#FFB757">handler</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">throws</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Exception {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 请求结束后，请销毁 context */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>记得把 Interceptor 配置到 Spring 中，在每次请求前进行：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Configuration</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> MvcConfig</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> WebMvcConfigurer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> addInterceptors</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(InterceptorRegistry </span><span style="color:#702C00;--shiki-dark:#FFB757">registry</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        registry.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">addInterceptor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 拦截器实例 */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            /* .addPathPattern() 可以选择作用的 path pattern，不写就是作用全部 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>但是还需要注意，这里的 Bean 现在没法被其他用到的模块扫描到，我们需要在这个模块的 <code>resources/META_INF/spring.factories</code> 中，配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="properties"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">org.springframework.boot.autoconfigure.EnableAutoConfiguration</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">=\</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	&#x3C;package name>.MvcConfig</span></span></code></pre>
+<p>这样使得在该项目中， Spring 默认会将这个类加入 IoC Container。</p>
+<blockquote>
+<p>注意：在 Spring 3.x 以后，已经全面取消 <code>spring.factories</code> 中的 <code>org.springframework.boot.autoconfigure.EnableAutoConfiguration</code> 键的作用了。</p>
+<p>在 Spring 3.x 的项目中，上面的配置是无效的，Spring 是不会扫描并且自动装配你指定的类的。</p>
+<p>你需要在 <code>META-INT/spring/</code> 目录下新建一个文件 “</p>
+</blockquote>
+<p>但是需要注意，这里采用的 <code>WebMvcConfigurer</code> 只能在微服务中生效，不能在 Gateway 中生效（因为 Gateway 是 <code>WebFlux</code> 非阻塞式接口，不能引入 Spring MVC 的接口），所以我们需要条件装配：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 在 MvcConfig 前面的加入注解 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">ConditionalOnClass</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(DispatcherServlet.class)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 该类是 Spring MVC 的核心 API */</span></span></code></pre>
+<p>对于第二个问题，我们只需要对 <code>OpenFeign</code> 的请求进行定义：让每次 <code>OpenFeign</code> 触发微服务间调用时，都带上一个自定义的请求头，就像网关传给微服务一样。这里使用 <code>OpenFeign</code> 给的接口：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> RequestInterceptor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RequestTemplate </span><span style="color:#702C00;--shiki-dark:#FFB757">template</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>这同样要定义在所有微服务中都依赖的模块中（因为是配置，所以用 bean 注入）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 在某个配置 Feign 的类中 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RequestInterceptor </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">userInfoInterceptor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> RequestInterceptor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RequestTemplate </span><span style="color:#702C00;--shiki-dark:#FFB757">template</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            /* 配置请求头 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">header</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">header name str</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">context</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#66707B;--shiki-dark:#BDC4CC"> /* 位于同线程，可用 */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>当然，这个配置类需要显式配置给 <code>OpenFeign</code>（就像之前配置 Feign 日志的全局配置一样）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">EnableFeignClients</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">value</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ..., </span><span style="color:#023B95;--shiki-dark:#91CBFF">defaultConfiguration</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 该类名)</span></span></code></pre>
+<h1 id="chapter-2-微服务理论">Chapter 2. 微服务理论</h1>
+<h2 id="21-微服务雪崩">2.1 微服务雪崩</h2>
+<p>在微服务相互调用中，服务提供者出现故障或阻塞。并且：</p>
+<ul>
+<li>服务调用者没有做好异常处理，导致自身故障；</li>
+<li>或者访问连接一直保持 / 请求速度大于处理速率，致使请求不断堆积在 tomcat 中导致资源耗尽；</li>
+</ul>
+<p>最终，调用链中的所有服务级联失败，导致整个集群故障。</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAwCdASogABMAPt1gpk6opaMiKA1REBuJZQAARXJFuwAA/vB8C6FRersnsvnyMyPS2xN6gPE6Y5/laQVmFOAA" alt="" width="986" height="572" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0439c248b721ca3350ce838519d74d075c4d02b8ff1684f2de624df9b46ce513.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAAAQAwCdASogABMAPt1gpk6opaMiKA1REBuJZQAARXJFuwAA/vB8C6FRersnsvnyMyPS2xN6gPE6Y5/laQVmFOAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:986/572"><noscript><img src="https://cdn.sjtuxhw.top/images/0439c248b721ca3350ce838519d74d075c4d02b8ff1684f2de624df9b46ce513.webp" alt="" width="986" height="572" loading="lazy"></noscript>
+<p>解决微服务雪崩的思路主要如下：</p>
+<ol>
+<li>尝试避免出现故障 / 阻塞；
+<ul>
+<li>保证代码的健壮性；</li>
+<li>保证网络畅通；</li>
+<li>能应对较高的并发请求；</li>
+<li><strong>微服务保护</strong>：保护服务提供方；</li>
+</ul>
+</li>
+<li>局部出现故障 / 阻塞后，及时做好预备方案（积极有效的错误处理）；
+<ul>
+<li><strong>微服务保护</strong>：保护服务调用方；</li>
+</ul>
+</li>
+</ol>
+<h2 id="22-微服务保护">2.2 微服务保护</h2>
+<p>为了应对微服务雪崩，我们有许多解决方案。其中，微服务保护是在业务逻辑代码层面以外的一种重要方案。</p>
+<p>微服务保护有以下一些思路：</p>
+<ul>
+<li>
+<p>请求限流：保护服务提供方。限制访问微服务的请求的并发量，避免服务因流量激增出现故障（<strong>应对访问模式：spike 型</strong>）；</p>
+</li>
+<li>
+<p>线程隔离（舱壁模式）：保护服务消费方。通过限定每个业务能使用的线程数量而将故障业务隔离，避免故障扩散；</p>
+<img src="data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwBACdASogABIAPtFWpUyoJKOiMAwBABoJYwDMHCHgC4/OccHotisbFQAA/vYC/YHZs5DARW7cNu4g/5Qksm9t3tPnBYO6yEI3RD0DQGcBEKhuq/EsZwAA" alt="" width="636" height="360" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c75724e9932879c34ab70f0899ab2c88044e18356a8d21225caec5983a62b8c7.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwBACdASogABIAPtFWpUyoJKOiMAwBABoJYwDMHCHgC4/OccHotisbFQAA/vYC/YHZs5DARW7cNu4g/5Qksm9t3tPnBYO6yEI3RD0DQGcBEKhuq/EsZwAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:636/360"><noscript><img src="https://cdn.sjtuxhw.top/images/c75724e9932879c34ab70f0899ab2c88044e18356a8d21225caec5983a62b8c7.webp" alt="" width="636" height="360" loading="lazy"></noscript>
+</li>
+<li>
+<p>快速失败 和 服务熔断：</p>
+<ul>
+<li>快速失败：给业务编写一个调用失败时的处理的逻辑，称为 <code>fallback</code>。当调用出现故障（比如无线程可用）时，按照失败处理逻辑执行业务并返回，而不是直接抛出异常；</li>
+<li>由<strong>断路器</strong>统计请求的异常比例或慢调用比例，如果超出阈值，则认为<strong>某个微服务业务所对应的所有实例都不可用</strong>，熔断该业务，则拦截该接口的请求。熔断期间，所有请求均 <code>fallback</code> 为快速失败逻辑；</li>
+</ul>
+<img src="data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQBACdASogABQAPsVOn0ynpCKiN+gA8BiJQBlABkoTk0hGeHeqUjcPVpyBAAAA/vcCo8RXWBpMOLUlhXPqTAfF/HkDXnpgbB0JfzPcg/JOAAAA" alt="" width="629" height="387" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b811b45f06287fde32ef0101f5040821055c81bc2a0b75abd3a096b89f08a4f8.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQBACdASogABQAPsVOn0ynpCKiN+gA8BiJQBlABkoTk0hGeHeqUjcPVpyBAAAA/vcCo8RXWBpMOLUlhXPqTAfF/HkDXnpgbB0JfzPcg/JOAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:629/387"><noscript><img src="https://cdn.sjtuxhw.top/images/b811b45f06287fde32ef0101f5040821055c81bc2a0b75abd3a096b89f08a4f8.webp" alt="" width="629" height="387" loading="lazy"></noscript>
+</li>
+</ul>
+<p>以上微服务保护的策略可以使用 <code>Sentinel</code> / <code>Hystrix</code> 框架完成。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Metrics or Feature</th><th><code>Sentinel</code></th><th><code>Hystrix</code></th></tr></thead><tbody><tr><td>Belong to</td><td>Spring Cloud Alibaba</td><td>Spring Cloud Netflix</td></tr><tr><td>Thread Isolation</td><td>信号量隔离</td><td>线程池隔离/信号量隔离</td></tr><tr><td>Fuse Policy</td><td>基于慢调用比例或异常比例</td><td>基于异常比率</td></tr><tr><td>Traffic Limiting</td><td>基于 QPS，支持流量整形</td><td>支持</td></tr><tr><td>Fallback</td><td>支持</td><td>支持</td></tr><tr><td>Configuration Method</td><td>基于控制台，重启后失效</td><td>基于注解或配置文件，永久生效</td></tr></tbody></table></div>
+<p>想了解微服务保护框架具体如何使用，请参见官网样例或官方文档。</p>
+<h2 id="23-微服务分布式事务">2.3 微服务分布式事务</h2>
+<blockquote>
+<p>在分布式系统中，如果一个业务需要多个服务合作完成，而且每一个服务都有事务，多个事务必须同时成功或失败，这样的事务就是**分布式事务<strong>。其中的每个服务的事务就是一个</strong>分支事务**。整个业务称为<strong>全局事务</strong>。</p>
+</blockquote>
+<p>除了微服务雪崩的问题外，微服务设计中还存在一个重难点：如何保证微服务数据 ACID 的性质（如何正确进行分布式事务）。</p>
+<p>以一个商品订单服务为例：</p>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASogAA0ALqVut1ujKKioiICkSxgABc74jZvMIvrQ5jUAAP737FIg9/UpP7xby/U1uvjUzTebvNZkwNMAAAA=" alt="" width="1046" height="432" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/774dc6e1f89a4b2024d847d64dd4ed6637b7a8d3465b84fb9f2ed52826db5c1a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASogAA0ALqVut1ujKKioiICkSxgABc74jZvMIvrQ5jUAAP737FIg9/UpP7xby/U1uvjUzTebvNZkwNMAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1046/432"><noscript><img src="https://cdn.sjtuxhw.top/images/774dc6e1f89a4b2024d847d64dd4ed6637b7a8d3465b84fb9f2ed52826db5c1a.webp" alt="" width="1046" height="432" loading="lazy"></noscript>
+<p>如果最终库存服务失败，那么虽然订单服务可能可以识别到错误并且回滚，但是购物车服务与库存服务间没有关系，极有可能不会回滚，造成数据的不一致性。这就是没有保证分布式事务一致性。</p>
+<p>那么我们应该如何保证微服务流程的一致性？</p>
+<p>这个时候需要引入一个分布式事务的协调组件，让各个子事务（分支事务）感知到彼此的事务状态，根据总体的事务状态进行判断，协调全局事务的提交或回滚，这样就能保证事务状态和数据的一致性。</p>
+<p>这个分布式事务的协调组件被称为：<strong>事务协调者（Transaction Coordinator，TC）</strong>；</p>
+<p>除了事务协调者，还需要有一个组件，用于定义单个全局事务的范围（从哪个子事务开始，到哪个子事务结束）。这个组件就被称为：<strong>事务管理器（Transaction Manager，TM）</strong>；</p>
+<p>有了 TC 和 TM，就能准确地定义一个全局事务；</p>
+<p>为了进一步从业务逻辑中解耦，我们额外增添一个组件用于说明某个子事务的事务状态。它的作用是，向 TC 注册子事务，并且报告子事务的事务状态。这就被称为：<strong>资源管理器（Resource Manager，RM</strong>）；</p></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z2fJMkP" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-f66d246b-d78d-4e43-8fdb-3ccf4bd427ae&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

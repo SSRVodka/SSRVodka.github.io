@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="RISC-V 指令集架构笔记"><meta property="article:published_time" content="2026-08-03T00:00:00.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/base/risc-v/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="RISC-V Architecture · SSRVodka's Blog"><meta property="og:description" content="RISC-V 指令集架构笔记"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/base/risc-v/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"RISC-V Architecture","headline":"RISC-V Architecture","description":"RISC-V 指令集架构笔记","url":"https://blog.sjtuxhw.top/knowledge/base/risc-v/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T00:00:00.000Z"}</script><title>RISC-V Architecture · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T00:00:00.000Z">Aug 3, 2026</time></div><h1>RISC-V Architecture</h1><p class="page-intro">RISC-V 指令集架构笔记</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/RISC-V/">RISC-V</a></li><li><a href="/tags/Architecture/">Architecture</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Fundamentals/RISC-V</p><ol><li><a href="/knowledge/base/risc-v/" aria-current="page">RISC-V Architecture</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-base">Fundamentals</a> / <a href="/knowledge/#category-base%2FRISC-V">RISC-V</a> / RISC-V Architecture</nav><div class="prose"><h1 id="introduction-to-risc-v-architecture">Introduction to RISC-V Architecture</h1>
+<p>已经了解 x86-64 指令集架构的、RISC-V 入门者的 Cheat Sheet。</p>
+<p><i>References:</i>  <a href="https://riscv.org/wp-content/uploads/2019/12/riscv-spec-20191213.pdf">The RISC-V Instruction Set Manual - RISC-V International</a>；</p>
+<p>有任何问题欢迎帮忙斧正。</p>
+<p>[TOC]</p>
+<h1 id="chapter-0-misc">Chapter 0. Misc</h1>
+<ul>
+<li>
+<p>和几乎所有以往的 ISA 不同，RISC-V 是**模块化**的。它的核心是一个名为 <code>RV32I</code>（RISC-V 32-bit Integer ISA）的基础 ISA，运行一个完整的软件栈；<code>RV32I</code> 是固定的，永远不会改变；</p>
+<blockquote>
+<p>这种模块化特性使得 RISC-V 具有了袖珍化、低能耗的特点，还天然拥有向后兼容性。而这对于嵌入式应用可能至关重要。</p>
+<p>而且 RISC-V 编译器得知当前硬件包含哪些扩展后，便可以生成当前硬件条件下的最佳代码。</p>
+<p>这无疑方便了 编译器编写者、处理器设计者、RISC-V 程序员的工作。</p>
+</blockquote>
+</li>
+<li>
+<p>扩展指令集：<code>RV32IMFD</code>（统称为 <code>RV32G</code>，General）将乘法（<code>RV32M</code>），单精度浮点（<code>RV32F</code>）和双精度浮点（<code>RV32D</code>）的扩展添加到了基础指令集（<code>RV32I</code>）中；</p>
+<blockquote>
+<p>也就是说**默认的最核心指令集不包含乘法除法**，这和 x86 等其他架构是不一样的。</p>
+<p>当然也有 <code>RV32V</code> 向量扩展、<code>RV64G</code> 64 位的实现版本等；</p>
+</blockquote>
+</li>
+<li>
+<p>简洁性、架构和具体实现的分离：指令数量尽量精简，不会为了在性能和成本上对某一特定时间的某种实现进行优化。</p>
+<blockquote>
+<p>不该为了有助于某个时间点的某一个特定实现而特意加入某些功能，但也不应该放入阻碍某些实现的功能；</p>
+</blockquote>
+</li>
+<li>
+<p>性能：每一条 RISC-V 指令如果忽略 cache miss 的情况，<strong>最多消耗 1 个时钟周期</strong>（其他大多数 ISA 例如 ARM-32 / x86-32 都有需要很多个时钟周期执行的指令）；</p>
+</li>
+<li>
+<p>易于编程/编译/链接：ISA 支持位置无关代码（PIC）非常有用，因为这样它就支持动态链接；</p>
+</li>
+<li>
+<p>这个 ISA 强调简洁性来保证它的低成本，同时有着**大量的寄存器和透明的指令执行速度**；</p>
+</li>
+<li>
+<p>使用小端序；</p>
+</li>
+<li>
+<p>操作码提升空间、程序大小……</p>
+</li>
+</ul>
+<h1 id="chapter-1-rv32i">Chapter 1. <code>RV32I</code></h1>
+<p>RISC-V 基础整数指令集（<code>RV32I</code>）共包含 47 条指令。</p>
+<h2 id="11-指令格式">1.1 指令格式</h2>
+<p>下面的规则针对 RISC-V 的所有指令：</p>
+<ul>
+<li>
+<p>指令只有<strong>六种格式</strong>，并且<strong>所有的指令都是 32 位长</strong>，这简化了指令解码（定长指令）；</p>
+</li>
+<li>
+<p>对一般寄存器操作的指令提供<strong>三个寄存器操作数</strong>；</p>
+<blockquote>
+<p>而不是像 x86-32 一样，让源操作数和目的操作数共享一个字段，如 <code>movq dst, src</code>；</p>
+<p>当一个操作天然就需要有三个不同的操作数，但是 ISA 只提供了两个操作数时，编译器或者汇编程序程序员就需要多使用一条 move 指令，来保存目的寄存器的值；</p>
+</blockquote>
+</li>
+<li>
+<p>指令<strong>要读写的寄存器的标识符总是在同一位置</strong>；</p>
+<blockquote>
+<p>意味着在解码指令之前，就可以先开始访问寄存器；</p>
+</blockquote>
+</li>
+<li>
+<p>立即数（immediate）字段总是符号扩展，符号位总是在指令中最高位（通俗地说，就是能在汇编中写负数立即数）；</p>
+<blockquote>
+<p>这意味着可能成为关键路径的立即数符号扩展，可以在指令解码之前进行；</p>
+</blockquote>
+</li>
+<li>
+<p>所有位全部为 0 是非法指令、所有位全部是 1 的指令也是非法指令；</p>
+<blockquote>
+<p>因此，试图跳转到被清零的内存区域的错误跳转将会立即触发异常，这可以帮助调试；</p>
+<p>也会捕获常见错误，诸如未编程的非易失性内存设备、断开连接的内存总线或者坏掉的内存芯片；</p>
+</blockquote>
+</li>
+</ul>
+<p>6 种格式如下：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAwCdASogAAgAPt1cpkyopSOiMAgBEBuJZwAAetCTUAAA/vB7lQwHCuPFLyn86AAAAA==" alt="" width="829" height="217" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c7b5dfe02f13efc6f1e4753eb40052f07babdbcfc6b1213f5f9f72dff8d7aa89.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAwCdASogAAgAPt1cpkyopSOiMAgBEBuJZwAAetCTUAAA/vB7lQwHCuPFLyn86AAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:829/217"><noscript><img src="https://cdn.sjtuxhw.top/images/c7b5dfe02f13efc6f1e4753eb40052f07babdbcfc6b1213f5f9f72dff8d7aa89.webp" alt="" width="829" height="217" loading="lazy"></noscript>
+<p>涉及寄存器间的操作是 <code>R-type</code> format，涉及短立即数 / load 访存的操作是 <code>I-type</code>，涉及 store 访存的操作是 <code>S-type</code>，涉及 Branch 条件跳转的操作是 <code>B-type</code>，涉及长立即数（upper 高位）的操作是 <code>U-type</code>，涉及无条件 Jump 的操作是 <code>J-type</code>；</p>
+<p>注意到几个比较重要的点：</p>
+<ol>
+<li>由于指令定长 32 位的限制，<code>I-type</code> 类指令只能处理 短立即数（<strong>低 12 位</strong>）；</li>
+<li><code>U-type</code> 类指令是为了补全 <code>I-type</code> 的短板，能处理 <strong>高 20 位</strong> 立即数；</li>
+<li>为了读取方便（位置统一），<code>S-type</code> 和 <code>B-type</code> 指令在编码时会将 12 位立即数拆成两段放在指令中；</li>
+</ol>
+<p>因此在 <code>RV32I</code> 中，如果想向一个寄存器中写 32-bit 的常量，不能像 x86 那样一条指令搞定，需要结合 <code>U-type</code> 和 <code>I-type</code> 指令才可以完成。但 RISC-V 这么做对指令集架构本身的大局设计是有好处的。</p>
+<h2 id="12-整型寄存器">1.2 整型寄存器</h2>
+<p><code>RV32I</code> 有 31 个整型寄存器加上一个值恒为 0 的 <code>x0</code> 整型寄存器。</p>
+<p>这些寄存器的大小全部是 32 bits；</p>
+<blockquote>
+<p>与之相比，ARM-32 只有 16 个寄存器，x86-32 甚至只有 8 个寄存器；</p>
+</blockquote>
+<p>对于 64 位 RISC-V 而言（<code>RV64G</code>），拥有全部的 <code>RV32G</code> 指令，并且：</p>
+<ul>
+<li>
+<p>在 32 位基础上加了一些大小后缀（<code>w</code>: word，<code>d</code>: double-word）的指令；</p>
+</li>
+<li>
+<p>寄存器（包括 PC）大小全部变为 64-bit；然后是内存地址可以使用 64-bit 数表示；</p>
+</li>
+<li>
+<p>默认的指令如 <code>add</code> 操作的都变成了 64-bit 数。如果想只操作 32-bit（将高位的截断），则需要使用 <code>w</code> 后缀的指令。</p>
+</li>
+</ul>
+<aside class="callout callout-important">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h16v14H9l-5 4V3ZM12 7v4M12 14h.01"></path></svg>IMPORTANT</p>
+<p>注意，和 x86 不一样，在 <code>RV32I</code> 中，所有针对寄存器的操作都是以完整的寄存器宽度来完成。除了 <code>RV64G</code> 给出的 <code>w</code> 后缀指令。</p>
+</aside>
+<p>所以掌握好了 <code>RV32I</code> 就是在同步地掌握 <code>RV64G</code>。</p>
+<p>下面是 RISC-V 32 位的全部整型寄存器。我们将在后面讨论 calling conventions 的时候来解释右边的约定究竟是什么含义。</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASoXACAAPt1grE8opSSiKAqpEBuJaQAAOob1fxy8oAD+8H5l7NITcWXuf0j8UtFf4MeqCAAA" alt="" width="549" height="771" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f7e06d4c6ad7bfbeaed83bea1607f4b8406d56dad7e763451808950a63cd064b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASoXACAAPt1grE8opSSiKAqpEBuJaQAAOob1fxy8oAD+8H5l7NITcWXuf0j8UtFf4MeqCAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:549/771"><noscript><img src="https://cdn.sjtuxhw.top/images/f7e06d4c6ad7bfbeaed83bea1607f4b8406d56dad7e763451808950a63cd064b.webp" alt="" width="549" height="771" loading="lazy"></noscript>
+<h2 id="13-汇编语法">1.3 汇编语法</h2>
+<p>RISC-V 的汇编语法和 x86 的 Intel Syntax 类似，目标总是在源的左侧。</p>
+<p>这里需要记住几个常用的：</p>
+<h3 id="131-算术运算">1.3.1 算术运算</h3>
+<p>包含加减和长直接量的运算。</p>
+<p><code>add rd, rs1, rs2</code>（<code>rd</code> 指 register destination，<code>rs</code> 指 register source）：<code>R-type</code>；</p>
+<p><code>addi dst, src1, imm</code>：<code>I-type</code>；</p>
+<aside class="callout callout-caution">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM12 7v6M12 17h.01"></path></svg>CAUTION</p>
+<p>注意两个点：</p>
+<ol>
+<li>由于存在 3 个操作寄存器，因此像 <code>mov</code> 这类指令只是作为 “伪指令”。一般由 <code>addi dst, src, 0</code> 来实现；</li>
+<li><code>addi</code> 属于 <code>I-type</code> 指令，<code>imm</code> 直接量最多只能处理低 12 位（参见 “指令格式” 一节）；</li>
+</ol>
+</aside>
+<p><code>sub rd, rs1, rs2</code>（<code>rd = rs1 - rs2</code>）：<code>R-type</code>；</p>
+<blockquote>
+<p>没有 <code>subi</code> 是因为 immediate 是符号扩展的，可以直接定义在汇编中写负数。例如：</p>
+<p><code>addi x2, zero -1</code>，这在 x86 中是想都不会想的。</p>
+</blockquote>
+<p><code>lui rd, imm</code>：<code>U-type</code>（<code>rd = imm &#x3C;&#x3C; 12</code>）将立即数<strong>作为高 20-bit</strong> 加载到寄存器中，配合 <code>I-type</code> 使用以移动 32-bit 常量；</p>
+<p><code>aluipc rd, imm</code>：<code>U-type</code>（<code>rd = pc + imm &#x3C;&#x3C; 12</code>）将高 20-bit 立即数与 PC 值加到 <code>rd</code> 中，常用来基于当前 PC 以任意偏移量转移控制流或者访问数据；</p>
+<h3 id="132-逻辑运算">1.3.2 逻辑运算</h3>
+<p><code>xor rd, rs1, rs2</code>：<code>R-type</code>，数值异或；</p>
+<p><code>xori rd, rs1, imm</code>：<code>I-type</code>；</p>
+<p>同理 <code>or / ori / and / andi</code>；</p>
+<h3 id="133-按位运算">1.3.3 按位运算</h3>
+<p>只有移位。</p>
+<p><code>sll rd, rs1, rs2</code>：<code>R-type</code>，逻辑左移（<code>rd = rs1 &#x3C;&#x3C; rs2</code>）；</p>
+<blockquote>
+<p>由于左移不区分算术和逻辑（肯定补 0），因此没有算术左移；</p>
+</blockquote>
+<p><code>slli rd, rs1, imm</code>：<code>I-type</code>；</p>
+<p><code>srl / srli</code> 逻辑右移同理；</p>
+<p><code>sra rd, rs1, rs2</code>：<code>R-type</code>，算术右移（<code>rd = rs1 >>> rs2</code>）；</p>
+<p><code>srai rd, rs1, imm</code>；</p>
+<h3 id="134-内存访存">1.3.4 内存访存</h3>
+<p><code>l&#x3C;b|h|w>[u] rd, rs1, imm</code>：<code>I-type</code>，使用 <code>rs1 + imm</code> 作为地址，来索引 byte（1 byte）/ half word（2 bytes）/ word（4 bytes）大小的内存数据（<code>u</code> 后缀表示是否 unsigned）；</p>
+<blockquote>
+<p><code>&#x3C; ></code> 尖括号表示必选，其中 <code>|</code> 表示多选一，<code>[]</code> 方括号表示可选。</p>
+<p>汇编也可以这么用：<code>lh x3, 0x8(x2)</code>，就是指 <code>lh x3, x2, 0x8</code>；</p>
+</blockquote>
+<aside class="callout callout-important">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h16v14H9l-5 4V3ZM12 7v4M12 14h.01"></path></svg>IMPORTANT</p>
+<ul>
+<li>和 x86 不一样，RISC-V 不涉及堆栈指令（如 <code>push/pop</code>）、不支持延迟加载（delay load），不增加 ISA 复杂性；</li>
+<li>RISC-V 不要求按照数据的自然大小进行内存边界对齐。为了简化寄存器访问，让普通的加载和存储指令支持不对齐访问。</li>
+</ul>
+</aside>
+<p><code>s&#x3C;b|h|w> rs1, rs2, imm</code>：<code>I-type</code>，使用 <code>rs2 + imm</code> 作为地址，来放置不同大小的内存数据。</p>
+<blockquote>
+<p>汇编可以这么用：<code>sw x3, 0x8(x2)</code>，表示 <code>sw x3, x2, 0x8</code>；</p>
+</blockquote>
+<h3 id="135-分支--跳转--比较">1.3.5 分支 &#x26; 跳转 &#x26; 比较</h3>
+<p>又一个和 x86 架构不同的是，RISC-V 不通过算术计算改变 Condition Codes。或者说 <strong>RISC-V 没有 Condition Codes</strong>。</p>
+<p>RISC-V 使用 Set 一族的指令来给 general purpose registers 按照判断结果设置 0/1：</p>
+<p><code>slt rd, rs1, rs2</code>：<code>R-type</code>，即 <code>rd = (rs1 &#x3C; rs2)</code>；</p>
+<p><code>slti rd, rs1, imm</code>：<code>I-type</code>，即 <code>rd = (rs1 &#x3C; imm)</code>；</p>
+<p><code>sltu / sltiu</code> 则是 unsigned 版本的比较；</p>
+<p>此外，set 族指令还可以被用作 32-bit 下实现 64-bit 数的相加：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> a0, a2, a4 </span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 先加低 32 位</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">sltu a2, a0, a2</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 检查进位并将进位数放在 a2 中</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> a5, a3, a5</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 再加高 32 位</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">add</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> a1, a2, a5</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 将进位加上去</span></span></code></pre>
+<p>对于分支的处理就比较有趣了（<code>B-type</code>）：</p>
+<p><code>beq rs1, rs2, imm</code>：<code>if (rs1 == rs2) pc -> relative(imm)</code>；</p>
+<blockquote>
+<p>汇编中，可以把 <code>imm</code> 写成 Label，然后由汇编器转换成相对于 PC 的值（<strong>RISC-V 支持 PC-relative</strong>）；</p>
+</blockquote>
+<p><code>beqz rs1, imm</code>：<code>if (rs1 == 0) pc -> relative(imm)</code>；</p>
+<p>同理还有 <code>bne[z]</code>（not equal）、<code>blt[u|z]</code>（little）、<code>bgt[u|z]</code>（great）、<code>ble[u|z]/blge[u|z]</code>；</p>
+<p>对于无条件跳转（<code>J-type</code>）：</p>
+<p><code>jal rd, relative(imm)</code>：Jump And Link，把当前 PC 的下一条指令（PC + 4）存放到 <code>rd</code>（有点像 return address），然后跳转到 <code>imm</code> 处；</p>
+<blockquote>
+<p>像 Jump 伪指令 <code>j relative(imm)</code>，可以用 <code>jal 0, relative(imm)</code> 实现；</p>
+</blockquote>
+<p><code>jalr rd, rs1, relative(imm)</code>：Jump And Link with Register，把当前 PC 下一条指令存放到 <code>rd</code>，然后跳转到 <code>rs1 + imm</code> 表征的地址位置（可以调用地址是动态计算出来的函数）；</p>
+<p><code>call symbol</code> 和 <code>ret</code>（都是伪指令），注意 return address 会保存在特定寄存器中，我们在 calling conventions 中进一步讨论；</p>
+<h3 id="136-控制状态">1.3.6 控制状态</h3>
+<p><code>ecall</code> 进行系统调用，<code>ebreak</code> 通常被调试器使用转移到调试环境；</p>
+<h3 id="137-conclusion">1.3.7 Conclusion</h3>
+<p>助记图示：</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQBACdASogABYAPt1iqk8rpSOiKAqpcBuJaQAAOociAuf1EAlhxUD4AAD+8JgUbHJAxbCITbjkBpfxZfAAAA==" alt="" width="592" height="413" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/058ef1ffe9da9e602be7fc18ec57c322ed7093d74be278f234135b86e83781c9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQBACdASogABYAPt1iqk8rpSOiKAqpcBuJaQAAOociAuf1EAlhxUD4AAD+8JgUbHJAxbCITbjkBpfxZfAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:592/413"><noscript><img src="https://cdn.sjtuxhw.top/images/058ef1ffe9da9e602be7fc18ec57c322ed7093d74be278f234135b86e83781c9.webp" alt="" width="592" height="413" loading="lazy"></noscript>
+<p>如果想了解更全的指令，参见下面两张 reference cards：</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAwAwCdASoZACAAPt1irE6rpaSiKAqpcBuJaQAAO3z++HgAAP7v2MHI7u2xcQZ1toCtDSSpp7CprLGAAAA=" alt="" width="813" height="1052" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/288336faf3fc66793226dbd77ae73abd65af8eac5339248550f627437a18c355.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAwAwCdASoZACAAPt1irE6rpaSiKAqpcBuJaQAAO3z++HgAAP7v2MHI7u2xcQZ1toCtDSSpp7CprLGAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:813/1052"><noscript><img src="https://cdn.sjtuxhw.top/images/288336faf3fc66793226dbd77ae73abd65af8eac5339248550f627437a18c355.webp" alt="" width="813" height="1052" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAgCdASoaACAAPt1kp1AopTCmqAqqEBuJaQAAP+1hYAD+77ZL/auDQ45UoOdwSEG21gMyP95RAOX70AAAAA==" alt="" width="796" height="985" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2dbb734f6b6cd71799a1a7fa6854e54a6c98b6a23e4c5d18a5079fc68ec15e21.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAgCdASoaACAAPt1kp1AopTCmqAqqEBuJaQAAP+1hYAD+77ZL/auDQ45UoOdwSEG21gMyP95RAOX70AAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:796/985"><noscript><img src="https://cdn.sjtuxhw.top/images/2dbb734f6b6cd71799a1a7fa6854e54a6c98b6a23e4c5d18a5079fc68ec15e21.webp" alt="" width="796" height="985" loading="lazy"></noscript>
+<h2 id="14-汇编--链接约定">1.4 汇编 &#x26; 链接约定</h2>
+<h3 id="141-calling-conventions">1.4.1 Calling Conventions</h3>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAwCdASogABUAPtFYpkywJSOiMAwCABoJaQAAcssQs5FGrrFPwAD+8MFBggjAf4PTw+wyJhHxAGAAAAA=" alt="" width="539" height="358" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/dc828c6c8ccc0ebb584f31b958eec3ec8602a90ac146f3725a87ce4cc25fe2e6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAwCdASogABUAPtFYpkywJSOiMAwCABoJaQAAcssQs5FGrrFPwAD+8MFBggjAf4PTw+wyJhHxAGAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:539/358"><noscript><img src="https://cdn.sjtuxhw.top/images/dc828c6c8ccc0ebb584f31b958eec3ec8602a90ac146f3725a87ce4cc25fe2e6.webp" alt="" width="539" height="358" loading="lazy"></noscript>
+<p>表格中下半部分是浮点数寄存器，我们暂时不讨论。</p>
+<p>注意到：</p>
+<ul>
+<li><code>x2(sp)</code> 和 <code>x8(fp)</code> 有点像 x86 的 <code>%rsp</code> 和 <code>%rbp</code>，分别保管栈指针和帧指针，因此都是 callee registers（需要 preserved）；</li>
+<li><code>x1(ra)</code> 有点像 x86 的 <code>%rax</code>，常作为存放返回值的寄存器，因此是 caller registers；</li>
+<li><code>x3(gp)</code> 和 <code>x4(tp)</code> 分别是保存全局 / 线程信息指针的寄存器，做保留用途；</li>
+<li><code>x5(t0)</code> 是作为 <code>jal/jalr</code> 的临时寄存器 / 链接寄存器，可以随便用，caller registers；</li>
+<li><code>x6-x7(t1-t2), x28-x31(t3-t6)</code> 临时寄存器随便用，caller registers，有点像 x86 的 <code>%r10, %r11</code> 的作用；</li>
+<li><code>x10-x17(a0-a7)</code> 传递函数参数，caller registers，有点像 x86 的 <code>%rdi, %rsi, %rdx, %rcx, %r8, %r9</code> 的作用；</li>
+<li><code>x9(s1), x18-x27(s2-s11)</code> 保留寄存器，callee registers，有点像 x86 的 <code>%rbx, %r12-r14</code> 的作用；</li>
+</ul>
+<p>好消息是，RISC-V 比 x86 更友好，你可以使用 ABI Name（有含义的）这个名称来在汇编中指代这个寄存器。</p>
+<p>下面是一个遵循 RISC-V ABI 的函数汇编示例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">entry_label:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	addi </span><span style="color:#023B95;--shiki-dark:#91CBFF">sp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">sp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, -framesize</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 分配一个栈帧。没错，地址空间和 x86 一样从高到低增长</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	sw ra, framesize-</span><span style="color:#023B95;--shiki-dark:#91CBFF">4</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">sp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 把 ra 中的返回地址放到栈上</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 这里按需保存其他 callee registers</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 函数体</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 这里按需恢复其他 callee registers</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	lw ra, framesize-</span><span style="color:#023B95;--shiki-dark:#91CBFF">4</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">sp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 从栈上恢复返回地址到 ra 中</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	addi </span><span style="color:#023B95;--shiki-dark:#91CBFF">sp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">sp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, framesize</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	ret</span></span></code></pre>
+<h3 id="142-assembler-directives">1.4.2 Assembler Directives</h3>
+<p>RISC-V 中的汇编伪指令和 x86 相似，都是借助汇编器来实现识别的，主要规定了如下的 assembler directives：</p>
+<ul>
+<li><code>.text</code>：进入代码段；</li>
+<li><code>.align 22</code>：后续代码按 22 字节对齐；</li>
+<li><code>.globl main</code>：声明全局符号 “main”；</li>
+<li><code>.section .rodata</code>：进入只读数据段；</li>
+<li><code>.balign 4</code>：数据段按 4 字节对齐；</li>
+<li><code>.string "Hello, %s!\n"</code>，<code>.string "world"</code>：创建空字符结尾的字符串；</li>
+</ul>
+<p>上面的用法和 x86 几乎一致。更多的指令主要和编译套件的设计有关了。</p>
+<p>此外，符合 RISC-V ABI 的汇编器还可以把不在上面定义的 instruction 通过伪指令的形式转换成 ISA 中有的部分。</p>
+<p>例如，我们知道这几个都不在 ISA 中：</p>
+<ul>
+<li><code>j relative(imm)</code>：转换为 <code>jal zero, relative(imm)</code>；</li>
+<li><code>ret</code>：转换成 <code>jalr zero, ra, 0</code>；</li>
+<li><code>beqz</code>：转换成 <code>beq rs, zero, offset</code>；</li>
+<li><code>nop</code>：转换成 <code>addi zero, zero, 0</code>；</li>
+<li><code>neg rd, rs</code>（求补码）：转换成 <code>sub rd, zero, rs</code>；</li>
+<li>……</li>
+</ul>
+<h3 id="143-linker-directives--memory-layout">1.4.3 Linker Directives &#x26; Memory Layout</h3>
+<p>在此之前我们了解一下在 RISC-V 架构中的一个进程的 Memory Layout（32-bit）：</p>
+<img src="data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwBACdASogACAAPt1cpUyopSOiMBgMARAbiWM7gB+3FAC+FS0DaQGSWGcezwyyigAA/vecV/RcFAkuzH6WW0sSUWAVeVDo4bnkZz0jtczcR8EDU0WBITE9DEPQAA==" alt="" width="413" height="410" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a2222908e54c8932c69918ad8ee2f6b55a3be3e02817db88929950ce58a5d12c.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwBACdASogACAAPt1cpUyopSOiMBgMARAbiWM7gB+3FAC+FS0DaQGSWGcezwyyigAA/vecV/RcFAkuzH6WW0sSUWAVeVDo4bnkZz0jtczcR8EDU0WBITE9DEPQAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:413/410"><noscript><img src="https://cdn.sjtuxhw.top/images/a2222908e54c8932c69918ad8ee2f6b55a3be3e02817db88929950ce58a5d12c.webp" alt="" width="413" height="410" loading="lazy"></noscript>
+<p>注意到和 x86 架构有所不同的是（不考虑 ASLR）：</p>
+<ul>
+<li>text 段从 <code>0x1 0000</code> 开始，而不是 <code>0x40 1000</code>；</li>
+<li>data 段从 <code>0x1000 ????</code> 开始，而不是 <code>0x60 ????</code>（问号代表不固定）；</li>
+<li>栈底位置为 <code>0xbfff fff0</code>，而不是 <code>0x7fff ffff</code>；</li>
+</ul>
+<p>和 x86 架构相似的是：</p>
+<ul>
+<li>heap、stack、dynamic library、kernel space 的相对位置，和增长方向都是一致的；</li>
+</ul>
+<p>然后我们再考虑 RISC-V 的链接器。</p>
+<p>符合 RISC-V ABI 的链接器除了进行 symbol resolution 以外，还要完成重要的 relocation 任务。</p>
+<p>由于 RISC-V 支持 PC-relatives，因此在 relocation table entry 中，链接器会像 x86 考虑 <code>R_X86_64_PC32</code>（relocation 时填入相对 PC 的）还是 <code>R_X86_64_32</code>（relocation 时计算绝对的）一样，根据不同种的 relocation type 来决定是绝对寻址还是 PC-relative 的寻址方式。</p>
+<blockquote>
+<p>注：这部分内容和 x86 相近，它们都遵循 ELF 文件格式。</p>
+</blockquote>
+<h3 id="144-链接和加载">1.4.4 链接和加载</h3>
+<p>方式与 x86 几乎完全一致（<code>PLT</code> 表、<code>GOT</code> 表、同样的 PIC），包括动态加载、动态填写 <code>GOT</code> 的过程。</p>
+<h1 id="chapter-2-rv32m">Chapter 2. <code>RV32M</code></h1>
+<p>乘除法的指令不在 <code>RV32I</code> 中，一般在 <code>RV32M</code> 扩展中。这里简单带过：</p>
+<img src="data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABQBACdASogABcAPt1cp0yopSOiMAgBEBuJaQAAW+n7xhn7qzEz2DkHRl4AAP7001SiJ9fsWo3VTApFkf2OXIx2YLzsLgAA" alt="" width="250" height="176" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8aceea081949434efa5641e2241d5d6738fe50c71dd457e81f1f9ee9527a4817.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABQBACdASogABcAPt1cp0yopSOiMAgBEBuJaQAAW+n7xhn7qzEz2DkHRl4AAP7001SiJ9fsWo3VTApFkf2OXIx2YLzsLgAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:250/176"><noscript><img src="https://cdn.sjtuxhw.top/images/8aceea081949434efa5641e2241d5d6738fe50c71dd457e81f1f9ee9527a4817.webp" alt="" width="250" height="176" loading="lazy"></noscript>
+<p>除法和取余的指令简单：</p>
+<p><code>div rd, rs1, rs2</code>：<code>R-type</code>，整型除法（截断）；</p>
+<aside class="callout callout-note">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16v4h4L20 8l-4-4L4 16Zm10-10 4 4M4 16l4 4"></path></svg>NOTE</p>
+<p>注意，<code>RV32I</code> 不会检查除零错，也就是不会因为除 0 而 trap。这应该在软件中检查（例如 RISC-V 上的 OS 来管理）；</p>
+</aside>
+<p><code>rem rd, rs1, rs2</code>：<code>R-type</code>，<code>rd = rs1 % rs2</code>；</p>
+<p>乘法由于位数的关系，可能需要 64-bit 数，因此区分高低 32 位：</p>
+<p><code>mul rd, rs1, rs2</code>：<code>R-type</code>，低 32 位整型乘法；</p>
+<p><code>mulh / mulhu / mulhus rd, rs1, rs2</code>：高 32 位整型乘法。其中 <code>u</code> 后缀表示全都是无符号数，<code>us</code> 表示一个有符号一个无符号。默认的 <code>mulh</code> 是全部有符号；</p>
+<blockquote>
+<p>因为在一条指令中完成把 64 位积写入两个 32 位寄存器的操作会使硬件设计变得复杂，所以 <code>RV32M</code> 需要两条乘法指令才能得到一个完整的 64 位积；</p>
+</blockquote>
+<h1 id="chapter-3-atomic-instructions-rv32a">Chapter 3. Atomic Instructions: <code>RV32A</code></h1>
+<p>在并发编程中，我们介绍过 CPU 层面保证的原子指令的重要性。它们可以用来实现软件层面的 CAS（Compare And Swap）机制。x86 架构下用于实现 CAS 的原子指令是 <code>cmpxchg</code>，那么在 RISC-V 下又是如何的？</p>
+<p>这就是 <code>RV32A</code> 指令集扩展。</p>
+<p>它主要包含两类指令（不过都是 <code>R-type</code>）：</p>
+<ul>
+<li>内存原子操作（AMO）；</li>
+<li>加载保留/条件存储（load reserved / store conditional）；</li>
+</ul>
+<p>助记图如下：</p>
+<img src="data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASogABkAPt1go0yopiMiMBgMARAbiWkAADpwQ5OfdxIAAP7w9zr061Bi41mN54Y5WfXyFSvsB4vLVMZJUBGwAAAA" alt="" width="339" height="263" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8d788d02623cd7c5b15d67db14bd1ec6a042d888ea7016fa9f3bc54d275c2a03.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASogABkAPt1go0yopiMiMBgMARAbiWkAADpwQ5OfdxIAAP7w9zr061Bi41mN54Y5WfXyFSvsB4vLVMZJUBGwAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:339/263"><noscript><img src="https://cdn.sjtuxhw.top/images/8d788d02623cd7c5b15d67db14bd1ec6a042d888ea7016fa9f3bc54d275c2a03.webp" alt="" width="339" height="263" loading="lazy"></noscript>
+<p>做了解即可，有需要的时候请按照指令名查看官方文档。（除了写个编译器需要，不会有人真的用汇编写并发程序吧？）</p>
+<h1 id="chapter-4-rv64g">Chapter 4. <code>RV64G</code></h1>
+<p>正如前面提到的，64 位作出的改变是：</p>
+<ul>
+<li>
+<p>在 32 位基础上加了一些大小后缀（<code>w</code>: word，<code>d</code>: double-word）的指令；</p>
+</li>
+<li>
+<p>寄存器（包括 PC）大小全部变为 64-bit；然后是<strong>内存地址可以使用 64-bit 数表示</strong>；</p>
+</li>
+<li>
+<p>默认的指令如 <code>add</code> 操作的都变成了 64-bit 数。如果想只操作 32-bit（将高位的截断），则需要使用 <code>w</code> 后缀的指令。</p>
+</li>
+</ul>
+<img src="data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAADQAgCdASogAAoAPt1apkyopSOiMAgBEBuJaQAAfj4AAP7xPxQwAAAA" alt="" width="1093" height="357" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/23bfcbafd71a3b6e06cdde4b60f156989785bf6393d448cb28133ffcfd8eb7ec.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjQAAABXRUJQVlA4ICgAAADQAgCdASogAAoAPt1apkyopSOiMAgBEBuJaQAAfj4AAP7xPxQwAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1093/357"><noscript><img src="https://cdn.sjtuxhw.top/images/23bfcbafd71a3b6e06cdde4b60f156989785bf6393d448cb28133ffcfd8eb7ec.webp" alt="" width="1093" height="357" loading="lazy"></noscript>
+<p>注意，所有 <code>w</code>（4-byte）后缀的算术运算指令，<strong>会先将结果截断，然后在符号扩展到目标寄存器中</strong>。</p>
+<p>还有一点就是新增了 double word 的数据访存的指令。</p>
+<h1 id="chapter-5-risc-v-特权架构">Chapter 5. RISC-V 特权架构</h1>
+<p>这部分对于 build 一个 RISC-V 上的操作系统而言非常重要。</p>
+<p>我们在 OS From Scratch 中讨论过 x86 下的 Real Mode，那么在 RISC-V 下又是怎样？还有特权级的情况（User Mode / Supervisor Mode）又是如何？</p>
+<p>在 RISC-V 中，上面的 3 种概念几乎不变，就是 “Real Mode” 被改称为 “Machine Mode”，或者成 “M-Mode”。</p>
+<p>在 <code>RV32</code> 和 <code>RV64</code> 下的特权级指令（只有在 Machine Mode 和 Supervisor Mode 下才能执行，否则硬件认为是非法指令），如下：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABQAwCdASogAAoAPt1cpkyopSOiMAgBEBuJaQAAUrfFcEqwoAD+8ioHWv0YagviLzIJHEAA" alt="" width="493" height="159" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/fb5dee51aafc0c0649084fdbf36dd91ad44a9750758adf3874bcd9075e393037.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABQAwCdASogAAoAPt1cpkyopSOiMAgBEBuJaQAAUrfFcEqwoAD+8ioHWv0YagviLzIJHEAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:493/159"><noscript><img src="https://cdn.sjtuxhw.top/images/fb5dee51aafc0c0649084fdbf36dd91ad44a9750758adf3874bcd9075e393037.webp" alt="" width="493" height="159" loading="lazy"></noscript>
+<h2 id="51-machine-mode">5.1 Machine Mode</h2>
+<h3 id="511-definitions">5.1.1 Definitions</h3>
+<p>和 x86 的 Real Mode 的定位一样，Machine Mode 就是 CPU 上电后 RISC-V 中 hart（hardware thread，硬件线程）可以执行的最高权限模式。运行的 hart 对内存，I/O 和一些对于启动和配置系统来说必要的底层功能有着完全的使用权。</p>
+<p>不过有意思的是，RISC-V 和 x86 不一样，启动 OS 进入 U/S Mode 后，不仅不会完全禁用这种模式，反而会把这种模式作为拦截和处理异常（ECF）的重要能力。</p>
+<p>请回想在 x86 上遇到过的所有异常机制的类型：</p>
+<ul>
+<li>硬件中断（异步中断，Interrupt）：来自处理器外的事件（包括处理器时钟）；</li>
+<li>同步中断（软中断）：包括 Traps（主动例如 syscall）、Faults（被动例如 page/protection fault）、Aborts（被动例如 illegal instruction）；</li>
+</ul>
+<p>在 RISC-V 上可以原封不动地定义，例如 Traps 可以是 <code>ecall</code> 系统调用、<code>ebreak</code> 断点指令等等。</p>
+<p>例如 Faults 可以是 page fault、protection fault、非对齐地址异常（例如地址为 <code>0x12</code> 的 <code>amoadd.w</code>）等；</p>
+<blockquote>
+<p>如果你还记得之前我们讨论过，RISC-V 允许非对齐的 load 和 store，你可能会问为什么这里还会有非对齐的 load 和 store 地址异常。原因有两个：</p>
+<ul>
+<li>首先，Atomic Instructions 本身确实无论如何都需要自然对齐的地址；</li>
+<li>其次，一些实现者选择省略对于非对齐的常规 load 和 store 的硬件支持，因为它是一个难以实现的不常用特性；</li>
+</ul>
+<p>而 RISC-V 给了这样的实现自由，你既可以对齐地访问，也可以不对齐，但是在 Atomic Instruction 这类指令处抛出异常</p>
+</blockquote>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASogABoAPt1Yp0yopKOlsBgMARAbiWkAADq0+uAA/vD0bns81s5xwEgThz6oivIheh2TvAAA" alt="" width="616" height="508" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/53953b7f515bc8b3c96713da249163aee1db4c6b3c5f927c22629de8f395e25f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASogABoAPt1Yp0yopKOlsBgMARAbiWkAADq0+uAA/vD0bns81s5xwEgThz6oivIheh2TvAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:616/508"><noscript><img src="https://cdn.sjtuxhw.top/images/53953b7f515bc8b3c96713da249163aee1db4c6b3c5f927c22629de8f395e25f.webp" alt="" width="616" height="508" loading="lazy"></noscript>
+<p>表格的上半部分为硬件中断，下半部分为同步中断。</p>
+<p>出现问题时，硬件会按异常类型填写 <code>mcause</code> 寄存器（下一节详细解释），其中<code>XLEN</code> 表示当前 RISC-V 的位数（32/64）。</p>
+<h3 id="512-exceptions-handling-in-machine-mode">5.1.2 Exceptions Handling in Machine Mode</h3>
+<p>Machine Mode（下面简称 M-Mode）下，硬件会使用 8 个控制状态寄存器（CSR）来进行异常处理：</p>
+<ul>
+<li>
+<p><code>mtvec</code>（Machine Trap Vector）它保存发生异常时处理器需要跳转到的地址；</p>
+</li>
+<li>
+<p><code>mepc</code>（Machine Exception PC）它指向发生异常的指令；</p>
+</li>
+<li>
+<p><code>mcause</code>（Machine Exception Cause）它指示发生异常的种类；</p>
+</li>
+<li>
+<p><code>mie</code>（Machine Interrupt Enable）它指出处理器目前能处理和必须忽略的中断；</p>
+</li>
+<li>
+<p><code>mip</code>（Machine Interrupt Pending）它列出目前正准备处理的中断；</p>
+</li>
+<li>
+<p><code>mtval</code>（Machine Trap Value）它保存了陷入（trap）的附加信息：地址例外中出错的地址、发生非法指令例外的指令本身，对于其他异常，它的值为 0；</p>
+</li>
+<li>
+<p><code>mscratch</code>（Machine Scratch）它暂时存放一个字大小的数据；</p>
+</li>
+<li>
+<p><code>mstatus</code>（Machine Status）它保存全局中断使能，以及许多其他的状态（有点像 Linux Kernel 中的 bit-block vector），结构如下：</p>
+<img src="data:image/webp;base64,UklGRjIAAABXRUJQVlA4ICYAAACwAgCdASogAAgAPt1apkyopSOiMAgBEBuJaQAAeyAA/vDfKGqwAA==" alt="" width="657" height="163" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3bd74b1883e1ee172219209bce4a6e67e396c9270b86aa35dd68546ed961b4fa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjIAAABXRUJQVlA4ICYAAACwAgCdASogAAgAPt1apkyopSOiMAgBEBuJaQAAeyAA/vDfKGqwAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:657/163"><noscript><img src="https://cdn.sjtuxhw.top/images/3bd74b1883e1ee172219209bce4a6e67e396c9270b86aa35dd68546ed961b4fa.webp" alt="" width="657" height="163" loading="lazy"></noscript>
+</li>
+</ul>
+<p>处理器在 M 模式下运行时，只有在全局中断使能位 <code>mstatus.MIE</code> 置 1 时才会产生中断。</p>
+<blockquote>
+<p>其实这些寄存器中的绝大多数异常处理能力在 x86 U/S Mode 下应该交由 OS 和硬件一起管理（比如 OS 填写中断向量表、硬件更改寄存器值）。</p>
+</blockquote>
+<p>当一个 hart（硬件线程）出现异常时，通常会经历以下过程：</p>
+<ol>
+<li>
+<p>异常指令的 PC 被保存在 <code>mepc</code> 中，PC 被设置为 <code>mtvec</code>。（对于同步异常，<code>mepc</code> 指向导致异常的指令；对于硬件中断，它指向中断处理后应该恢复执行的位置）；</p>
+<blockquote>
+<p>类比 x86，<code>mtvec</code> 就像 x86 的 OS 在计算 Exception Table Base Register + 8 × Exception Vector 后，从 Exception Table 中取出 Exception Handler 的地址；</p>
+</blockquote>
+</li>
+<li>
+<p>根据异常来源设置 <code>mcause</code>（如上节的表），并将 <code>mtval</code> 设置为出错的地址或者其它适用于特定异常的信息字；</p>
+</li>
+<li>
+<p>把控制状态寄存器 <code>mstatus</code> 中的 <code>MIE</code> 位置零以禁用中断，并把先前的 <code>MIE</code> 值保留到 <code>MPIE</code> 中；</p>
+<blockquote>
+<p>相当于 x86 中的 “信号隐式阻塞” 的思想，这里是为了防止在处理异常时又来了一个相同的异常（实际就算是 hart 也会进行调度，发生抢占）。</p>
+</blockquote>
+</li>
+<li>
+<p>发生异常之前的权限模式保留在 <code>mstatus</code> 的 <code>MPP</code> 域中，再把权限模式更改为 <code>M</code>（如果系统没有实现 U/S Mode，则跳过此步）。MPP 域如下：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAQAwCdASogAAkAPt1cp00rpSOiMAgBcBuJaQAAetJrnAAA/vCAsP4Y9AXVLbmlAAA=" alt="" width="433" height="128" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e97a90610ea633eec85c2216a4e2671d094d76379749bad3f38961d9e1b764fa.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAQAwCdASogAAkAPt1cp00rpSOiMAgBcBuJaQAAetJrnAAA/vCAsP4Y9AXVLbmlAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:433/128"><noscript><img src="https://cdn.sjtuxhw.top/images/e97a90610ea633eec85c2216a4e2671d094d76379749bad3f38961d9e1b764fa.webp" alt="" width="433" height="128" loading="lazy"></noscript>
+</li>
+</ol>
+<p>而且异常可能有优先级之分，可能在处理一个异常时调度到其他异常。为了防止中断信息被覆盖，需要把上述的 CSR 全部备份一遍，备份和还原期间禁用中断。</p>
+<h1 id="chapter-6-如何调试-risc-v-汇编-或-程序">Chapter 6. 如何调试 RISC-V 汇编 或 程序？</h1>
+<p>首先，相信绝大部分的读者都不是用 RISC-V 的设备来看这篇文章的。所以我们需要有个地方来运行、调试位于这些平台上的汇编或者普通应用程序。</p>
+<p>一个利器就是 QEMU，</p>
+<p>以上的内容，对于编写一个简单的 RISC-V 系统内核而言已经大致足够了。如果有志于编写 RISC-V 编译器，或者研究 RISC-V 平台并行计算加速的话，你可能还需要学习 <code>RV32F</code> &#x26; <code>RV32D</code>（浮点数扩展，包含浮点数寄存器）、<code>RV32V</code>（向量扩展）、<code>RV32C</code>（压缩扩展）等等扩展 ISA 模块。</p></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Zzcz4v" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-941a718f-0b9a-43df-8b28-1c7dca8398c1&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

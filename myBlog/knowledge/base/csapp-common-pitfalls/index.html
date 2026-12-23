@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="内存映射、写时复制、字节序与链接过程中的常见易错点"><meta property="article:published_time" content="2024-06-18T00:00:00.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/base/csapp-common-pitfalls/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="CSAPP 易错点复习 · SSRVodka's Blog"><meta property="og:description" content="内存映射、写时复制、字节序与链接过程中的常见易错点"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/base/csapp-common-pitfalls/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"CSAPP 易错点复习","headline":"CSAPP 易错点复习","description":"内存映射、写时复制、字节序与链接过程中的常见易错点","url":"https://blog.sjtuxhw.top/knowledge/base/csapp-common-pitfalls/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2024-06-18T00:00:00.000Z"}</script><title>CSAPP 易错点复习 · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2024-06-18T00:00:00.000Z">Jun 18, 2024</time></div><h1>CSAPP 易错点复习</h1><p class="page-intro">内存映射、写时复制、字节序与链接过程中的常见易错点</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/CSAPP/">CSAPP</a></li><li><a href="/tags/OS/">OS</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Fundamentals/CSAPP</p><ol><li><a href="/knowledge/base/csapp-exceptional-control-flow-and-system-io/">CSAPP Exceptional Control Flow and System I/O</a></li><li><a href="/knowledge/base/csapp-linking-memory-and-concurrency/">CSAPP Linking, Memory and Concurrency</a></li><li><a href="/knowledge/base/csapp-machine-level-programming/">CSAPP Machine-Level Programming</a></li><li><a href="/knowledge/base/csapp-memory-hierarchy-and-optimization/">CSAPP Memory Hierarchy and Optimization</a></li><li><a href="/knowledge/base/csapp-scheduling-and-y86-64/">CSAPP Scheduling and Y86-64</a></li><li><a href="/knowledge/base/csapp-common-pitfalls/" aria-current="page">CSAPP 易错点复习</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-base">Fundamentals</a> / <a href="/knowledge/#category-base%2FCSAPP">CSAPP</a> / CSAPP 易错点复习</nav><div class="prose"><ul>
+<li>
+<p><code>inet_ntop / inet_pton</code> 用的 <code>in_addr</code> 结构体内字段使用大端序。务必使用 <code>htonX / ntohX</code> 转换大小端序（使用图片）；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* Internet address structure */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> in_addr {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	uint32_t</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> s_addr;</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> /* network byte order (big-endian) */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;arpa/inet.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">uint32_t</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> htonl</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">uint32_t</span><span style="color:#702C00;--shiki-dark:#FFB757"> hostlong</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">uint16_t</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> htons</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">uint16_t</span><span style="color:#702C00;--shiki-dark:#FFB757"> hostshort</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// Returns: value in network byte order</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">uint32_t</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ntohl</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">uint32_t</span><span style="color:#702C00;--shiki-dark:#FFB757"> netlong</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">uint16_t</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ntohs</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">uint16_t</span><span style="color:#702C00;--shiki-dark:#FFB757"> netshort</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// Returns: value in host byte order</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> inet_pton</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(AF_INET, </span><span style="color:#A0111F;--shiki-dark:#FF9492">const</span><span style="color:#A0111F;--shiki-dark:#FF9492"> char</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">src</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">dst</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// Returns:1 if OK, 0 if src is invalid dotted decimal, -1 on error</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">const</span><span style="color:#A0111F;--shiki-dark:#FF9492"> char</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">inet_ntop</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(AF_INET, </span><span style="color:#A0111F;--shiki-dark:#FF9492">const</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">src</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">char</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">dst</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">socklen_t</span><span style="color:#702C00;--shiki-dark:#FFB757"> size</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// Returns: pointer to a dotted decimal string if OK, NULL on error</span></span></code></pre>
+</li>
+<li>
+<p>mmap 同一个文件，但是两个虚拟内存可能不在一个页，page fault 各发生各的。</p>
+</li>
+<li>
+<p>COW 不会修改 VMA 权限，只修改 PTE 以及 TLB 中的权限。VMA 中最多加上一个 COW 标记而已。</p>
+</li>
+<li>
+<p>数学计算要计算好。<code>0xd4 ~ 0xf3</code> 共 256 个单位。</p>
+</li>
+<li>
+<p>注意 mmap SHARED 和 PRIVATE 映射同一个文件的情况。当 PRIVATE COW 后，后续的读写就不会再受到  SHARED 的影响了。</p>
+<blockquote>
+<p>EXE 15 例题！</p>
+</blockquote>
+</li>
+<li>
+<p><strong>注意读题</strong>。<strong>问的究竟是占用多少个物理页还是虚拟页</strong>。因为页表也放在物理页中，所以两者答案不同。</p>
+<blockquote>
+<p>只问 “page” 的话，两种都说一下。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>注意读题</strong>。（thread 1 还是 thread 2？</p>
+</li>
+<li>
+<p>PLT 一个 entry <code>0x10</code> 长度。其中第一条指令（<code>jmp *GOT[x]</code>）固定 <code>0x6</code> 长度。</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASogAA8APt1gp00opaOiMAgBEBuJZwAAW+k5tTENgAD+9NNTWEWm4pz87Z5kLf1oQAA=" alt="" width="1116" height="510" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a348a5f22eb39e1aaecc69cdeecf4863325e562c3cf9014056111513467d6317.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABQAwCdASogAA8APt1gp00opaOiMAgBEBuJZwAAW+k5tTENgAD+9NNTWEWm4pz87Z5kLf1oQAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1116/510"><noscript><img src="https://cdn.sjtuxhw.top/images/a348a5f22eb39e1aaecc69cdeecf4863325e562c3cf9014056111513467d6317.webp" alt="" width="1116" height="510" loading="lazy"></noscript>
+</li>
+<li>
+<p>注意如果问内存访问次数，就与页表级数有关了。</p>
+</li>
+<li>
+<p>类似加快 L1 Cache 的 trick 细节；</p>
+<img src="data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAwCdASogABEAPt1eqE6opKOiMBgIARAbiWcAADrLHYAA/vBob8283Z6OQ3MqduEX+ThmCHm4hmtsAS3V0Y4RGQAAAA==" alt="" width="462" height="239" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/4472934cb3d108e9485873df1671555ea1dad4585882b05b4eace1a6c6d36b8e.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAwCdASogABEAPt1eqE6opKOiMBgIARAbiWcAADrLHYAA/vBob8283Z6OQ3MqduEX+ThmCHm4hmtsAS3V0Y4RGQAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:462/239"><noscript><img src="https://cdn.sjtuxhw.top/images/4472934cb3d108e9485873df1671555ea1dad4585882b05b4eace1a6c6d36b8e.webp" alt="" width="462" height="239" loading="lazy"></noscript>
+</li>
+<li>
+<p>fd table - file struct - v-node table；</p>
+</li>
+<li>
+<p>栈的多线程共享性需要说明清楚。</p>
+</li>
+<li>
+<p>外部引用：<code>NOTYPE - GLOBAL - UNDEF</code>；</p>
+</li>
+<li>
+<p>archive 需要多次指明以补全 symbol table，但 object 只需要一次。</p>
+</li>
+<li>
+<p><code>exit(0)</code> ;)</p>
+</li>
+<li>
+<p>记得看几道 lock 的题活跃一下大脑 ;)</p>
+</li>
+<li>
+<p>注意陷阱。有时候 Page Table 的 entry 中给的不是 PPN，而是 Address（物理页起始地址）；</p>
+</li>
+<li>
+<p><code>setenv / getenv</code>、<code>*.cgi</code> 与参数 <code>id=???&#x26;name=???</code>；</p>
+</li>
+<li>
+<p><code>mmap</code> 定义：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;sys/mman.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">mmap</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">start</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> len</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> prot</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> flags</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> fd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> offset</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<ul>
+<li><code>start</code> 参数是建议参数，建议操作系统以 <code>start</code> 为地址起点，分配一段虚拟内存。填入 <code>NULL</code> 代表并不关心 OS 分配在哪里；</li>
+<li><code>len</code> 表示要分配的虚拟内存的大小（bytes）；</li>
+<li><code>prot</code> 有几种取值，用于设定 <code>VMA</code> 的 <code>vm_prot</code> 字段，规定这段分配的虚拟内存所在的页的读写权限
+<ul>
+<li><code>PROT_READ</code> / <code>PROT_WRITE</code> / <code>PROT_EXEC</code>；</li>
+</ul>
+</li>
+<li><code>flags</code> 就是用于设定 <code>VMA</code> 的 <code>vm_flags</code> 字段，标识这段虚拟内存所在的页是共享的还是私有的；
+<ul>
+<li><code>MAP_PRIVATE</code> / <code>MAP_SHARED</code> &#x26; <code>MAP_ANONYMOUS</code> / <code>MAP_FILE</code>；</li>
+</ul>
+</li>
+<li><code>fd</code> 就是设定了这个页对应的文件背景。
+<ul>
+<li>如果是 <code>-1</code>，说明这个新的虚拟内存所在的页是匿名页，不对应磁盘上的任何文件；此时必须设置 <code>flags</code> 存在 <code>MAP_ANONYMOUS</code>，否则 <code>mmap</code> 认为读到无效的文件描述符；</li>
+<li>而如果是有效的 <code>fd</code>，则这块虚拟内存就是文件背景页，对应了磁盘上的文件，当访问这块区域时，OS 会将磁盘上的文件内容加载进来，相当于快速的读文件。</li>
+</ul>
+</li>
+<li><code>offset</code> 仅在文件背景页中有意义，表明将文件映射到这个文件背景页时，从头开始的偏移量究竟是多少。</li>
+</ul>
+</li>
+<li>
+<p>symbol table 中，对可重定向模块而言，value 是距目标节起始地址的偏移（变量依次往后排）；如果是 COMMON 符号就是对齐要求。对可执行文件而言，value 是绝对运行时地址；</p>
+<blockquote>
+<p>所以能写 <code>COM</code> （COMMON 伪段）的就写这个，不容易错。</p>
+</blockquote>
+</li>
+<li>
+<p>对 x86_64_PC32 而言，addend 就是 -4，因为大小就是 4 bytes，<code>%rip</code> 往前移的距离。</p>
+</li>
+<li>
+<p>Intel Core i7 的 L1 Cache 和 TLB 情况？</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwBACdASogABQAPsVOn0ynpCKiN+gA8BiJYwDA3DJQbxFxOI5xgFhwTrQH8AD+87u+Xn/x1unQLz+i3nkiXu9BWgmXmX7kZ9zWzbDo5cqKWddvTwQ6egAA" alt="" width="637" height="393" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d3b458e4d64ab5e8ac0b3c0bc8dfb9c9509070679a6d21c980f83acb5cbfa047.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwBACdASogABQAPsVOn0ynpCKiN+gA8BiJYwDA3DJQbxFxOI5xgFhwTrQH8AD+87u+Xn/x1unQLz+i3nkiXu9BWgmXmX7kZ9zWzbDo5cqKWddvTwQ6egAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:637/393"><noscript><img src="https://cdn.sjtuxhw.top/images/d3b458e4d64ab5e8ac0b3c0bc8dfb9c9509070679a6d21c980f83acb5cbfa047.webp" alt="" width="637" height="393" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASogABMAPs1UoUynpKMiN/qoAPAZiWUAyNQpuBjt/7jMhAAA/vCAhln7j35tgUXVs2lExxfNqnGIY+5S2h1PajhkqOrstg2oa78M4OmIAAA=" alt="" width="659" height="389" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ab30fe2ed774ade50f9cfd290dbd9c482ac49795cafc4198447ac342413d4fe8.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASogABMAPs1UoUynpKMiN/qoAPAZiWUAyNQpuBjt/7jMhAAA/vCAhln7j35tgUXVs2lExxfNqnGIY+5S2h1PajhkqOrstg2oa78M4OmIAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:659/389"><noscript><img src="https://cdn.sjtuxhw.top/images/ab30fe2ed774ade50f9cfd290dbd9c482ac49795cafc4198447ac342413d4fe8.webp" alt="" width="659" height="389" loading="lazy"></noscript></div>
+</li>
+<li>
+<p>多级页表的 entry 内容情况？</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAgCdASogAAUAPt1cpkyopSOiMAgBEBuJYwAAfqoAAP7wLslUy7/mG/RLLw308o8ngAAA" alt="" width="613" height="87" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/5b6ab9be4e65c8d2bb7d0b7c0b8c0644fbc892fd5034794615a2488a77ca195b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAgCdASogAAUAPt1cpkyopSOiMAgBEBuJYwAAfqoAAP7wLslUy7/mG/RLLw308o8ngAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:613/87"><noscript><img src="https://cdn.sjtuxhw.top/images/5b6ab9be4e65c8d2bb7d0b7c0b8c0644fbc892fd5034794615a2488a77ca195b.webp" alt="" width="613" height="87" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogAAQAPt1cpkyopSOiMAgBEBuJQAAPWhM2yAD+73AlN2jhDgQqcG+KK5nEcnDUjXSfAAAA" alt="" width="614" height="83" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7e1e08f82c1cc9dd040b1c7a53ead2401e3246337ab681c69aa48910a0443c02.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogAAQAPt1cpkyopSOiMAgBEBuJQAAPWhM2yAD+73AlN2jhDgQqcG+KK5nEcnDUjXSfAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:614/83"><noscript><img src="https://cdn.sjtuxhw.top/images/7e1e08f82c1cc9dd040b1c7a53ead2401e3246337ab681c69aa48910a0443c02.webp" alt="" width="614" height="83" loading="lazy"></noscript>
+<ul>
+<li>
+<p><code>XD</code>（<code>execution disable</code>）放在每个 entry 的第一个 bit，标注这部分是否允许执行，<strong>判断当前内存页的执行权限</strong>；</p>
+</li>
+<li>
+<p>中间一个相当大的区域和单级页表的思路类似，但是<strong>是用来存放下一级页表起始物理地址</strong>；</p>
+</li>
+<li>
+<p><code>P</code> 位在地址的最后一个 bit，就是我们之前常说的 <code>valid</code> 位，留给 MMU 判断是否有效；</p>
+</li>
+<li>
+<p><code>R/W</code> 位在地址的倒数第二个 bit，标记这部分的读/写权限，<code>0</code> 代表只读，<code>1</code> 代表可读可写；</p>
+</li>
+<li>
+<p><code>U/S</code> 位在地址的倒数第三个 bit，标记这部分的访问权限，<code>0</code> 代表用户态 ring 3，<code>1</code> 代表特权态 ring 0；</p>
+</li>
+<li>
+<p><code>G</code> 位在 payload 后的第一个 bit，标记这部分是 <strong>global page</strong>（在一般的 TLB flush 时，不会被 evict）；</p>
+<blockquote>
+<p>为什么有 TLB Flush？</p>
+<p>考虑一下 TLB 中存放的数据内容。TLB 是页表的 cache，也就是一个进程使用的虚拟内存和物理内存的映射关系。这个关系应该和页表一样，会在 context switch 时发生切换。我们知道页表在 PCB 中，切换不同进程可以有不同的页表。但是 TLB 作为一个缓存就需要在 context switch 时清空（事实上所有需要更改页表映射关系的场景下都要进行 flush），防止两个进程读到同一份映射关系；</p>
+</blockquote>
+<p>什么时候会用到 global page（即 context switch 时不需要改变的翻译关系）？答案是 OS Kernel 的内存空间。在多个进程中可以保持内核的内存空间不需要改变，实现了多进程共享的内核。</p>
+<p>注意，和之前说的一样，<code>*.so</code> 动态链接库等共享库在有些情况下可能会共享物理页，但是不能用 global page，因为 ASLR（地址空间随机化）的机制，每个进程的 shared libraries 的位置不尽相同，所以即便使用同一个物理页，其翻译规则也不相同。</p>
+<p>那为什么 OS Kernel 不会受到 ASLR 的影响，可以直接共享物理页以及翻译方式呢？这和 OS Kernel 在页表中的映射方式有关，我们将在 16.5 中介绍。</p>
+<blockquote>
+<p>注意，对于 cache 而言，由于 cache 是使用物理地址索引的，所以在 context switch 时不需要进行 flush。只有一些特殊情况（例如软件主动指定）才会用到。</p>
+</blockquote>
+</li>
+<li>
+<p><code>PS</code>（page size）位在 payload 后的第 2 bit，顾名思义就是表示一个 page 的大小；</p>
+<blockquote>
+<p>现在回想，第一级页表有几个？答案是只有一个，因为 <code>CR3</code> 页表基地址寄存器只有一个！</p>
+<p>不过第一级页表只有一个的话能表示的地址空间有 512 x 512 GB，也足够 x86-64 架构使用了。</p>
+<p>那么 2、3、4 级页表最多都只有 512 个（因为一个页表的 entry 数目最多 512）。</p>
+<p>那么既然翻译要走 4 级页表，假设读一个页表 entry 的时间开销比较大，人们会考虑尽量让翻译过程 “走捷径”。例如如果当前进程分配的页表 1、2、3 级都只有一个页表，那么我们是不是能在第 3 级页表就结束翻译呢？</p>
+<p>比如，我们将第 3 级页表每个 entry 不再表示下一级页表地址，而是表示一个 2 M 的连续物理地址，这样就可以在第三次页表访问的时候就获得物理地址（相当于直接将 2 M 虚拟地址翻译为 2 M 物理地址）。</p>
+<p>MMU 在读取时，如果读到一级页表中的 <code>PS</code> 被置为 1，则说明翻译过程到此为止，将当前级页表的 entry 存放的地址不再看作下一级页表基地址，而是直接看作一个物理大页的起始地址，将还剩下来的、没有翻译的 9/18/27 bits 并入 page offset 进行整体索引。</p>
+<p>这样实现了物理大页的快速翻译。</p>
+<p>我们分配大页有什么好处？</p>
+<ul>
+<li>节省 TLB 缓存、降低 TLB miss 概率。假设一个程序的内存 working set（频繁使用的部分）有 2 M 这么大，那么它就会占用 512 个 TLB 单位，这对于一个只有几 K 的 TLB 来说是不能接受的，会频繁发生 eviction。如果我们为这个程序分配了 2 M 物理大页，那么虽然有可能降低了物理内存的利用率（utilization，或者相反，内部碎片出现的情况），但是客观上<strong>降低了 TLB miss 的可能性</strong>，减小 thrashing（性能抖动）出现的可能性；</li>
+<li>减少四级页表索引开销，降低 TLB miss 的 penalty。理由如上面的举例。</li>
+</ul>
+<p>什么时候使用大页更好？</p>
+<p>我们知道过大的页可能降低内存利用率，但是实际上有一类情况使用 1 G 大页可能更好 —— 还是 OS Kernel。因为它的地址不经常变动，使用的是 global page，而且内存占用较大。所以使用大页可以极大节省 TLB 的缓存单元，并且不会太影响内存利用率。</p>
+</blockquote>
+</li>
+<li>
+<p><code>A</code>（Access bit）位在 payload 后的第 4 bit，硬件标识给软件使用。如果 MMU 在使用到这个 entry 后，会将这个 bit 置为 1，告诉软件这个页表项对应的区域已经被访问过了。</p>
+<p>我们可以通过设置 time window 的方式（定期扫描、清空这个 bit），来探测一个进程的 working set（或者 hot page）；</p>
+</li>
+<li>
+<p><code>CD</code>（Cache Disable bit）/ <code>WT</code>（Write Through bit）位在 <code>A</code> 位之后，指示这块空间使用的缓存策略（是否经过缓存）。有些 memory 例如 device memory 是实时的，使用缓存会出现问题。</p>
+</li>
+<li>
+<p><code>D</code>（dirty bit）位在 payload 后的第 3 bit，用来指示这个 page entry 是否有访问（特别地，写入）的情况，是硬件向软件暴露更多的信息。</p>
+</li>
+</ul>
+</li>
+<li>
+<p>internal fragments 和 external fragments？</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAQAwCdASogAA4APt1apkyopSOiMAgBEBuJaQAAetC/nQAA/u/zTdMdj8L4ShNdwPNvQgAA" alt="" width="650" height="291" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ca221d1c2aea2e57031ae1a1bc5c7cff50ceab48fdf2b1c7157a9fe9c410b3c9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAQAwCdASogAA4APt1apkyopSOiMAgBEBuJaQAAetC/nQAA/u/zTdMdj8L4ShNdwPNvQgAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:650/291"><noscript><img src="https://cdn.sjtuxhw.top/images/ca221d1c2aea2e57031ae1a1bc5c7cff50ceab48fdf2b1c7157a9fe9c410b3c9.webp" alt="" width="650" height="291" loading="lazy"></noscript>
+</li>
+<li>
+<p>指令会发生多少次 page fault 的例子：</p>
+<p>现在把这个过程连起来想一想。假设 CPU 要执行一条汇编指令：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">movq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">), %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rbx</span></span></code></pre>
+<p>这条指令可能发生几次 Page Fault？</p>
+<p>实际上可能发生 0 次、1 次、2 次都有可能。</p>
+<ul>
+<li>0/1 次的情况比较好理解。因为 CPU 从 <code>%rax</code> 寄存器中拿出虚拟地址，并且将要用这个地址到 cache 中取值。这个过程经过 MMU 翻译时，可能 <code>%rax</code> 存放的地址是 on-demanding page（uncached area），触发 page fault 后由操作系统进行修复；</li>
+<li>2 次的情况是，这条指令本身一开始就存放在某个文件中，不一定全部加载到内存中来。在 CPU 使用 PC 取这条指令的时候，也可能遇到一次 page fault；</li>
+</ul>
+<p>那么如果指令是这样的呢：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">0x40000</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">			movq</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rax</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">), %</span><span style="color:#023B95;--shiki-dark:#91CBFF">rbx</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">			jmp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> *%</span><span style="color:#023B95;--shiki-dark:#91CBFF">rbx</span></span></code></pre>
+<p>这个时候 <code>jmp</code> 指令可能出现几次 Page Fault？</p>
+<p>我们注意到这个时候 <code>movq</code> 指令位于页表对齐的地址，因此只要能执行到 <code>jmp</code>，那么 <code>jmp</code> 一定不会因为取指令而发送 page fault；</p>
+<p>还要注意的一点是，即便 <code>%rbx</code> 存放的是无效地址，也不一定会导致 <code>jmp</code> 指令的错误。假设在执行 <code>jmp</code> 时，<code>%rbx</code> 中存放的是 0，那么访问非法地址也是在 <code>jmp</code> 结束后的下一条取指令的时候发生，不算 <code>jmp</code> 本身的 page fault；</p>
+<p>所以这条指令一定不会 page fault 吗？并不是！</p>
+<p>考虑一个问题，因为 CPU 会进行 context switch（分时复用），导致各个指令出现 interleaving。在 context switch 的时候，TLB 会被清空，而且同时可能会发生 page evict。所以在 <code>jmp</code> 指令发生 page fault 是有可能的事情。</p>
+</li>
+<li>
+<p>其他细节：<code>fork()</code> 的例子，<code>execve()</code> 会做的事。</p>
+</li>
+</ul></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z1JdcCJ" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-aebda87f-f841-4912-a41f-0ad21b10c014&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

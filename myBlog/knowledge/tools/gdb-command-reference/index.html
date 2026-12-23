@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="断点、观察点、条件命令与程序执行控制速查"><meta property="article:published_time" content="2026-10-27T13:49:26.428Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/gdb-command-reference/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="GDB Command Reference · SSRVodka's Blog"><meta property="og:description" content="断点、观察点、条件命令与程序执行控制速查"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/gdb-command-reference/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"GDB Command Reference","headline":"GDB Command Reference","description":"断点、观察点、条件命令与程序执行控制速查","url":"https://blog.sjtuxhw.top/knowledge/tools/gdb-command-reference/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-10-27T13:49:26.428Z"}</script><title>GDB Command Reference · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-10-27T13:49:26.428Z">Oct 27, 2026</time></div><h1>GDB Command Reference</h1><p class="page-intro">断点、观察点、条件命令与程序执行控制速查</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/GDB/">GDB</a></li><li><a href="/tags/Debugging/">Debugging</a></li><li><a href="/tags/Linux/">Linux</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/GDB</p><ol><li><a href="/knowledge/tools/gdb-command-reference/" aria-current="page">GDB Command Reference</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FGDB">GDB</a> / GDB Command Reference</nav><div class="prose"><h3 id="常用命令">常用命令</h3>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <th>命令名称</th>
+        <th>命令缩写</th>
+        <th>命令说明</th>
+    </tr>
+    <tr>
+        <td>run</td>
+        <td>r</td>
+        <td>运行一个待调试的程序</td>
+    </tr>
+    <tr>
+        <td>continue</td>
+        <td>c</td>
+        <td>让暂停的程序继续运行（到下一个断点）</td>
+    </tr>
+    <tr>
+        <td>next</td>
+        <td>n</td>
+        <td>运行到下一行（逐过程）</td>
+    </tr>
+    <tr>
+        <td>step</td>
+        <td>s</td>
+        <td>单步执行，遇到函数会进入（逐步）</td>
+    </tr>
+    <tr>
+        <td>until</td>
+        <td>u [num]</td>
+        <td>运行到指定行停下来</td>
+    </tr>
+    <tr>
+        <td>finish</td>
+        <td>fi</td>
+        <td>结束当前调用函数，回到上一层调用函数处（跳出）</td>
+    </tr>
+    <tr>
+        <td>return</td>
+        <td>return [val]</td>
+        <td>结束当前调用函数并返回指定值，到上一层函数调用处</td>
+    </tr>
+    <tr>
+        <td>jump</td>
+        <td>j [num]</td>
+        <td>将当前程序执行流跳转到指定行或地址（VS移动执行点）</td>
+    </tr>
+    <tr>
+        <td>print</td>
+        <td>p [var_name]</td>
+        <td>打印变量或寄存器值</td>
+    </tr>
+    <tr>
+        <td>backtrace</td>
+        <td>bt</td>
+        <td>查看当前线程的调用堆栈</td>
+    </tr>
+    <tr>
+        <td>frame</td>
+        <td>f [stackName]</td>
+        <td>切换到当前调用线程的指定堆栈</td>
+    </tr>
+    <tr>
+        <td>thread</td>
+        <td>thread</td>
+        <td>切换到指定线程</td>
+    </tr>
+    <tr>
+        <td>break</td>
+        <td>b [line/funcName]</td>
+        <td>添加断点（行数/函数入口）</td>
+    </tr>
+    <tr>
+        <td>tbreak</td>
+        <td>tb</td>
+        <td>添加临时断点（一次性断点）</td>
+    </tr>
+    <tr>
+        <td>delete</td>
+        <td>d</td>
+        <td>删除断点</td>
+    </tr>
+    <tr>
+        <td>enable</td>
+        <td>enable</td>
+        <td>启用某个断点</td>
+    </tr>
+    <tr>
+        <td>disable</td>
+        <td>disable</td>
+        <td>禁用某个断点</td>
+    </tr>
+    <tr>
+        <td>watch</td>
+        <td>watch</td>
+        <td>监视某一个变量或内存地址的值是否发生变化</td>
+    </tr>
+    <tr>
+        <td>list</td>
+        <td>l</td>
+        <td>显示源码</td>
+    </tr>
+    <tr>
+        <td>info</td>
+        <td>i</td>
+        <td>查看断点 / 线程等信息</td>
+    </tr>
+    <tr>
+        <td>ptype</td>
+        <td>ptype</td>
+        <td>查看变量类型</td>
+    </tr>
+    <tr>
+        <td>disassemble</td>
+        <td>dis</td>
+        <td>查看汇编代码</td>
+    </tr>
+    <tr>
+        <td>set args</td>
+        <td>set args</td>
+        <td>设置程序启动命令行参数</td>
+    </tr>
+    <tr>
+        <td>show args</td>
+        <td>show args</td>
+        <td>查看设置的命令行参数</td>
+    </tr>
+</tbody></table></div>
+<p><i>下面正式开始快速入门的使用介绍</i></p>
+<p><strong>提示：在GDB命令行中，直接回车表示执行上一条命令。</strong></p>
+<h3 id="运行前部署">运行前部署</h3>
+<ul>
+<li>需要使用g++/gcc/make/cmake等编译（引导）方式来设置运行模式（debug），载入断点符号；</li>
+<li>启用调试的三种方式
+<ul>
+<li>直接调试目标程序：gdb ./hello_server</li>
+<li>附加进程id：gdb attach pid（<strong>此法在退出GDB前要detach pid</strong>）</li>
+<li>调试core文件：gdb filename corename</li>
+</ul>
+</li>
+<li>启动待调试程序：<code>run</code></li>
+<li>进行如上步骤后，会进入gdb交互命令行，此时如果是<i>直接调试目标程序</i>，则目标程序还未启动，可以：
+<ul>
+<li>设置运行参数：<code>set args [arg1 arg2 ..]</code></li>
+<li>查看运行参数：<code>show args</code></li>
+<li>查看运行路径：<code>show paths / pwd</code></li>
+<li>设置当前环境变量：<code>set env name=value</code></li>
+<li>查看环境变量：<code>show env [name]</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="设置断点所有断点都有编号bid">设置断点（所有断点都有编号bID）</h3>
+<ul>
+<li>
+<p>指定函数入口出设置断点：<code>break fucnName</code></p>
+<blockquote>
+<p>如果此函数被重载，则会出现断点菜单。只需选择相应的重载函数设置即可（如果放弃填0；可多选，空格隔开）</p>
+</blockquote>
+</li>
+<li>
+<p>指定行号设置断点：<code>break N</code></p>
+</li>
+<li>
+<p>指定源文件的上述位置设置断点：<code>break fileName:xxx</code></p>
+</li>
+<li>
+<p>指定当前行前/后设置断点：<code>break +/-N</code></p>
+</li>
+<li>
+<p>在下一行设置断点：<code>break</code></p>
+</li>
+<li>
+<p><strong>条件断点</strong>：<code>break [...] if cond</code>（[…]可以是上述参数，cond可以含有当前scope中的任意变量名，例如：<code>break if i==100</code>）</p>
+<blockquote>
+<p>每个断点都有条件属性，只不过默认是true，只有if设置了才变成条件断点。</p>
+</blockquote>
+</li>
+<li>
+<p>查询指定断点的信息：<code>info break [bID]</code></p>
+</li>
+</ul>
+<h3 id="设置观察点">设置观察点</h3>
+<ul>
+<li>观察表达式，一有变化立即停止：<code>watch &#x3C;expr></code>，例如：<code>watch i+k</code></li>
+<li>观察变量，一旦被读，立即停止：<code>rwatch &#x3C;var></code>，例如：<code>rwatch j</code></li>
+<li>观察变量，一旦被访问（读或写），立即停止：<code>awatch &#x3C;var></code></li>
+<li>查询观察点信息：<code>info watchpoints [wID]</code></li>
+</ul>
+<h3 id="设置捕捉点">设置捕捉点</h3>
+<ul>
+<li>
+<p>设置事件捕获点：<code>catch &#x3C;event></code></p>
+<blockquote>
+<p>event 可以是如下关键字：</p>
+<ul>
+<li>
+<p>throw：当程序抛出异常</p>
+</li>
+<li>
+<p>catch：当程序捕获到异常</p>
+</li>
+<li>
+<p>exec：当程序调用系统shell执行</p>
+</li>
+<li>
+<p>fork：当程序调用fork</p>
+</li>
+<li>
+<p>vfork：当程序调用vfork</p>
+</li>
+<li>
+<p>load [libName]：当程序载入共享库</p>
+</li>
+<li>
+<p>unload [libName]：当程序卸载共享库</p>
+</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>单次设置捕获点：<code>tcatch &#x3C;event></code></p>
+</li>
+</ul>
+<h3 id="维护上述所有的停止点">维护上述所有的停止点</h3>
+<ul>
+<li>清除停止点：<code>clear(全部) / clear funcName / clear N / clear fileName:xxx</code></li>
+<li>清除断点：<code>delete [ID]</code></li>
+<li>停用/启用停止点：<code>disable/enable [ID]</code></li>
+<li>仅启用停止点一次：<code>enable [ID] once(会再次disable)/delete</code></li>
+</ul>
+<h3 id="维护条件断点">维护条件断点</h3>
+<ul>
+<li>修改指定的条件断点的条件：<code>condition [bID] &#x3C;expr></code></li>
+<li>清除指定的条件断点的条件（变为条件true的普通断点）：<code>condition [bID]</code></li>
+<li>忽略指定的条件断点<strong>的条件</strong>若干次：<code>ignore [bID] &#x3C;count></code></li>
+</ul>
+<h3 id="停止点命令自动化调试">停止点命令：自动化调试</h3>
+<blockquote>
+<p>和断点的条件属性一样，命令也可以是属性！在触发停止点停止后，会立即执行停止点命令</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>// 格式：</span></span>
+<span class="line"><span>commands [bID]</span></span>
+<span class="line"><span>当前语言下的代码指令</span></span>
+<span class="line"><span>[continue]	// 如果希望执行完停止点命令后继续断电后的指令，</span></span>
+<span class="line"><span>			// 在命令后、end前写continue关键字即可</span></span>
+<span class="line"><span>end</span></span></code></pre>
+<h3 id="恢复程序运行和单步调试">恢复程序运行和单步调试</h3>
+<ul>
+<li>继续（可以指定其后忽略断点数）：<code>continue [N=0]</code></li>
+<li>逐步（step in，前提是调用函数在编译时也加了debug符号；count表示跳过的指令行数）：<code>step [count=0]</code></li>
+<li>逐过程（step over）：<code>next [count=0]</code></li>
+<li>跳出当前函数：<code>finish</code></li>
+<li>设置机器码单步跟踪：<code>set step-mode on(default=off)</code></li>
+<li>显示跟踪模式：<code>show step-mode</code></li>
+<li>继续到指定行：<code>until [N]</code></li>
+<li>逐机器码：<code>stepi [count=0]</code></li>
+</ul>
+<h3 id="运行时数据查看print-f-expr">运行时数据查看：<code>print /f &#x3C;expr></code></h3>
+<blockquote>
+<p><strong>请注意：GDB不能使用程序中的宏定义</strong></p>
+<p><code>前置知识：</code>@<code>是GDB中与数组相关的操作符、</code>::<code>是GDB中的作用域运算符、{type} addr 是指针相关操作符</code></p>
+</blockquote>
+<ul>
+<li>
+<p>expr为普通变量或静态数组：全局/静态全局/当前scope的局部变量都可以，也可指定<code>["fileName"::]["funcName"::]var</code>；</p>
+</li>
+<li>
+<p>expr为动态数组：使用<code>@</code>操作符，用法：第一个内存的地址<strong>的值（需要对指针取值,*）</strong>@ 显示元素长度</p>
+<blockquote>
+<p>例如程序定义了：<code>int* arr = new int[len] {0};</code>，那么可以使用：</p>
+<p><code>print /d *arr@len</code>来查看arr数组中的情况</p>
+</blockquote>
+</li>
+<li>
+<p>参数<code>/f</code></p>
+<blockquote>
+<p>x 按十六进制格式显示变量
+d 按十进制格式显示变量
+u 按十六进制格式显示无符号整型
+o 按八进制格式显示变量
+t 按二进制格式显示变量
+a 按十六进制格式显示变量
+c 按字符格式显示变量
+f 按浮点数格式显示变量</p>
+</blockquote>
+</li>
+<li>
+<p>设置显示选项（只讲述部分）</p>
+<ul>
+<li><code>set print pretty on</code>：更优雅地显示结构体等变量；</li>
+<li><code>set print vtbl on</code>：更优雅地显示虚函数表；</li>
+</ul>
+</li>
+<li>
+<p>查看内存：<code>examine [/n(内存长度Byte)f(同print含义)&#x3C;u>(取地址中内容作变量值，可以取b-单字节数据，h-双字节数据，w-四字节数据，g-八字节数据)]</code></p>
+</li>
+<li>
+<p>自动显示点（也有编号dID）</p>
+<ul>
+<li>设置：<code>display /f &#x3C;expr></code>，程序停止时打印该表达式的值；</li>
+<li>删除：<code>delete [dID]</code></li>
+<li>启用/禁用：<code>disable/enable [dID]</code></li>
+</ul>
+</li>
+<li>
+<p>查看显示的历史记录</p>
+<blockquote>
+<p>GDB将print过的表达式值编号，定义为环境变量：<code>$1、$2、$3、...</code></p>
+<p>也可以用<code>show values [N]</code>查看历史</p>
+</blockquote>
+</li>
+<li>
+<p>设置、查看GDB环境变量</p>
+<blockquote>
+<p><strong>GDB环境变量不限类型，定义方式：<code>set $name = value</code></strong></p>
+<p>调用方式：<code>$name</code></p>
+<p>查看所有环境变量：<code>show env</code></p>
+</blockquote>
+</li>
+<li>
+<p>查看寄存器：<code>info [all-]registers</code>（不加all-，不包含浮点寄存器）</p>
+</li>
+</ul>
+<p><strong>以下部分以后补充。<a href="https://www.cnblogs.com/lvdongjie/p/8994092.html">https://www.cnblogs.com/lvdongjie/p/8994092.html</a></strong></p>
+<ul>
+<li>运行时变更执行</li>
+<li>信号处理</li>
+<li>线程调试</li>
+<li>源码查看</li>
+</ul></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z12jL8E" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-cc552975-4016-4bc6-9cfa-7ff3753e08d7&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

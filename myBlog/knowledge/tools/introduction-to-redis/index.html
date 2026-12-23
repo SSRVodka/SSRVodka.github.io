@@ -1,0 +1,735 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="Redis 数据结构、命令行操作与 Spring Boot 集成"><meta property="article:published_time" content="2026-08-03T08:29:46.088Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/introduction-to-redis/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Introduction to Redis · SSRVodka's Blog"><meta property="og:description" content="Redis 数据结构、命令行操作与 Spring Boot 集成"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/introduction-to-redis/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Introduction to Redis","headline":"Introduction to Redis","description":"Redis 数据结构、命令行操作与 Spring Boot 集成","url":"https://blog.sjtuxhw.top/knowledge/tools/introduction-to-redis/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.088Z"}</script><title>Introduction to Redis · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.088Z">Aug 3, 2026</time></div><h1>Introduction to Redis</h1><p class="page-intro">Redis 数据结构、命令行操作与 Spring Boot 集成</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Redis/">Redis</a></li><li><a href="/tags/NoSQL/">NoSQL</a></li><li><a href="/tags/Spring/">Spring</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/NoSQL/Redis</p><ol><li><a href="/knowledge/tools/introduction-to-redis/" aria-current="page">Introduction to Redis</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FNoSQL">NoSQL</a> / <a href="/knowledge/#category-tools%2FNoSQL%2FRedis">Redis</a> / Introduction to Redis</nav><div class="prose"><h1 id="introduction-to-redis">Introduction to Redis</h1>
+<p>[TOC]</p>
+<h1 id="chapter-1-基本概念和-cli-使用">Chapter 1. 基本概念和 CLI 使用</h1>
+<h2 id="11-nosql">1.1 NoSQL</h2>
+<p>用于存储非结构化数据，不保证 ACID 事务特性（仅有最终一致性等 Weak Consistency Model）。</p>
+<p>Redis（Remote Dictionary Server）就是一类基于内存的键值型 NoSQL，不保证数据一致性，但可以保证性能。</p>
+<ul>
+<li>
+<p>一种 KVStore System，可以方便的存放非结构化数据，这对于缓存各异性数据非常有帮助；</p>
+</li>
+<li>
+<p>Handle 网络请求多线程。处理指令单线程，单个指令具有原子性；</p>
+</li>
+<li>
+<p>低延迟，利用 I/O Multiplexing 在单线程中处理多个请求；</p>
+</li>
+<li>
+<p>支持数据持久化；</p>
+</li>
+<li>
+<p>支持主从集群（从备份，读写分离）和分片集群（数据拆分，存储上限提高）；</p>
+</li>
+</ul>
+<h2 id="12-redis-data-structure">1.2 Redis Data Structure</h2>
+<p>Redis Key 一般使用 String，Value 支持：</p>
+<ul>
+<li>基本类型：<code>String</code>、<code>Hash</code>、<code>List</code>、<code>Set</code>、<code>SortedSet</code>；</li>
+<li>特殊类型：<code>GEO</code>（地理位置信息格式）、<code>BitMap</code>（位图）、<code>HyperLog</code>；</li>
+</ul>
+<h2 id="13-basic-redis-cli-commands">1.3 Basic Redis CLI Commands</h2>
+<h3 id="131-general">1.3.1 General</h3>
+<p>指令较多，建议查询官方文档而不是背诵。介绍常见的几个（General）：</p>
+<ul>
+<li><code>KEYS &#x3C;pattern></code>：查询 Key 符合 pattern（R.E.）的键值对；</li>
+<li><code>DEL/EXISTS &#x3C;KEY></code>：删除、判断存在性；</li>
+<li><code>EXPIRE/TTL &#x3C;KEY> [sec]</code>：设置/获取键值的有效期（<code>-1</code> 为永久、<code>-2</code> 为已过期）；</li>
+</ul>
+<h3 id="132-string-intfloat">1.3.2 String (+int/float)</h3>
+<ul>
+<li><code>SET/MSET &#x3C;KEY> &#x3C;VAL>[...(KEY, VAL)]</code>：设置/批量设置键值；</li>
+<li><code>GET/MGET &#x3C;KEY>[...KEY]</code>：获取/批量获取；</li>
+<li><code>INCR/INCRBY &#x3C;KEY> [STEP]</code>：让存储数值型 String 的 Value 自增 1 或 <code>STEP</code>；</li>
+<li><code>INCRBYFLOAT &#x3C;KEY> [incr]</code>：让存储浮点型 String 的 Value 增长指定值；</li>
+<li><code>SETNX &#x3C;KEY> &#x3C;VAL></code>：仅不存在才插入（决不更改已存在的数据）；</li>
+<li><code>SETEX &#x3C;KEY> &#x3C;sec> &#x3C;VAL></code>：设置并指定有效期；</li>
+</ul>
+<h3 id="133-the-hierarchy-structure-of-redis-key">1.3.3 The Hierarchy Structure of Redis Key</h3>
+<p>Redis Key 允许使用多个单词形成层级结构，常用格式为 <code>&#x3C;PROJECT_NAME>:&#x3C;BUSSINESS_NAME>:[TYPE]:&#x3C;id></code>；</p>
+<h3 id="134-hash">1.3.4 Hash</h3>
+<p>String 结构存储时，想要修改其中某个字段不方便。</p>
+<p>现在引入 Hash 数据类型，其 <code>value</code> 作为一个无序字典（多了一层 field-value 关系），类似一个 <code>HashMap</code>；</p>
+<ul>
+<li><code>HSET/HGET &#x3C;KEY> &#x3C;FIELD> [VAL]</code></li>
+<li><code>HMSET / HMGET</code></li>
+<li><code>HGETALL &#x3C;KEY></code>：获取这个键的 value 中的所有 field 的值；</li>
+<li><code>HKEYS</code>：获取这个键的所有 field；</li>
+<li><code>HVALS</code>：获取这个键的所有 value；</li>
+<li><code>HSETNX &#x3C;KEY> &#x3C;sec> &#x3C;FIELD> &#x3C;VAL></code>：仅不存在才插入；</li>
+</ul>
+<h3 id="135-list">1.3.5 List</h3>
+<p>Redis 中的 value 类型为列表，与双向链表很相似（同时支持正向、反向索引）。特性：</p>
+<ul>
+<li>有序、可重复、增删操作快、查询速度一般；</li>
+</ul>
+<p>操作如下：</p>
+<ul>
+<li><code>LPUSH/RPUSH &#x3C;KEY> &#x3C;ELEMENT>[...ELEMENT]</code>：从列表左侧/右侧插入；</li>
+<li><code>LPOP/RPOP &#x3C;KEY></code>：弹出；</li>
+<li><code>LRANGE &#x3C;KEY> &#x3C;START> &#x3C;END></code>：获取列表中的角标范围中所有元素；</li>
+<li><code>BLPOP / BRPOP &#x3C;KEY>[...KEY] &#x3C;sec></code>：和 <code>LPOP/RPOP</code> 类似，但是在没有元素时等待一段时间，而不是直接返回 <code>NIL</code>；</li>
+</ul>
+<h3 id="136-set">1.3.6 Set</h3>
+<p>Redis 中的 value 类型为集合，与 <code>HashSet</code> 类似。特性：</p>
+<ul>
+<li>无序、元素不可重复、查找快、支持交并差集操作；</li>
+</ul>
+<p>操作如下：</p>
+<ul>
+<li><code>SADD/SREM &#x3C;KEY> &#x3C;MEMBER>[...MEMBER]</code>；添加/移除集合中的若干元素；</li>
+<li><code>SCARD &#x3C;KEY></code>：获取集合中元素个数；</li>
+<li><code>SISMEMBER &#x3C;KEY> &#x3C;MEMBER></code>：是否在集合内；</li>
+<li><code>SMEMBERS &#x3C;KEY></code>：获取集合中所有元素；</li>
+</ul>
+<h3 id="137-sortedset">1.3.7 SortedSet</h3>
+<p>Redis 中 value 类型为有序集，每个元素携带 <code>score</code> 值（相当于优先级），可以基于 <code>score</code> 排序。</p>
+<p>其底层基于 SkipTable + HashTable 实现。特性如下：</p>
+<ul>
+<li>可排序、元素不重复、查询速度快；</li>
+</ul>
+<p>操作如下：</p>
+<ul>
+<li>
+<p><code>ZADD &#x3C;KEY> &#x3C;score> &#x3C;MEMBER></code>：添加一个或多个元素到 sorted set，如果已经存在则更新 <code>score</code> 值；</p>
+</li>
+<li>
+<p><code>ZREM &#x3C;KEY> &#x3C;MEMBER></code>：移除一个指定元素；</p>
+</li>
+<li>
+<p><code>ZSCORE/ZRANK &#x3C;KEY> &#x3C;MEMBER></code>：获取指定元素 score 值 / 排名；</p>
+</li>
+<li>
+<p><code>ZCARD &#x3C;KEY></code>：获取元素个数；</p>
+</li>
+<li>
+<p><code>ZCOUNT/ZRANGEBYSCORE &#x3C;KEY> &#x3C;MIN_SCORE> &#x3C;MAX_SCORE></code>：统计 score 值在指定范围内的元素个数 / 元素值；</p>
+</li>
+<li>
+<p><code>ZRANGE &#x3C;KEY> &#x3C;MIN_RANK> &#x3C;MAX_RANL></code>：获取指定排名区间内的元素；</p>
+</li>
+<li>
+<p><code>ZDIFF / ZINTER / ZUNION</code>：求差集、交集、并集；</p>
+</li>
+</ul>
+<h1 id="chapter-2-using-redis-with-spring-boot">Chapter 2. Using Redis With Spring Boot</h1>
+<h2 id="21-basic-usages">2.1 Basic Usages</h2>
+<p>引入 Redis Client for Java 的 Spring Boot 依赖：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="groovy"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">dependencies {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    implementation </span><span style="color:#032563;--shiki-dark:#ADDCFF">'org.springframework.boot:spring-boot-starter-data-redis'</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    // 连接池实现</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    implementation </span><span style="color:#032563;--shiki-dark:#ADDCFF">'org.apache.commons:commons-pool2'</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>配置 Redis 连接信息：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">spring</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	redis</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		host</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		post</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		password</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">...</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">		# 使用 lettuce 而非 jedis 实现</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		lettuce</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">			pool</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				max-active</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">8</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 最大连接数</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				max-idle</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">8</span><span style="color:#66707B;--shiki-dark:#BDC4CC">		# 最大空闲连接</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				min-idle</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#66707B;--shiki-dark:#BDC4CC">		# 最小空闲连接</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">				max-wait</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">: </span><span style="color:#032563;--shiki-dark:#ADDCFF">100ms</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 最大连接等待时长</span></span></code></pre>
+<p><strong>使用时自动装配 <code>RedisTemplate</code> 类型</strong>。</p>
+<p>使用 <code>RedisTemplate</code> 的接口：</p>
+<ul>
+<li>
+<p><code>RedisTemplate#opsForValue(Object key, Object val, [long timeout, TimeUnit unit])</code>：获取 Java 一般 Object 类型的操作，这个方法会将 <code>key, val</code> 全部序列化后存储。</p>
+<blockquote>
+<p>默认 <code>JdkSerializationRedisSerializer</code> 类型作为序列化器，底层使用 <code>ObjectOutputStream#writeObject</code>  完成序列化工作。</p>
+<p>缺点：可读性差、默认序列化器的内存占用大（消息队列中的默认序列化器有同样问题）；</p>
+<p>我们应该少用这种方法，尽量选择下面确定类型的方法。</p>
+<p>还有一种方法是，自定义 Redis 的序列化方式。</p>
+</blockquote>
+</li>
+<li>
+<p><code>RedisTemplate#opsForXXX()</code>：返回 Spring Data Redis 对于指定数据类型 <code>XXX</code>（String/Hash/…）的可能操作集合 <code>XXXOperations</code>；</p>
+</li>
+</ul>
+<p><code>XXXOperations</code> 类的对象可以完成对应类型的 <code>set / get</code> 等方法，并选用合适的序列化器进行存储处理。</p>
+<h2 id="22-self-defined-serializer-for-redis">2.2 Self-defined Serializer for Redis</h2>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Bean</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RedisTemplate</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">String, Object</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> redisTemplate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RedisConnectionFactory redisConnectionFactory) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Create empty template */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    RedisTemplate</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">Object</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">template</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> RedisTemplate&#x3C;>();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Configure connection factory */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setConnectionFactory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(redisConnectionFactory);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Set Serializer for POJO */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    GenericJackson2JsonRedisSerializer jsonRedisSerializer</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> GenericJackson2JsonRedisSerializer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Use String serializer for key &#x26; hash key (instead of Jdk serializer) */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setKeySerializer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RedisSerializer.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">string</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setHashKeySerializer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RedisSerializer.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">string</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Use JSON serializer for value &#x26; hash value (instead of Jdk serializer) */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setValueSerializer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(jsonRedisSerializer);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setHashValueSerializer</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(jsonRedisSerializer);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>有个问题，<code>GenericJackson2JsonRedisSerializer</code> 对一类数据会反复保存 <code>@class</code> 字段（反序列化后的类型）。这个信息虽然是必要的，但很多情况下存储 <code>@class</code> 字段甚至比原数据还要占空间！</p>
+<p>因此我们一般不会直接使用 <code>JSON</code> 序列化器来序列化我们的 POJO，而是我们开发者**对一个层级下的键都约定一个数据类型**，然后使用 <strong>String 序列化器</strong>，最终手动序列化和反序列化，那么可以节省这部分空间。</p>
+<p>Spring 中已经帮我们包装好了序列化、反序列化全是 String 的 <code>RedisTemplate</code>，省得我们配置了，它就是 <code>StringRedisTemplate</code>；</p>
+<blockquote>
+<p>也就是 <code>RedisTemplate&#x3C;String, Object></code>，并且设置好全部都是 String 的序列化、反序列化器；</p>
+</blockquote>
+<h1 id="chapter-3-内存型数据库理论">Chapter 3. 内存型数据库理论</h1>
+<p>本章介绍一下以 Redis 为首的 NoSQL 内存型数据库产生、发展的历程，同时介绍其存在的问题以及解决方案。</p>
+<h2 id="31-为什么需要内存型数据库">3.1 为什么需要内存型数据库？</h2>
+<p>持久化在磁盘上的关系型数据库在存储关系数据、处理事务的多数场合下都非常得力，但免不了存在一些问题。</p>
+<p>例如，在电商、文章档案等网页应用中，常常是读请求远多于写请求，即便 MySQL 有 cache buffer pool（InnoDB），在大量数据查询的场合下也会出现频繁的 cache evict，究其原因就是 cache working space 太小了。</p>
+<p>人们发现只是读请求造成的 Disk I/O 是可以避免的——通过将数据托管到一个更大的内存空间（这段内存空间可以不连续、甚至可以不在单个物理节点上，由一个程序来管理它）中缓存起来，可以有效提升这些应用的处理效率和吞吐量。</p>
+<p>结论 1：<strong>在庞大数据量的应用场景下，读多写少、数据时间局部性强的应用访问模式可以通过外置的内存缓冲区统一进行缓存，来提升整体性能和接口承载量</strong>。这就是 Redis 要解决的需求痛点。</p>
+<h2 id="32-缓存策略">3.2 缓存策略</h2>
+<p>在确定使用内存型数据库作为持久化的关系型数据库的缓存后，接下来，和所有缓存机制一样（不仅仅是数据库领域），内存型数据库会遇到两个问题：</p>
+<ol>
+<li>采取什么样的读/写缓存策略更好？</li>
+<li>当缓冲区占满后，evict 的策略是什么？</li>
+</ol>
+<h3 id="321-缓存读写策略-和-缓存模式">3.2.1 缓存读写策略 和 缓存模式</h3>
+<p>对于第一个问题，区分缓存读策略和缓存写策略。</p>
+<p><strong>缓存读策略</strong>：大多数情况下比较显然：</p>
+<ul>
+<li>如果 read cache miss，一定需要从磁盘上读数据，顺带写回缓存；</li>
+<li>如果 read cache hit，则可以考虑记录数据热点情况；</li>
+</ul>
+<p><strong>缓存写策略</strong>：主要会有 4 类策略：</p>
+<ul>
+<li>如果 write cache hit，可以：
+<ul>
+<li><strong>Write-through</strong>：立即将数据写入缓存（即覆盖当前行）并主动刷新（flush）到磁盘；</li>
+<li><strong>Write-back</strong>：先把数据写入缓存，但不立即刷新，直到下一个数据要覆盖这个数据行的时候，才更新到磁盘中（defer write to disk until replacement of line，<strong>只是尽可能推迟了写入磁盘的时间</strong>）。另外，这个方案需要额外维护 dirty bit 来指示是否与磁盘数据一致；</li>
+</ul>
+</li>
+<li>如果 write cache miss，可以：
+<ul>
+<li><strong>Write-allocate</strong>：写分配，在 write-miss 后，<strong>先将原数据从磁盘读入缓存，转换为 write-hit 的情况，再 write-back（仅修改缓存 + dirty bit）</strong>；</li>
+<li><strong>No-write-allocate</strong>：直接写入磁盘，不加载到缓存（缓存中没有这个数据所在的数据行，因为本来就是 write-miss）；</li>
+</ul>
+</li>
+</ul>
+<p>显然，在 write cache hit 情况下，write-through 和 write-back 策略的优劣势互补：前者保证内存和磁盘的数据较强的一致性，但是同步写回操作免不了降低了操作性能；后者接受了一定程度上的数据不一致性（推迟刷盘时间），换取了短时间内的高并发性能。</p>
+<p>write-allocate 和 no-write-allocate 之间的优劣势和 write-through、write-back 的优劣势的对比相同，因此人们常常根据实际情况选择 “<strong>write-back + write-allocate</strong>” 或 “write-through + no-write-allocate” 的策略中的其中一对。</p>
+<p>上述读写策略的不同选择，就形成了以 Redis 为首的内存数据库的 3 个主流的**宏观缓存模式**，每种模式可以应对一些使用场景：</p>
+<ul>
+<li>
+<p>旁路缓存模式（Cache Aside Pattern）：同时维护数据库、缓存，二者中的数据存在强一致性；</p>
+<ul>
+<li>
+<p>read：使用上面统一的缓存读策略；</p>
+</li>
+<li>
+<p>write：不存在 write cache hit + no-write-allocate。立即写回数据库，并拒绝缓存。清空写这个数据的缓存信息（使用不缓存手段消除数据不一致性，<strong>注意保证顺序先更新磁盘再删除缓存</strong>）；</p>
+<blockquote>
+<p>为什么不采用上述的写缓存策略，而是拒绝缓存？因为考虑到**多次盲写**的问题。</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>读写穿透模式（Read/Write Through Pattern）：视缓存为主要存储手段，二者中的数据也存在强一致性；</p>
+<ul>
+<li>read：使用上面统一的读策略；</li>
+<li>write：<strong>write-through + write-allocate</strong>；</li>
+</ul>
+</li>
+<li>
+<p>异步缓存写入模式（Write Behind Pattern）：针对读写穿透模式的改进，牺牲一部分数据一致性换取更高的吞吐量；</p>
+<ul>
+<li>read：使用上面统一的读策略；</li>
+<li>write：write-back（优化，不使用 dirty-bit，而是异步更新到数据库）；</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>后文将以如何实现读写穿透模式为例，展示代码，同时加入缓存击穿和缓存雪崩等等问题的应对措施。代码将在文末以附录形式呈现。</p>
+</blockquote>
+<p>结论 2：<strong>常用的缓存读写策略有很多种，不过依赖它们制定的缓存模式常见的有 3 种，分别是 旁路缓存、读写穿透、异步缓存</strong>；</p>
+<h3 id="322-缓存-evict-策略以-redis-为例">3.2.2 缓存 Evict 策略：以 Redis 为例</h3>
+<p>不同内存型数据库的缓存淘汰策略不尽相同。下面以 Redis 为例介绍它的 cache evict 方案：</p>
+<p>首先，Redis 正常不会主动 evict 数据项，而是先通过数据过期的方式腾出内存空间：</p>
+<ul>
+<li>过期时间：对每个数据项可以设置 TTL（Time-To-Live），表示数据过期时间。过期的数据自动被清空；</li>
+<li>定期清理：Redis 可以配置扫描过期数据的频率，扫描过程称为 Garbage Collection（GC）；</li>
+<li>随机选取：由于 Redis 管理的缓冲区很大，因此每次 GC 一般不会扫描全表，而是随机选取一部分进行回收；</li>
+<li>惰性删除：某些键值可能概率原因一直无法被选中删除，因此一旦有查询找到该数据，发现该数据过期后立即删除（被动）；</li>
+</ul>
+<p>在此基础上，如果：</p>
+<ul>
+<li>有些键值始终没被查询，且一直没有被随机选取清理（躲过了定期清理和惰性删除）；</li>
+<li>过多的键值没有设置过期时间；</li>
+<li>数据工作集（working set）进一步增大；</li>
+</ul>
+<p>导致内存空间还是没法及时腾出，那么 Redis 就会采取主动 evict 的方案。</p>
+<p>Redis 主动进行 cache evict 时可以配置 8 种策略（注意，下面的策略都是 “没办法通过数据过期腾出空间” 的主动举措）：</p>
+<ul>
+<li><code>noneviction</code>：缓冲区占满后报错，不会删除任何键值；</li>
+<li><code>allkeys-lru</code>：对所有缓存键使用 LRU 策略 evict；</li>
+<li><code>volatile-lru</code>：从设置了过期时间的数据（不一定过期了）中使用 LRU 策略 evict；</li>
+<li><code>allkeys/volatile-random</code>：对所有缓存键/设置了过期时间的缓存记录使用随机策略 evict；</li>
+<li><code>volatile-ttl</code>：从设置过期时间的缓存记录中选择剩余存活时间最少的记录 evict；</li>
+<li><code>allkeys/volatile-lfu</code>：从所有缓存键/设置了过期时间的缓存记录使用 LFU 策略 evict；</li>
+</ul>
+<blockquote>
+<p>LRU:  Least Recently Used；</p>
+<p>LFU:  Least Frequently Used；</p>
+</blockquote>
+<p>结论 3:   <strong>Redis 对于缓存使用率过高的解决方案是 数据过期 + 主动 evict。其中数据过期依赖 “定时清理” 和 “惰性删除”，主动 evict 依赖 8 种 evict 策略</strong>。</p>
+<h2 id="33-缓存击穿--缓存雪崩-cache-penetrationavalanche">3.3 缓存击穿 &#x26; 缓存雪崩 Cache Penetration/Avalanche</h2>
+<p>注意到以上方案，从缓存读写策略、缓存模式，到缓存 evict 策略，全部都没有考虑到一个问题，或者说一类独特的访问 pattern：如果**一直查询并不存在的数据**会发生什么。</p>
+<p>无论按照上面的哪种策略，都会频繁出现 “cache miss - 查找数据库 - 数据库未找到” 这个流程，这会频繁绕过缓存，增大数据库的 disk I/O，影响正常业务逻辑的时延和吞吐量，尤其是大量的 Client 查找一个并不存在的数据的时候，性能影响更为明显。这种现象被称为 “缓存击穿”。</p>
+<p>为了解决缓存击穿的问题，可行的解决方案之一是：根据具体业务逻辑指定一个无效值（Invalid Value），一旦出现一次 read cache miss 并且发现数据库未找到的情况，可以在缓存中写入这个无效值，下次 read cache hit 就知道数据库中没有了。</p>
+<blockquote>
+<p>这种解决方案借鉴了 Bloom Filter 的设计思想。</p>
+<p>Google 的一篇论文曾经介绍使用跳表 + Bloom Filter 为 Log-Structure Merged Tree 提升查询速度。</p>
+</blockquote>
+<p>但是，除了 “一直查询并不存在的数据”，还有一类情况会引发缓存击穿：<strong>某个热点数据过期被清理</strong>。</p>
+<p>在过期后的短时间内，没有等上缓存恢复就出现大量的对该数据的并发请求。这些请求会 cache miss 并 fallback 到数据库，造成上述问题。</p>
+<p>如果更严重一点，假设**一批热点数据同时过期**，也就是大批数据出现 cache miss，那么大量请求可能造成拒绝查询甚至宕机的后果，这种现象被称为 “缓存雪崩”。</p>
+<p>解决这类缓存击穿，以及缓存雪崩的方案之一，无非是：</p>
+<ul>
+<li>延长热点数据的 TTL（比如每次访问时增加 TTL），或者热点数据永久驻留缓存；</li>
+<li>批量设置缓存时，在一定时间范围内随机指定 TTL（例如 10~30 分钟内的均匀分布）；</li>
+</ul>
+<p>还有一种情况，如果 Redis 出现宕机，内存缓存数据全部丢失，也会出现缓存雪崩的问题，这个时候仅靠以上的应对方案已经不足以解决了。我们需要对 Redis 中的数据进行适当的持久化（“适当” 指同时保证性能）来尽量避免这个情况。</p>
+<p>结论 4：<strong>“一直查询不存在的数据” 或者 “某个热点数据被清理” 都会造成缓存击穿、“一批热点数据同时过期”、“内存数据库宕机” 都可能造成缓存雪崩。对应的解决方案是 “添加无效值缓存”、“延长热点数据 TTL”、“随机化批量缓存 TTL”，以及 “适当的缓存持久化”</strong>。</p>
+<h2 id="34-缓存持久化以-redis-为例">3.4 缓存持久化：以 Redis 为例</h2>
+<p>基于上述原因，我们需要对内存型数据库进行适当的缓存持久化。我们仍然以 Redis 为例说明。</p>
+<p>Redis 提供了一套缓存持久化方案：RDB；</p>
+<p>首先 RDB 支持全量备份，但是如果 Redis 缓存空间很大，一次全量备份刷盘会耗时很久，虽说 NoSQL 不需要支持完整的 ACID 性质，但也会严重影响查询时延和吞吐量，并且可能出现持久化的数据不一致的情况。也就是说：</p>
+<ul>
+<li>RDB 即便支持全量备份也不能太过频繁，对性能影响较大；</li>
+<li>RDB 以分钟级别进行全量备份，可能短时间内会丢失大量新数据（snapshot 数据不一致）；</li>
+</ul>
+<p>因此 RDB 全量备份在多数场合下是不划算的。</p>
+<p>于是人们借鉴了关系型数据库的 Binary Log 的思想，添加了一种 AOF 机制，采用**增量备份**来备份缓存数据。</p>
+<p><strong>AOF 持久化机制</strong>（Append Only File），就是一种<strong>增量逻辑备份</strong>，向日志文件中以二进制形式写入修改缓存的指令，并且使用了 AOF Buffer 来批量写入以提升效率。</p>
+<p>我们注意到 AOF Log 随着时间推移也会越来越大、越来越多，加载和存储效率都不高。一种解决方案是，定时对已有的 AOF Log 进行重写压缩（包括删去无效修改、指令重写等等）和轮替。</p>
+<p>此外，为了解决备份时数据不一致现象，Redis 再引入 AOF Rewrite Buffer，可以存放在备份期间修改的数据指令，以便子进程对 AOF Log 重写时加入最新的、遗漏的修改指令，维持了一些数据一致性。</p>
+<p>结论 5:   <strong>Redis 提供了 RDB 全量备份和 AOF 增量备份两种缓存持久化方案，和关系型数据库一样，二者配合使用可以一定程度上解决缓存热身和雪崩问题</strong>。</p>
+<p>虽然缓存持久化能一定程度上解决缓存雪崩、缓存热身等问题，但是无法提升 Redis 的可用性（availability）。为了实现高可用，我们需要引入 Redis 集群，利用多个物理节点 primary-backup 的方式实现高可用支持。</p>
+<h2 id="35-内存数据库副本-与-高可用支持">3.5 内存数据库副本 与 高可用支持</h2>
+<p>一个经典的架构：primary-backup 架构（旧称 “master-slave” 主从架构），可以作为数据 replicas 的模式，在多种分布式系统上都在使用。</p>
+<p>例如，我们可以对 Redis 采用这种架构策略。一个 Redis 节点作为 primary，其他两个 redis 作为 backup server；</p>
+<p>其中：</p>
+<ul>
+<li>
+<p>primary 负责统一写操作，再利用类似 RSM（Replicated State Machine）之类的机制向 backup 发送数据 / 以指令传播的形式同步数据的修改；</p>
+</li>
+<li>
+<p>primary 和 backup server 都可以处理读操作，有助于减小 primary 负担。</p>
+</li>
+<li>
+<p>primary 维护 Write Ahead Log，在 backup 宕机时能够从 primary 的 WAL 以及自身的 Log 中迅速恢复；</p>
+</li>
+</ul>
+<p>如果考虑到 primary 也可能宕机，可以引入分布式协调者（coordinator），决定谁作为 primary。</p>
+<blockquote>
+<p>这个协调者在 Redis 的术语中被称为 <strong>“哨兵”（Sentinel）</strong>。</p>
+</blockquote>
+<p>另外，如果还需要保证 coordinator 自身的高可用，可以对 coordinator 进行 replications，可以构建经典 <strong>“主从-哨兵” 架构</strong>。</p>
+<img src="data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwBACdASogAB0APtFOokyoJCMiN/qoAQAaCWcAAFu1qEe2iZtcN+GW00Eu3d0RjQAA/vTb4jw7uhpCaLTNMi6X4i8hOfGz9o6rbdzQkYsOHq6c8uocmRwA" alt="" width="662" height="598" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ea6030bea572d25666e8e648d6df09d2255b730760c13624184a5d55a9d621b2.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwBACdASogAB0APtFOokyoJCMiN/qoAQAaCWcAAFu1qEe2iZtcN+GW00Eu3d0RjQAA/vTb4jw7uhpCaLTNMi6X4i8hOfGz9o6rbdzQkYsOHq6c8uocmRwA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:662/598"><noscript><img src="https://cdn.sjtuxhw.top/images/ea6030bea572d25666e8e648d6df09d2255b730760c13624184a5d55a9d621b2.webp" alt="" width="662" height="598" loading="lazy"></noscript>
+<p>为了确保不会因为 network partition 而出现多个 primary（“split-brain problem”），可以将 coordinator 中选举 primary、心跳监测的职责分出给唯一的 view server。第一次 coordinator 接受 client 请求时先询问 view server 关于 primary 的信息，然后再向 primary 给出修改请求。</p>
+<p>最终，如果还需要保证 view server 的高可用以及数据一致性，还可以将轻量的 view server 进行 replications 并交由 Paxos 或者 ZooKeeper 或者 KRaft 来做分布式协调管理。</p>
+<p>一般为了架构简单起见，可以不使用 view server，直接在 sentinels 中引入 primary 投票机制（主观下线、客观下线），粗略地模拟 Paxos 的一致性协调管理。</p>
+<blockquote>
+<p>注：选拔 Primary 的标准可以考虑硬件配置、断开 primary 连接的时间长短等等信息来指定优先级，从而选择。</p>
+</blockquote>
+<h2 id="36-内存数据库集群">3.6 内存数据库集群</h2>
+<p>前面的例子虽然介绍了，内存数据库可以通过建立 replicas 来提升高可用性，但是单个物理节点的存储量总有上限。</p>
+<p>在极大的 data working set 场景下，我们可能需要通过集群来实现更大规模数据的缓存。</p>
+<p>首先需要解决集群后的缓存位置问题。大多数内存型数据库采用了 <strong>一致性哈希（Consistent Hashing）思想</strong>：</p>
+<ul>
+<li>
+<p>我们先按照常用的 hash 算法将 Key hash 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>∼</mo><msup><mn>2</mn><mn>32</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\sim2^{32}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个桶中，并且把它们想象成一个环结构；</p>
+</li>
+<li>
+<p>将机器的唯一标识（例如 <code>MAC/IP/HOSTNAME</code> 等信息）以及需要缓存的 KV 都 hash 到环上；</p>
+</li>
+<li>
+<p>于是就能判断信息究竟放在哪一台服务器上了：按顺时针方向，所有对象 hash 的位置距离最近的机器 hash 点就是要存的机器，如下图所示：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAsAPt1apkyopSOiMAgBEBuJaQAAetFO7Q+AAP7w4uZ76Sm+hVFPrgQAAA==" alt="" width="1067" height="359" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7becb9847540074534b1cde8cbf70ecc247d168ec2a38b2bbb280cbe0cc78384.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAsAPt1apkyopSOiMAgBEBuJaQAAetFO7Q+AAP7w4uZ76Sm+hVFPrgQAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1067/359"><noscript><img src="https://cdn.sjtuxhw.top/images/7becb9847540074534b1cde8cbf70ecc247d168ec2a38b2bbb280cbe0cc78384.webp" alt="" width="1067" height="359" loading="lazy"></noscript>
+</li>
+<li>
+<p>当有机器（<code>t4</code>）加入分布式集群后，<code>t3 - t4</code> 间的缓存将转移至 <code>t4</code> 上（少量数据交换）；</p>
+<p>反之，有机器（<code>t4</code>）从分布式集群中离线后，<code>t3 - t4</code> 间的缓存将重新转移至 <code>t2</code>；</p>
+</li>
+</ul>
+<p>此外，hash 的位置可以根据机器的硬件承载能力适当调整。调整方法可以借助下文介绍的 virtual nodes 来完成。</p>
+<p>这样的方案能在分布式场景下尽可能减少缓存失效和变动的比例；</p>
+<p>但这种方案仍然存在问题：当集群中的节点数量较少时，可能会出现**节点在哈希空间中分布不平衡**的问题（hash 环的倾斜和负载不均），甚至引发雪崩问题（最多数据的 A 故障，全转移给 B，然后 B 故障，并重复下去，造成整个分布式集群崩溃）。</p>
+<p>解决 hash 环倾斜的问题的方案之一就是引入 “<strong>虚拟节点</strong>”（相当于给机器 hash 点创建 “软链接”），将 virtual nodes 和 real nodes 的映射关系记录在 Hash Ring 中；</p>
+<p>上面解决方案的具体实现被称为 “<strong>Chord 算法</strong>”；</p>
+<p>我们现在继续以 Redis 为例。在 Redis 集群中，实现的方法略有差别，它一般创建一个超大的数组，例如 <code>struct clusterNode *slots[]</code>，规定哪些 Key Hash 值的范围由指定的 Redis 实例负责。并且只有数组中的所有 entries 都被分配给一个 Redis 实例，整个集群才能认为是上线状态。</p>
+<p>因此真正在 Redis 集群中的查询动作通常会先检查数据是否缓存在当前结点中，如果不是则响应 <code>MOVE(IP:PORT)</code> 来指示 client 应该对哪个实例请求该数据。</p>
+<p>现在，我们把集群配合上之前提到的 replicas，形成经典的 “<strong>三主三从 + 哨兵 架构</strong>”，以此来提升集群的整体可用性：</p>
+<img src="data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwBACdASogAB4APtFYqEyoJaQiMAwBABoJZwAAW+ygiKP0WEObyeMCmHgAwfJAAP72Emwq1zCWPHnQsNCEmxWYxTnn3puWNpkNNlknOagF8EhCqAA=" alt="" width="669" height="627" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/a253297983b3a782021258dee297274bc854046bfb29d1ee8b0234b319d82ee4.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwBACdASogAB4APtFYqEyoJaQiMAwBABoJZwAAW+ygiKP0WEObyeMCmHgAwfJAAP72Emwq1zCWPHnQsNCEmxWYxTnn3puWNpkNNlknOagF8EhCqAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:669/627"><noscript><img src="https://cdn.sjtuxhw.top/images/a253297983b3a782021258dee297274bc854046bfb29d1ee8b0234b319d82ee4.webp" alt="" width="669" height="627" loading="lazy"></noscript>
+<h1 id="appendix--redis--spring-boot-example">Appendix:  Redis + Spring Boot Example</h1>
+<p>下面是使用 Spring Boot 框架的 Redis 单物理节点代码示例。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> CacheService</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Check if the cache(redis) is used and connected.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Get the data from the cache and database.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * If cache misses, it will use fallback function to get the current data and cache then.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> keyPrefix</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The key prefix of the stored items</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> id</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The key ID to identify the specific items from a group of stored items</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> type</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The type of stored items</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> fallback</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The fallback database query function used when cache misses</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> time</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The TTL for the specific cached item</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@param</span><span style="color:#702C00;--shiki-dark:#FFB757"> unit</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The time unit of the TTL</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@return</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> Always the specific stored item consistent with database</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryAndCache</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TypeReference&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Function&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>> </span><span style="color:#702C00;--shiki-dark:#FFB757">fallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Get the data from the cache and database.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@see</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> CacheService#queryAndCache(String, Object, TypeReference, Function, Long, TimeUnit)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryAndCache</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Class&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Function&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>> </span><span style="color:#702C00;--shiki-dark:#FFB757">fallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Get a bunch of data from the cache.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * If cache misses, it will use fallback function to get the current data and cache then.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@return</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> The returned list is ordered.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  But R could be null if ID is not found in either cache or database.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@see</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> CacheService#queryAndCache(String, Object, TypeReference, Function, Long, TimeUnit)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryInBatch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">ids</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Class&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Function&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>> </span><span style="color:#702C00;--shiki-dark:#FFB757">fallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Only query the data from the cache.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * @apiNote [WARNING] We don't suppose you to use this method for the following reasons:</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  1. It will not cache the results, which may cause cache penetration if you use it heavily;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  2. The result may be not consistent with database, for it only query on redis for existence.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  So you are advised to:</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  - Put the result after you finally get the data;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  - Retry the query on database if you cannot find it</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *    (because it doesn't mean that the data don't exist in database).</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * </span><span style="color:#A0111F;--shiki-dark:#FF9492">@see</span><span style="color:#66707B;--shiki-dark:#BDC4CC"> CacheService#put(String, Object, Object, Long, TimeUnit)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">_query</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TypeReference&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Put the specific item into the cache.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * It will overwrite the original item with the same key (if exists).</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * @implNote Use asynchronous operation to improve the throughput.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">></span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> put</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, R </span><span style="color:#702C00;--shiki-dark:#FFB757">val</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Put cache items in batch.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * @apiNote We don't use TTL here to avoid a bunch of data use a same TTL,</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  which may cause cache avalanche.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * @implNote</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  1. Use discrete &#x26; random TTL for each item.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *  2. Use asynchronous operation to improve the throughput.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">></span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> putInBatch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">ids</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">values</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Invalidate the specific item from the cache.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * @implNote It will actually invalid the cached item by putting an invalid value to it.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>Boolean </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">invalidate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Invalidate the stored items with the same key prefix.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     *</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * @implNote It will actually invalid the cached item by putting an invalid value to it.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Long </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">invalidateByKeyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /**</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     * Purge the stored item from the cache.</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">     */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>Boolean </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">remove</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Slf4j</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Service</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">RequiredArgsConstructor</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> CacheServiceImpl</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> CacheService</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> StringRedisTemplate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ObjectMapper</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mapper;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            RedisConnectionFactory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> factory</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getConnectionFactory</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> factory </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x26;&#x26;</span><span style="color:#A0111F;--shiki-dark:#FF9492"> !</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">factory.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getConnection</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isClosed</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Exception occurs when checking redis connection: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> false</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryAndCache</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Class&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Function&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>> </span><span style="color:#702C00;--shiki-dark:#FFB757">fallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        TypeReference</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">typeReference</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> TypeReference&#x3C;>() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Type </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getType</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> type;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        };</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryAndCache</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(keyPrefix, id, typeReference, fallback, time, unit);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryAndCache</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TypeReference&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Function&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>> </span><span style="color:#702C00;--shiki-dark:#FFB757">fallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> key</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // Stage 1. lookup in redis</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) </span><span style="color:#A0111F;--shiki-dark:#FF9492">try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> jsonResult;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // maybe fault</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            jsonResult </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(key);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (jsonResult </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache hit when fetching key: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, key);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // has non-blank value in redis?</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (jsonResult.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">equals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Cache.REDIS_INVALID_VALUE)) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // empty value indicates non-existence.</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Optional.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">empty</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // TODO: cache hit 后是否更新 TTL?</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> v</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mapper.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(jsonResult, type);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Optional.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">of</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(v);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Failed to fetch data from redis due to: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // Stage 2. fallback to database</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Optional</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">dbResult</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fallback.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(id);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache miss when fetching key: {}. Cache it now"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, key);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        // we deliberately write empty value to indicate non-existence.</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">put</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(keyPrefix, id, dbResult.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isPresent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">?</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> dbResult.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Cache.REDIS_INVALID_VALUE, time, unit);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> dbResult;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">queryInBatch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">ids</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Class&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Function&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">>> </span><span style="color:#702C00;--shiki-dark:#FFB757">fallback</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        List</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">result</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ArrayList&#x3C;>();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // query in redis first</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            for</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ids) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> curRes;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> jsonResult;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> key</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // maybe fault</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    jsonResult </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(key);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (jsonResult </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache hit when doing batch query: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, key);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        curRes </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mapper.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(jsonResult, type);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">curRes.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">equals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Cache.REDIS_INVALID_VALUE)) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            result.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">addLast</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(curRes);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                            // not exist</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            result.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">addLast</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                        continue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Batch query failed: {}. Skip current one."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // fallback to database</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                curRes </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fallback.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(id).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">orElse</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache miss when doing batch query: {}. Cache it now"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, key);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // set cache</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            key, curRes </span><span style="color:#A0111F;--shiki-dark:#FF9492">==</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ?</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Cache.REDIS_INVALID_VALUE</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                                    :</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mapper.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeValueAsString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(curRes),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            time, unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache data from database failed when batching query: {}. Skip current one."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                result.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">addLast</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(curRes);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // query in database only</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            for</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ids) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                result.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">addLast</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(fallback.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(id).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">orElse</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> result;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> Optional&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">_query</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TypeReference&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">type</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> key</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) </span><span style="color:#A0111F;--shiki-dark:#FF9492">try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> jsonResult;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // may be fault even we have already checked the liveness</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            jsonResult </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(key);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (jsonResult </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache hit when fetching key with _query: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, key);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // has non-blank value in redis?</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">jsonResult.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">equals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Cache.REDIS_INVALID_VALUE)) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Optional.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">of</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(mapper.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(jsonResult, type));</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // Sadly we cannot use empty value to indicate non-existence. :(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Failed to do simple query on redis due to: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Cache miss when fetching key with _query: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, key);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Optional.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">empty</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> put</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, R </span><span style="color:#702C00;--shiki-dark:#FFB757">val</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, Long </span><span style="color:#702C00;--shiki-dark:#FFB757">time</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, TimeUnit </span><span style="color:#702C00;--shiki-dark:#FFB757">unit</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        mapper.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeValueAsString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(val),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        time, unit</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Set cache for key: {}; TTL: {} {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id, time, unit);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Redis not alive. Skip writing to it."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Exception occurs when setting value for redis: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> putInBatch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">ids</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, List&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> </span><span style="color:#702C00;--shiki-dark:#FFB757">values</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Random</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> randomGen</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Random</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            assert</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ids.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">size</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">==</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> values.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">size</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> idx</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                for</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ids) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // center: REDIS_DEFAULT_CACHE_TTL</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    // [center - RANGE, center + RANGE]</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> randomTime</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> randomGen.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">nextLong</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">2</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Cache.REDIS_BATCH_RANDOM_TTL_RANGE)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                            +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Cache.REDIS_DEFAULT_CACHE_TTL </span><span style="color:#A0111F;--shiki-dark:#FF9492">-</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Cache.REDIS_BATCH_RANDOM_TTL_RANGE;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            mapper.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeValueAsString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(values.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(idx)),</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            randomTime, Cache.REDIS_TTL_UNIT</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Set cache for key in batch: {}; TTL: {} {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                            keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id, randomTime, Cache.REDIS_TTL_UNIT);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    ++</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">idx;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Redis not alive. Skip batch process."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Exception occurs when doing batch process for redis: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> Boolean </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">invalidate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Redis not alive. Skip invalidating process."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> false</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // return template.delete(key);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // no delete but set empty value</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">opsForValue</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(), Cache.REDIS_INVALID_VALUE,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    Cache.REDIS_DEFAULT_CACHE_TTL, Cache.REDIS_TTL_UNIT</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            );</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Invalid cache for key: {}; TTL: {} {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id, Cache.REDIS_DEFAULT_CACHE_TTL, Cache.REDIS_TTL_UNIT);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> true</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Exception occurs when invalidating value from redis: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> false</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Long </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">invalidateByKeyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> res</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0L</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Set</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">keys</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">keys</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(keyPrefix);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            // if (keys != null) res = template.delete(keys);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (keys </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                res </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> keys.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">size</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                List</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">empties</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Collections.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">nCopies</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(keys.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">size</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(), Cache.REDIS_INVALID_VALUE);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"--- Start invalid cache by key prefix ---"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                // tricky point: use empty key prefix</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">                this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">putInBatch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, keys.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stream</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">().</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toList</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(), empties);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"--- Successfully invalid cache for keys: {} ---"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, keys);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Exception occurs when invalidateByPrefix: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> res;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> &#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">ID</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> Boolean </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">remove</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">keyPrefix</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ID </span><span style="color:#702C00;--shiki-dark:#FFB757">id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAlive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Remove cache for key: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> template.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">delete</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(keyPrefix </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> id.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Exception </span><span style="color:#702C00;--shiki-dark:#FFB757">exception</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Exception occurs when removing cache: {}"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                        exception.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMessage</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">warn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Redis not alive. Skip removing process."</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> false</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="1bvI1p" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-3799db19-fe38-4c67-bf55-83163eefc087&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

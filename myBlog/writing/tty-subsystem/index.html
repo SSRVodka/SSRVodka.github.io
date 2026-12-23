@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="cn" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="在 Linux 中，TTY 子系统是怎么工作的？"><meta name="keywords" content="TTY, pty, tty, 会话, session, linux, 进程, process"><meta property="article:published_time" content="2024-01-15T07:12:02.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/writing/tty-subsystem/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="浅析 TTY Subsystem · SSRVodka's Blog"><meta property="og:description" content="在 Linux 中，TTY 子系统是怎么工作的？"><meta property="og:url" content="https://blog.sjtuxhw.top/writing/tty-subsystem/"><meta property="og:image" content="https://cdn.sjtuxhw.top/images/d736fbad4407e522f366d1723901cf037915a03a256d9dc4f14ce1ecc26e731f.jpg"><meta name="twitter:card" content="summary_large_image"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"浅析 TTY Subsystem","headline":"浅析 TTY Subsystem","description":"在 Linux 中，TTY 子系统是怎么工作的？","url":"https://blog.sjtuxhw.top/writing/tty-subsystem/","image":"https://cdn.sjtuxhw.top/images/d736fbad4407e522f366d1723901cf037915a03a256d9dc4f14ce1ecc26e731f.jpg","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"cn","keywords":"TTY, pty, tty, 会话, session, linux, 进程, process","datePublished":"2024-01-15T07:12:02.000Z"}</script><title>浅析 TTY Subsystem · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:writing"><figure class="article-frontispiece"><img fetchpriority="high" src="https://cdn.sjtuxhw.top/images/d736fbad4407e522f366d1723901cf037915a03a256d9dc4f14ce1ecc26e731f.jpg" data-progressive decoding="async" style="background-image:url('data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACwAwCdASogABIAPt1apEyopSMiMAgBEBuJYwAASnK7jHoB02WbwAD+8N7zIhSc6VXcPqcVU+W1ktIuMNx7YejeE0DTqFxcW7olX8ufbz6ZNQAVoZiAAA==');background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1920/1079;--image-width:1920px;--image-ratio:1.7794253938832252" alt="tty subsystem cover" width="1920" height="1079"></figure><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:writing">writing</span><time datetime="2024-01-15T07:12:02.000Z">Jan 15, 2024</time></div><h1>浅析 TTY Subsystem</h1><p class="page-intro">在 Linux 中，TTY 子系统是怎么工作的？</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Linux/">Linux</a></li><li><a href="/tags/Programming/">Programming</a></li></ul><span class="content-statistics" data-statistics-id="post-aed5f8ca-05f5-43ae-9e8a-6965eb6c3d8c" data-statistics-provider="waline" data-statistics-server="https://waline.sjtuxhw.top" data-view-trigger="page" data-positive-only="false" data-pagefind-ignore data-astro-cid-vjduhnch><span class="content-statistic" data-metric="views" role="img" aria-label="Views unavailable" title="Views unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="reactions" role="img" aria-label="Reactions unavailable" title="Reactions unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1-5 5 3 11 8 15 5-4 13-10 8-15Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="comments" role="img" aria-label="Comments unavailable" title="Comments unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M4 4h16v13H9l-5 4V4Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span></span><script type="module" src="/_astro/ContentStatistics.astro_astro_type_script_index_0_lang.BrQwTF5Z.js"></script></div></header><div class="article-shell"><div class="prose"><h2 id="为什么讨论-tty">为什么讨论 TTY</h2>
+<p>在 Linux 系统中，TTY 是一个相当有名的子系统。当你输入 <code>ls -l /dev</code> 的时候，你能看到许许多多以 <code>tty</code> 为前缀的字符设备，这就是对 TTY 子系统在文件上的抽象。</p>
+<p>虽然我们无论是命令行还是 GUI 使用 Linux 的时候，TTY 似乎对我们无感，但是，当我因为一个小问题在互联网上查了很多关于 TTY 资料，却仍然很难找到一个完整的知识资料的时候，我发现这个 TTY 子系统的重要性被很多人忽视了。在整理了相关资料后，我愿意相信，搞清楚 Linux 的 TTY 子系统，属实是入门 Linux 系统的必由之路。</p>
+<p><strong>尤其是，如果你想要写一些更接近 Linux 底层的、I/O interactive 方面的应用程序，那么 <code>TTY</code> 的知识就显得更加重要。</strong></p>
+<p>前段时间，我在写 CSAPP 的 shell lab，工作量不大所以很快就完成了。但是文档里有句话让我不解，“这个 tiny shell <strong>不需要支持</strong>运行类似 <code>vim</code> 和 <code>tmux</code> 的程序，它们会对你的终端进行一些修改”。出于 “你不让我做，我偏要做” 的心态，我迅速拿着已经完工的 <code>tsh</code> 运行 <code>vim</code>，结果，<strong><code>vim</code> 被第 22 号信号挂起了</strong>。我尝试用内置指令 <code>fg</code> 将任务调向前台，也无济于事：</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAgCdASogAAoAPt1apkyxJSOiMAgCIBuJaQAAfj4AAP7m/k0y73G5sHi8xCAgAAA=" alt="" width="467" height="145" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c83b057b1fe1c42159f0f1345447dda2fde3b9f26fa7226a4c2470508b2a75ab.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAgCdASogAAoAPt1apkyxJSOiMAgCIBuJaQAAfj4AAP7m/k0y73G5sHi8xCAgAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:467/145"><noscript><img src="https://cdn.sjtuxhw.top/images/c83b057b1fe1c42159f0f1345447dda2fde3b9f26fa7226a4c2470508b2a75ab.webp" alt="" width="467" height="145" loading="lazy"></noscript>
+<p>很自然地，我查看了一下 22 号信号，发现是一个我未曾谋面的信号：<code>SIGTTOU</code>。很快啊，英文文档 “啪” 的一下就来了，我没有闪，只看见字里行间密密麻麻地挤满一个单词：<code>TTY</code>。</p>
+<p>Google 了很多文章之后我才发现，我们一直使用的**命令行（CLI）**都建立在一个无形的机制之上，这个机制接收并且传递我们在终端软件窗口的字符指令，建立起用户和操作系统的 “调度 和 沟通” 的桥梁。这，我以前一直是没有关注的。</p>
+<p>想要了解这之中究竟发生了什么、想要解决这个问题，就有必要了解一下 Linux TTY 了。</p>
+<h2 id="tty-的历史">TTY 的历史</h2>
+<p>实际上，TTY 在 OS 中的迭代和发展史谈不上 “elegant”，甚至可以用 “蜿蜒曲折” 来形容。</p>
+<p>在 1869 年，一种机器叫做 “<strong>股票行情自动收录器</strong>”（stock ticker）在当时金融系统不断发展的资本主义世界诞生了。它的样貌可以描述一下——一个电驱动的机械装置，包含一台机械打字机（typewriter）、一捆的电线，还有一长串用以打孔的纸带组成，它工作时的样貌如下图<sup><a href="#user-content-fn-1" id="user-content-user-content-fnref-1" data-footnote-ref="" aria-describedby="user-content-footnote-label">1</a></sup>：</p>
+<div class="image-row" role="group" aria-label="Image row (scroll horizontally if needed)" tabindex="0"><img src="data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwBACdASoXACAAPs1OokynpCMiN/qoAPAZiWkAAOMp8OM0adsEawi0GwAA+Dy2hcqt7nKliAxeRsR1JOtbTBPunWLV+rVOZMWAAA==" alt="" width="286" height="391" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/28febc09b8a4c0e2ca455d94067fd1f52f658f4555bad15f18a875bf334b8d90.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwBACdASoXACAAPs1OokynpCMiN/qoAPAZiWkAAOMp8OM0adsEawi0GwAA+Dy2hcqt7nKliAxeRsR1JOtbTBPunWLV+rVOZMWAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:286/391"><noscript><img src="https://cdn.sjtuxhw.top/images/28febc09b8a4c0e2ca455d94067fd1f52f658f4555bad15f18a875bf334b8d90.webp" alt="" width="286" height="391" loading="lazy"></noscript><img src="data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQBACdASoaACAAPt1kqU8opaOiKAqpEBuJYwCtaBEX2ivCf1hj3i8MqjAcmxU3YAD+6rphI1ZEscYGcTW3E58VlNsEMonQ1E5EYvT9DW52SUmhCs3yUayZ/PNFR/t0ZvO3gglreo5rK4KgK6mvcAAA" alt="" width="287" height="357" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/48498d041e7317e7d05f631b4e8bdcd720b2826048a2f43df3f431ef4a9dd47a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQBACdASoaACAAPt1kqU8opaOiKAqpEBuJYwCtaBEX2ivCf1hj3i8MqjAcmxU3YAD+6rphI1ZEscYGcTW3E58VlNsEMonQ1E5EYvT9DW52SUmhCs3yUayZ/PNFR/t0ZvO3gglreo5rK4KgK6mvcAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:287/357"><noscript><img src="https://cdn.sjtuxhw.top/images/48498d041e7317e7d05f631b4e8bdcd720b2826048a2f43df3f431ef4a9dd47a.webp" alt="" width="287" height="357" loading="lazy"></noscript></div>
+<p>它的使用和早期的计算机一样（不过更早），都需要有一个操作员在一旁输入指令、处理输出纸带，<strong>最终可以达成 “远距离实时广播股票价格” 的任务</strong>，是不是有点像影视剧里的电报？</p>
+<p>不过这个机器很快就演变为一个更快、基于 ASCII 编码的机械结构。知道它的名字的人可能会多一点：<strong>teletype</strong>（电传打字机，简称 TTY）。那么 teletype 在当时时如何完成给通信的另一方传输消息的功能的呢？答案是，连接上当时最大的 “网络”——<strong>Telex</strong>，专门用来在各个资本家之间传输商业电报。</p>
+<p>你可能会好奇，这个时候的计算机是什么情况？很遗憾，这个时候计算机还超级大、超级原始，似乎和 teletype 没啥交集。但是没过几年，当计算机的设计和架构发展到，已经可以支持执行多任务（multitask）的时候，一个重要的能力，却也是等待解决的问题就来了：<strong>计算机可以与用户进行实时交互了</strong>。这意味着，之前 “将打孔写程序的纸带传入机器” 的**旧批处理模型（old batch processing model）**就可以被人机交互所代替，从而大大减小操作员运行计算机的工作量<sup><a href="#user-content-fn-2" id="user-content-user-content-fnref-2" data-footnote-ref="" aria-describedby="user-content-footnote-label">2</a></sup>。</p>
+<p>那么，如何实现与机器的直接交互？（传纸带肯定不够高效的🤡 于是大佬们将视线转向当时市场中一个随处可见的机器——teletype 电传打字机。他们打算用 teletype 连接上计算机，这样只需要打打字向计算机发指令就可以达到交互和执行命令的效果。</p>
+<p>有个难题是，当时市面上的 teletype 没有一个 “行业标准”，每个厂家生产的机器都略有不同。在计算机科学的视角来看，这好办，封装嘛，设计一个统一的 <strong>从 teletype 输入到 计算机的软件层适配接口</strong>（硬件层好说，就串口电信号而已，主要是软件驱动）就行，下次无论 teletype 生产厂家设计什么样的机型，只要计算机的系统支持这个接口规范，那不拿来就能用？</p>
+<p>在当时的 Unix 世界中（当时 Unix 已经出现），一种方法是让 OS Kernel 来实现这层接口，处理所有有关于 teletype 输入的底层细节，例如字长（word length）、串口波特率（baud rate）、流控制（flow control）、校验（parity，学过数电的同学会比较清楚这里面的机制）、基础的行 buffer 编辑能力等等。</p>
+<p>在 20 世纪 70 年代晚期，基于 teletype 和 OS 处理接口的一类新型输入终端出现了（例如 VT-100），它们在 teletype 的基础上包装了屏幕，支持闪烁的命令行光标、有色彩的输出信息等等，被人们称为 <strong>video terminals</strong>。</p>
+<p>不过，到了今天，我们可以发现所有实体的 teletypes、video terminals 都已经 “灭绝” 了，你只能在一些博物馆，或者硬件发烧友的收藏中寻得它们的踪迹。</p>
+<p>由于历史习惯的原因，当今你能看到所有的 Unix 类系统中还有 “TTY”，不过它们都是对以往的 video terminals 在软件上的模拟而已。正如一位外国网友所说：</p>
+<blockquote>
+<p>The legacy from the old cast-iron beasts is still lurking beneath the surface<sup><a href="#user-content-fn-3" id="user-content-user-content-fnref-3" data-footnote-ref="" aria-describedby="user-content-footnote-label">3</a></sup>.</p>
+<p>这头钢铁巨兽（teletypes）的意志仍蛰伏在如今的 OS 的外表之下<sup><a href="#user-content-fn-3" id="user-content-user-content-fnref-3-2" data-footnote-ref="" aria-describedby="user-content-footnote-label">3</a></sup>。</p>
+</blockquote>
+<h2 id="用户视角下的-tty-old-versions">用户视角下的 TTY: old versions</h2>
+<p>想要了解现代 Linux 系统中的 TTY 机制，我们还需要将时间拨回很早以前——人们使用实体 teletype 输入的时候。我们将 teletype 这个输入计算机指令以实现人机交互的设备称之为 <strong>终端（terminal）</strong>。当时的软硬件结构是这样的：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogAAsAPt1cp0yopSOiMAgBEBuJZ2d7ADi6AAD+8NPX9ENCrTi8K0N8jUp4bYrx4X0w4AAA" alt="" width="623" height="207" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e630e1232232bbfe0f3d99c8fafa97845ac1a52d21c9af1dcdf5990369e3a811.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASogAAsAPt1cp0yopSOiMAgBEBuJZ2d7ADi6AAD+8NPX9ENCrTi8K0N8jUp4bYrx4X0w4AAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:623/207"><noscript><img src="https://cdn.sjtuxhw.top/images/e630e1232232bbfe0f3d99c8fafa97845ac1a52d21c9af1dcdf5990369e3a811.webp" alt="" width="623" height="207" loading="lazy"></noscript>
+<p>teletype 是用一捆捆电线连接到计算机的一个叫 <strong>UART</strong>（Universal Asynchronous Receiver and Transmitter，通用异步收发器）的硬件设备上的。</p>
+<p>对应地，内核里就写了一个驱动 UART driver，用来管理从物理 terminal 设备上发来的电信号 bytes，处理一些细节例如前一节提到的 bytes 校验、流控制。</p>
+<p>一开始，UART driver 是直接将初步处理好的 bytes 流直接传给一些正在运行的进程，但是显然这种方法需要弥补几个缺陷：</p>
+<p><strong>1. 行编辑能力（Line Editing）</strong></p>
+<p>正常人在敲键盘（当时是敲打字机）的时候，无法避免的可能会打错。所以，肯定得有 backspace 退格的功能对吧？这个功能当然可以交给接收信号的进程自己来处理，但是计算机科学讲究不能混淆抽象层级，而且这也不符合 Unix 的设计哲学——运行在其上的程序应该越简单越好（只关心自己的业务逻辑）。</p>
+<p>所以为了方便考虑，当时的人们直接把这个功能也放到了操作系统内核里了。这时，操作系统就需要提供一个编辑内容的缓冲区（editing buffer），并且支持一些基本的编辑指令（退格、擦除单词、清空一行等），这些软件功能模块被叫做 <strong>line discipline</strong>（好家伙，这是在内核里写了一个行编辑器），它的地位如本节开头的图所示。</p>
+<p>不过，不同的上层应用程序对于它们接收的输入流肯定有各种各样的自定义的要求，因此 line discipline 除了提供正常的行编辑功能（cooked or canonical mode），还提供 <strong>raw mode</strong>（对输入流不做处理）。因此这些 advanced application（例如本身就是编辑器软件、邮件客户端、shells，以及自己调用 <code>curses</code> 和 <code>readline</code> 的程序）常常将系统的 line discipline 设置为 raw mode，然后自己执行对流的控制。</p>
+<p>正如上面所说，OS Kernel 提供了多种不同的 line disciplines，不过<strong>一次只有一个 line discipline attach 到指定的串口设备上</strong>（对于旧时设备，如上图，串口设备是 UART driver）。默认的 line discipline 会提供基本的行编辑功能，叫做 <code>N_TTY</code>（<code>driver/char/n_tty.c</code>），还有另外种类的 line disciplines 控制例如鼠标串口等。</p>
+<p><strong>2. 会话管理（Session Management）</strong></p>
+<p>还有一个很重要的一点是，对于一个用户而言可能他（她）需要同时运行多个程序，然后一次与它们之中的一个程序交互。总的来说，用户需要：</p>
+<ul>
+<li>
+<p>如果一个应用程序陷入死循环，那么用户可能会需要向其发信号（kill / suspend……）；</p>
+</li>
+<li>
+<p>一个后台程序如果需要向终端（terminal）写数据，那么它们需要被 <strong>suspend 直至前台进程处理结束，或者前台程序已经为其准备好了写终端的环境</strong>。</p>
+<aside class="sidenote" aria-label="why-suspend"><ol>
+<li>
+<p>为什么需要 suspend？不然所有后台程序都能随意更改终端，那不乱套了！其实，再想想，你在后台运行一个 <code>echo "Hello"</code> 好像也不会挂起？这个问题与之前的不相悖，我们后面讨论；</p>
+</li>
+<li>
+<p>这个 suspend 的机制就是借助了 OS Kernel 发送的 <code>SIGTTOU</code> 机制，后面详细说。</p>
+</li>
+</ol></aside>
+</li>
+<li>
+<p>用户向当前 terminal 输入，肯定只能发送给当前的 “前台”（foreground）进程。</p>
+</li>
+</ul>
+<p>常见的 OS 都会 implement 一个 TTY driver（<code>drivers/char/tty_io.c</code>）来实现上述需要（具体地位前本章开头的图片）。TTY driver 也是个软件，但和一般的 “进程” 不一样：它是个 “passive object”，这意味着它像一个库，只有一些数据域（data fields）和一些方法（methods），等待其他进程的主动调用 / 内核中断 handler 调用。</p>
+<p>于是，人们通常将 <strong>UART driver</strong>（常用来直接读取串口设备、进行简单 parity 和 flow control）、<strong>line discipline 实例</strong>（用来作为 editing buffer，处理简单的行编辑命令）、<strong>TTY driver</strong>（多个进程间读取 terminal 的会话管理）三元组（triplet）称为一个 <strong>TTY device（TTY 设备）</strong>。</p>
+<p>因此，Unix 操作系统对上层的应用程序抽象的 terminal 就是 <code>TTY</code> 设备文件，存放于 <code>/dev</code>。</p>
+<aside class="sidenote" aria-label="tty-owner"><p>顺便提一句，Unix 系统想要对 TTY 设备文件写入的用户需要是这个 TTY 设备文件的拥有者（owner）。</p><p>我们经常使用 <code>shell</code> 的 login mode 登陆服务器时，内部会执行 <code>login</code> 程序，其工作之一便是以 <code>root</code> 权限将 shell 接下来需要使用的 <code>/dev/ttyN</code> 的拥有者换为登陆用户，以便登录用户能够读写 terminal；</p></aside>
+<h2 id="用户视角下的-tty-modern-versions">用户视角下的 TTY: modern versions</h2>
+<p>我们了解了以前计算机是如何将 teletype 连接到计算机上并与之交互的，现在我们再将视野转移到现代计算机（desktop system，一般是图形化的）。</p>
+<p>还是讨论现代 Unix 系统，这个时候输入输出模型可以抽象为如下图形：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAQAwCdASogAAsAPt1cpkyopSOiMAgBEBuJZwAAetEOVwAA/vAzkA2mSlkLL5fUIn9LnDgA" alt="" width="603" height="207" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b1b277032351b800b851a76c11cde83cded3aee8678ae545e07a7a3dec5b7d08.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAQAwCdASogAAsAPt1cpkyopSOiMAgBEBuJZwAAetEOVwAA/vAzkA2mSlkLL5fUIn9LnDgA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:603/207"><noscript><img src="https://cdn.sjtuxhw.top/images/b1b277032351b800b851a76c11cde83cded3aee8678ae545e07a7a3dec5b7d08.webp" alt="" width="603" height="207" loading="lazy"></noscript>
+<p>此时 TTY driver 和 line discipline 的 作用和以往版本的作用几乎相近，但是现在已经不存在 teletype 了，取而代之的是 键盘 和 显示屏，因此就没有 UART 和实体 terminal 什么事了。</p>
+<p>取而代之的，是一个在 <strong>terminal emulator 中模拟的 video terminal</strong>（可以理解为<strong>一个包括了字符帧缓存（frame buffer of characters）和图形属性）的复杂状态机</strong>）。</p>
+<p>它的作用是接收来自键盘驱动的预处理信号，将其传给对应得 line discipline，并将输出数据渲染到 VGA 显示器上。</p>
+<p>等等！不太对，我们一直讨论的是 terminal emulator，因此有下面 2 种问题：</p>
+<ul>
+<li>目前这台计算机还只能简单字符输入和显示，相当于只实现了命令行子系统（console subsystem）；</li>
+<li>emulator 位于<strong>内核中</strong>，不够灵活（rigid），在抽象层级上说，为了可维护性和可扩展性，应该将其挪到用户态空间中（userland）；</li>
+</ul>
+<p>事实上，为了解决上面的问题，TTY device 的设计更加抽象了：</p>
+<img src="data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASogABcAPt1cqk6opKQiMBgIARAbiWcAzNAWiT2NXcNiy0tRwAD+79jiFB19EWltD+N3XfAZqayiChCTKyrFbuGXgAA=" alt="" width="368" height="263" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/22cb7aa14d30fd678070998e663b0ed170686fff6b3e4f3ded872d5bcde6e439.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASogABcAPt1cqk6opKQiMBgIARAbiWcAzNAWiT2NXcNiy0tRwAD+79jiFB19EWltD+N3XfAZqayiChCTKyrFbuGXgAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:368/263"><noscript><img src="https://cdn.sjtuxhw.top/images/22cb7aa14d30fd678070998e663b0ed170686fff6b3e4f3ded872d5bcde6e439.webp" alt="" width="368" height="263" loading="lazy"></noscript>
+<p>我们发现，line discipline、TTY driver 的结构都不需要变嘛，因为它们还需要提供基本的行缓冲、会话管理的功能。因此，人们在内核中设计出了 <strong>pseudo terminal（<code>pty</code>，伪终端）</strong>，用于对接支持 <code>xterm</code>（Unix 中一种默认的终端模拟器）的桌面程序。</p>
+<aside class="sidenote" aria-label="complicated-pty"><p>注意，如果你在一个 <code>xterm</code> 桌面进程中调用了 <code>screen</code>、<code>tmux</code> 等程序，那么就是 pseudo terminal 套 pseudo terminal 的复杂结构，这里不讨论。</p></aside>
+<h2 id="tty-与-进程">TTY 与 进程</h2>
+<p>了解了 <code>TTY</code> 的发展和构成，那么 process 是如何和 PTY 对接的呢？为了讨论这个问题，我们需要复习一些进程、shell job control 的知识。</p>
+<h3 id="补充-1unix-processes">补充 1：Unix Processes</h3>
+<p>大部分学过 CSAPP 的同学可能对进程已经有了初步了解，尤其是在考完了 ICS 之后对其理解更为深刻…… 不过 CSAPP 关于进程的知识并不是操作系统的全部，我们下面补充一点。</p>
+<p>一个 Linux Process 通常有 <strong>5 种状态</strong>：</p>
+<img src="data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAAAQAwCdASogAAgAPt1cp0yopSOiMAgBEBuJaQAAetF6S6AA/vD0wyCiIrAAAA==" alt="" width="352" height="83" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/95bf45a5da3463e1abd44b76625e51ead8ea95aa39948eaa0537dc46afca61df.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAAAQAwCdASogAAgAPt1cp0yopSOiMAgBEBuJaQAAetF6S6AA/vD0wyCiIrAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:352/83"><noscript><img src="https://cdn.sjtuxhw.top/images/95bf45a5da3463e1abd44b76625e51ead8ea95aa39948eaa0537dc46afca61df.webp" alt="" width="352" height="83" loading="lazy"></noscript>
+<ul>
+<li>
+<p><code>R</code>：Running / Runnable（On OS run queue），此状态的进程正在 CPU 上运行，或者做好被 CPU 调度的一切准备；</p>
+</li>
+<li>
+<p><code>D</code>：Uninterruptible sleep（waiting for some events），此状态的进程因为某些指令正在等待某些事件，大部分原因是 <strong>I/O 事件</strong>，通常不会被 CPU 调度；</p>
+<blockquote>
+<p>例如，程序执行到 <code>read</code> 等系统调用时，等待 I/O 设备触发 CPU 中断引脚；</p>
+</blockquote>
+</li>
+<li>
+<p><code>S</code>：Interruptible sleep（waiting for some events or signals），此状态的进程因为某些指令正在等待某些事件，或者等待某类信号，通常不会被 CPU 调度；</p>
+<blockquote>
+<p>例如，程序执行到 <code>pause</code>、<code>sleep</code> 等系统调用时，挂起等待信号 / 系统计时器中断；</p>
+</blockquote>
+</li>
+<li>
+<p><code>T</code>：Stopped，外部造成的暂停执行，只有 2 种可能：<strong>shell 的 job control signal，或者 debugger 断点</strong>；</p>
+</li>
+<li>
+<p><code>Z</code>：Zombie，已经终止的子进程，但是父进程存在，并且没有回收它；</p>
+</li>
+</ul>
+<p>进程组的知识不再赘述，与大家在 CSAPP 中接触到的一样。</p>
+<h3 id="补充-2shell-job-control">补充 2：Shell Job Control</h3>
+<p>在 CSAPP 的 shell lab 中，我们进一步深化了对课本中 shell 的理解。通常情况下，一个 shell 承担了一个重要的工作：对用户的程序管理为 <strong>前台、后台</strong> 两种形式，方便用户指定和操作。这种管理方法就称为 <strong>job control</strong>。</p>
+<p>正如 CSAPP 一书中对 job control 的说明，shell 的进程管理应该呈现如下的模式：</p>
+<img src="data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACQBACdASogABQAPtlWpEyoJKOiN/VYAQAbCWkAAC31CzLFQdODT7f1b+718yAA/vTRL7AMAl+MI82NExY1WGzhiCAAAA==" alt="" width="953" height="607" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/06681244e9ad3eae4d6d3614dabca742cf200c20036c015cee280d136815e189.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACQBACdASogABQAPtlWpEyoJKOiN/VYAQAbCWkAAC31CzLFQdODT7f1b+718yAA/vTRL7AMAl+MI82NExY1WGzhiCAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:953/607"><noscript><img src="https://cdn.sjtuxhw.top/images/06681244e9ad3eae4d6d3614dabca742cf200c20036c015cee280d136815e189.webp" alt="" width="953" height="607" loading="lazy"></noscript>
+<p>当用户通过 shell 登陆，或者仅启动 shell 时，shell 作为系统中的一个进程，会单独设置自己的进程组（自己进程组号改为与自身进程号一致，防止与父进程联系，导致收到父进程的信号）；</p>
+<p>此后，通过 shell 创建的所有进程（执行的所有程序）都会在 <code>execve</code> 前设置单独的进程组号，方便 shell 统一管理。前台、后台进程的子进程一般都在自己的进程组里。其中前台进程只有一个，后台进程有多个。</p>
+<p>但是！CSAPP 中没有说明的一点是，<strong>前台进程是如何与用户输入建立联系的？更准确地说，前台进程如何准确 attach 到当前的 pseudo terminal 上的？</strong></p>
+<h3 id="补充-3shell-sessions重要">补充 3：Shell Sessions（重要）</h3>
+<p>实际上，Linux 上除了进程、进程组，还有一个重要的机制 <strong>会话（Session，其实 Windows 上也有）</strong>。对应的，每个进程也有一个 session ID（<code>sid</code>），其机制如下：</p>
+<ul>
+<li>
+<p>一个 <code>session</code> 一般包含了多个进程，不过其中有且仅有一个进程是特殊的，被称为 <strong>session leader</strong>，它一般是创建这个 session 的进程；</p>
+<aside class="callout callout-tip">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 22h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4Z"></path></svg>TIP</p>
+<p>注：Session Leader 可以在进程信息中看到。</p>
+<p>大家不妨运行 <code>ps aux</code> 查看一下当前进程的状况，比如：</p>
+<img src="data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAA8APt1gp00opaOiMAgBEBuJZQAAeL4W/wAA/tzGWl0eWIMX020dRLxyv4rV8AA=" alt="" width="984" height="472" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c4a7f426b048e77ea6dcfc4a60c724d66953b06fa74ab6e9b2544900c00a5446.jpg" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAQAwCdASogAA8APt1gp00opaOiMAgBEBuJZQAAeL4W/wAA/tzGWl0eWIMX020dRLxyv4rV8AA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:984/472"><noscript><img src="https://cdn.sjtuxhw.top/images/c4a7f426b048e77ea6dcfc4a60c724d66953b06fa74ab6e9b2544900c00a5446.jpg" alt="" width="984" height="472" loading="lazy"></noscript>
+<p>中间红框的一列描述的就是各个进程的状态。其中可能出现的 <code>D</code>、<code>R</code>、<code>S</code>、<code>T</code>、<code>Z</code> 称为 <strong>标识符</strong>，就是之前介绍的含义。还有一类标识符 <code>I</code> 表示 Idle Kernel Thread（空闲的内核线程）<sup><a href="#user-content-fn-4" id="user-content-user-content-fnref-4" data-footnote-ref="" aria-describedby="user-content-footnote-label">4</a></sup>；</p>
+<p>不过除此以外还有一些修饰符，例如：</p>
+<ul>
+<li><code>&#x3C;</code> 表示该进程的优先级较高（一般是 <code>root</code> 用户指定）；</li>
+<li><code>N</code> 表示该进程优先级较低（一般是普通用户创建，并且主动 Sleep 的时间很长）；</li>
+<li><code>s</code>（小写）<strong>表示该进程为 session leader</strong>；</li>
+<li><code>l</code> 表示该进程中的程序是多线程的；</li>
+<li><code>+</code> <strong>表示该进程在 shell 指定的前台进程组（foreground process group）中</strong>；</li>
+</ul>
+</aside>
+</li>
+<li>
+<p>每个新创建的进程的 <code>sid</code> 与父进程相同（<strong>与父进程共用一个 session</strong>）；</p>
+</li>
+<li>
+<p>一个 pseudo terminal 只能与一个 session 建立联系；与当前 <code>pty</code> 建立联系的 session 中，只有 session leader 有权控制 <code>pty</code> 和 session 的联系；</p>
+<aside class="callout callout-note">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16v4h4L20 8l-4-4L4 16Zm10-10 4 4M4 16l4 4"></path></svg>NOTE</p>
+<p>这里的 “联系” 需要开发者（例如 shell 开发者）<strong>显式提醒 <code>TTY driver</code> foreground process group 的 group id</strong> 才能完成。<strong>使用系统调用 <code>tcsetpgrp</code></strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* set the specific process group as the foreground process group. */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* `fd` must be the controlling terminal of the calling process,</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"> * and still be associated with its session. */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> tcsetpgrp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> fd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">pid_t</span><span style="color:#702C00;--shiki-dark:#FFB757"> pgrp</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+</aside>
+</li>
+<li>
+<p>如果 <strong>后台进程组的程序想要读 <code>stdin</code> 或写 <code>stdout</code></strong>（指向当前 session 对应的 <code>pty</code>），那么 OS Kernel 会向该进程发送 <code>SIGTTIN / SIGTTOU</code> 信号（default action 是终止进程），要求该后台进程等待；</p>
+<aside class="callout callout-note">
+<p class="callout-title"><svg class="callout-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 16v4h4L20 8l-4-4L4 16Zm10-10 4 4M4 16l4 4"></path></svg>NOTE</p>
+<p>某些情况下，即便是后台进程组也可以直接向当前 session 写，例如在终端上执行命令： <code>echo Hello &#x26;</code>，则会直接打印内容。</p>
+<p>这与终端的设定有关。首先 OS 和 <code>TTY device</code> 的设计者们意识到以下的用户需求：</p>
+<ol>
+<li>用户<strong>不希望</strong>后台进程读取当前 terminal 的输入；</li>
+<li>用户<strong>可能允许</strong>后台进程向当前 terminal 输出；</li>
+<li>用户<strong>可能不希望</strong>后台进程更改当前 terminal 的设置（包括串口比特率、line discipline、输出策略等等）；</li>
+</ol>
+<p>因此针对以上需求，设计者们设定：</p>
+<ol>
+<li><strong>OS 不允许后台进程从当前 <code>pty</code> 读入，kernel 一定会对调用读入操作的进程发送 <code>SIGTTIN</code> 信号</strong>；</li>
+<li><strong>OS 默认允许后台进程向当前 <code>pty</code> 输出。允许用户修改这一行为</strong>；</li>
+<li><strong>OS 默认不允许后台进程修改当前 <code>pty</code> 设置，kernel 一定会对该进程发送 <code>SIGTTOU</code> 信号</strong>；</li>
+</ol>
+<p>另外补充一句，用户可以通过 <code>stty</code> 指令来查看、修改当前终端设置。例如：</p>
+<ul>
+<li><code>stty [-a/--all]</code>：打印当前终端设置；</li>
+<li><code>stty tostop/-tostop</code>：设置<strong>不允许 / 允许后台进程向当前 <code>pty</code> 输出</strong>，默认允许；</li>
+</ul>
+</aside>
+</li>
+</ul>
+<p>到这里，我们终于能够解释文章一开始的问题了——为什么 <code>tsh</code> 中运行 <code>vim</code>，<code>vim</code> 会收到 <code>SIGTTOU</code> 了。这是因为 <strong>CSAPP 的 shell lab 对 “前台进程” 的处理方式有问题，它没有真正将要在前台执行的进程加入前台进程组</strong>。</p>
+<h3 id="conclusion-tty--process-with-signals">Conclusion: TTY &#x26; Process with SIGNALs</h3>
+<p>现在，所有必须的知识已经集齐了，我们来看看 <code>TTY</code> 与进程交互的总体机制。</p>
+<p>之前提到过 Unix 中的一切 I/O 设备都被抽象为 Unix files，这也包括 TTY device。与其他文件一样，一个进程想要进行读写前必须进行一些初始化操作，这个初始化就要求进程与内核间通信，所以<strong>信号</strong>是不可避免的。</p>
+<aside class="sidenote" aria-label="ioctl"><p>Tips. 在 <code>ioctl</code> C 库中含有许多与 <code>TTY</code> 设备读写相关的操作。</p></aside>
+<p>我们以涉及修改 <code>pty</code> 设置的一串动作来举个例子。</p>
+<p><strong>step 1.</strong> 假设你在一个 login shell 中执行 <code>vim</code>，那么：</p>
+<p>当前 shell 为 <code>vim</code> 创建一个进程（<code>fork &#x26; execve</code>）和进程组（<code>setgid</code>），通知 <code>TTY device</code> 将该进程标记为前台进程组（<code>tcsetpgrp</code>）；</p>
+<p>所以你会看到如下图，启动 <code>vim</code> 后，<code>vim</code> 进程所在组成为 foreground process group（进程状态 <code>S+</code>）；而 shell（这里是 <code>zsh</code>）进程则由 <code>Ss+</code> 转为 <code>Ss</code>（不再是前台进程，但仍是 session leader），并且它们都位于同一个 session 中（指向同一个 <code>pts</code>，即 <code>pts/1</code>）：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASogABAAPt1ep00opSOiMAgBEBuJaQAAelOFAAD+7yzl98E6jApim0cxjzsbrAAA" alt="" width="1568" height="802" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/778cc187ad44491cf2d63e6cc498647600604ce40e0a5da13414be08e0b5dd5a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASogABAAPt1ep00opSOiMAgBEBuJaQAAelOFAAD+7yzl98E6jApim0cxjzsbrAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1568/802"><noscript><img src="https://cdn.sjtuxhw.top/images/778cc187ad44491cf2d63e6cc498647600604ce40e0a5da13414be08e0b5dd5a.webp" alt="" width="1568" height="802" loading="lazy"></noscript>
+<p><strong>step 2.</strong> 假设你在 <code>vim</code> 运行时按下 <code>Ctrl + Z</code> 将 <code>vim</code> 转向后台挂起，那么：</p>
+<p>触发 Asynchronous Exception（ECF），<code>vim</code> 作为前台进程组直接收到 OS Kernel 发送的 <code>SIGTSTP</code> 信号。在 <code>vim</code> 的 <code>SIGTSTP</code> signal handler 中，<code>vim</code> 做挂起前的准备工作（例如通过向 <code>TTY device</code> 输出特定序列，将光标移动到上次位置、恢复打开前的命令行内容等等）。最后 <code>vim</code> 向自己进程组发送 <code>SIGSTOP</code>，正式将自己的进程组挂起到后台；</p>
+<p>此时，<code>vim</code> 父进程（之前的 shell）收到 <code>SIGCHLD</code> 信号，shell 进入对应的 handler 进行处理（例如打印 <code>[1]+ Stopped</code> 信息给用户等工作），并且将自己的进程设置为前台进程组（<code>tcsetpgrp</code>）；</p>
+<aside class="sidenote" aria-label="sigttou"><p><strong>这个时候，如果你试图以后台形式运行 <code>vim</code>（例如 <code>bg</code>），那么 <code>vim</code> 会收到 kernel 的 <code>SIGTTOU</code> 信号，继续挂起</strong>（因为 <code>vim</code> 会更改终端设置，例如 line discipline 等等）；</p></aside>
+<p><strong>step 3.</strong> 假设此时你使用 <code>fg</code> 将 <code>vim</code> 转到前台继续执行，那么：</p>
+<p>shell 会恢复上一次的 <code>pty</code> 设置、通知 <code>TTY device</code> 当前的前台进程为 <code>vim</code> 所在进程、向 <code>vim</code> 进程发送 <code>SIGCONT</code> 继续。于是 <code>vim</code> 恢复运行、重绘界面；</p>
+<h2 id="summary">Summary</h2>
+<p>当然，<code>TTY device</code> 在与进程交互时，还有更多可用的操作和行为，例如 flow control、blocking I/O，以及文中没有详细介绍的 <code>pty</code> 终端设置，等等。感兴趣的童鞋可以查阅 Linux 的官方文档、本文所引用的参考资料，或者是 man 文档。更多问题或勘误欢迎交流 ~</p>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="user-content-footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-user-content-fn-1">
+<p><a href="https://en.wikipedia.org/wiki/Ticker_tape">Ticker tape - Wikipedia</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-user-content-fn-2">
+<p><a href="https://en.wikipedia.org/wiki/Batch_processing">Batch processing - Wikipedia</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-user-content-fn-3">
+<p><a href="https://www.linusakesson.net/programming/tty/">The TTY demystified (linusakesson.net)</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-3-2" data-footnote-backref="" aria-label="Back to reference 3-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+<li id="user-content-user-content-fn-4">
+<p><a href="https://stackoverflow.com/questions/14315923/why-does-linux-kernel-need-idle-thread">smp - Why does linux kernel need idle thread? - Stack Overflow</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section></div></div><section class="reaction-zone" aria-label="Reader reactions and comments"><p class="reaction-fallback">Comments are powered by Waline, an external service.</p><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z2oSmS4" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;post-aed5f8ca-05f5-43ae-9e8a-6965eb6c3d8c&quot;],&quot;comments&quot;:[0,true],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;cn&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone"><div></div><p class="reaction-fallback" role="status">Loading reader comments…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

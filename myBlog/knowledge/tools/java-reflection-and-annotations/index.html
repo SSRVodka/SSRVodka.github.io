@@ -1,0 +1,678 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="从 Record 与 JavaBean 到反射、注解和函数式接口"><meta property="article:published_time" content="2026-08-03T08:29:46.039Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/java-reflection-and-annotations/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Java Reflection and Annotations · SSRVodka's Blog"><meta property="og:description" content="从 Record 与 JavaBean 到反射、注解和函数式接口"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/java-reflection-and-annotations/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Java Reflection and Annotations","headline":"Java Reflection and Annotations","description":"从 Record 与 JavaBean 到反射、注解和函数式接口","url":"https://blog.sjtuxhw.top/knowledge/tools/java-reflection-and-annotations/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.039Z"}</script><title>Java Reflection and Annotations · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.039Z">Aug 3, 2026</time></div><h1>Java Reflection and Annotations</h1><p class="page-intro">从 Record 与 JavaBean 到反射、注解和函数式接口</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Java/">Java</a></li><li><a href="/tags/Programming/">Programming</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/Java/advance</p><ol><li><a href="/knowledge/tools/java-reflection-and-annotations/" aria-current="page">Java Reflection and Annotations</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FJava">Java</a> / <a href="/knowledge/#category-tools%2FJava%2Fadvance">advance</a> / Java Reflection and Annotations</nav><div class="prose"><h1 id="java-学习笔记二">Java 学习笔记（二）</h1>
+<p><i>Reference: Oracle Documentation</i></p>
+<p>[TOC]</p>
+<h1 id="chapter-3-java-record--java-bean">Chapter 3. Java Record &#x26; Java Bean</h1>
+<h2 id="31-java-record">3.1 Java Record</h2>
+<p>在 Java 14 以后，官方引入了新的 Java 关键字：<code>record</code>；</p>
+<p>那么这个 <code>record</code> 关键字究竟有什么用处呢？它和我们熟知的 <code>class / interface / abstract class</code> 又有什么区别呢？其实在 Java 14 以前，有一种需求写起来非常的麻烦，正因为这种需求才产生出了 <code>record</code> 关键字。这个需求是什么呢？</p>
+<p>举个例子，假如现在有个应用场景，想要定义一个数据类型，<strong>它只是用来存放一些数据</strong>（例如数据库查询的结果，或者是某个服务的返回信息）。</p>
+<p>在很多实际情况下，我们希望使用这些数据就像 Java 内置基本类型一样，是不可变数据类型。这样做有几点好处：</p>
+<ul>
+<li>
+<p>复制构造时，不是引用传递，因此是深拷贝。这样使用起来和基本类型一样方便，但是又不用担心改错源数据（非引用链接）；</p>
+</li>
+<li>
+<p>确保数据在多线程情况下无需同步，线程安全！</p>
+</li>
+</ul>
+<p>回忆下基础篇中的知识，要让 Java 类型（对象）behaves like 不可变数据类型，就必须确保：</p>
+<ul>
+<li>类型中的每个数据域都是 私有的、常量的（<code>private</code>，<code>final</code>）；</li>
+<li>每个数据域都只能通过 <code>getter</code> 方法获取，不能有任何 <code>setter</code> 方法；</li>
+<li>必须存在公有构造函数，并且构造函数内初始化各个数据域（常量只能这么做）；</li>
+<li>Object 基类继承函数 <code>equals</code> 返回 <code>true</code> 当且仅当类中的每个数据域都相等；</li>
+<li>Object 基类继承函数 <code>hashCode</code> 在类中的每个数据域都相等时，一定返回一样的值；</li>
+<li>Object 基类继承函数 <code>toString</code> 最好包含 类名 和 每个数据域的名称和值；</li>
+</ul>
+<p>好了，假设我们现在想要保存一个 “联系人” 的信息，只包含一个名称、住址。我要定义这个类为不可变数据类型，那么：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">import</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> java.util.Objects;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> Person</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> address;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Persion</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">name</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, String </span><span style="color:#702C00;--shiki-dark:#FFB757">address</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.name </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.address </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> address;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> hashCode</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Objects.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">hash</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name, address);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> equals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object </span><span style="color:#702C00;--shiki-dark:#FFB757">obj</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#A0111F;--shiki-dark:#FF9492"> ==</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> obj) </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> true</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        else</span><span style="color:#A0111F;--shiki-dark:#FF9492"> if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">!</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(obj </span><span style="color:#A0111F;--shiki-dark:#FF9492">instanceof</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Person)) </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> false</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        else</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            Person</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> other</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Person)obj;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Objects.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">equals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name, other.name) </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x26;&#x26;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Objects.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">equals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(address, other.address);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "Person [name="</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ", address="</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> address </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "]"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* standard getters */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.name; }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getAddress</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() { </span><span style="color:#A0111F;--shiki-dark:#FF9492">return</span><span style="color:#023B95;--shiki-dark:#91CBFF"> this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.address; }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>……这很难评，仅仅为了将两个基本类型保存为不可变的数据类型，如此大费周章。具体来说，有几点坏处：</p>
+<ul>
+<li>
+<p>许多代码都是和业务逻辑无关的 “模板代码”；</p>
+</li>
+<li>
+<p>这种写法模糊了这个类原本的作用（语义模糊）：仅仅是按不可变数据类型保存两个基本类型而已！</p>
+</li>
+<li>
+<p>很差的扩展性。</p>
+<blockquote>
+<p>现在还只有两个属性，那如果我要再加一个属性呢？</p>
+<p>那么我要修改构造函数、修改<strong>所有的重载方法</strong>、为新的属性添加访问器。可谓麻烦。</p>
+</blockquote>
+</li>
+</ul>
+<hr>
+<p>于是，在 Java 14 中，定义了新的关键字 <code>record</code>，它的含义就是告诉编译器，这是个保存数据的类型，要把它定义成不可变的样子！</p>
+<p>经过上面的铺垫，你就能理解 <code>record</code> 关键字的意义，以及它的作用了。</p>
+<h3 id="311-记录类型的构造函数">3.1.1 记录类型的构造函数</h3>
+<p>Java 规定，在使用 <code>record</code> 关键字定义类型时，<strong>默认构造函数存在参数，且与私有数据域一一对应</strong>。</p>
+<p>允许特殊的定义方式：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> record</span><span style="color:#702C00;--shiki-dark:#FFB757"> Person</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String name, String address) {}</span></span></code></pre>
+<p>你没有看错，上面一行等价于之前用 <code>class</code> 定义的一大堆代码……</p>
+<p>除了简化了默认构造函数，你仍然在此基础上自定义构造函数：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">import</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> java.util.Objects;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 只需括号内声明数据记录类所有的私有数据成员即可 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> record</span><span style="color:#702C00;--shiki-dark:#FFB757"> Person</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String name, String address) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 简化的默认构造函数（被称为 compact constructor），不需要写形参列表、不需要手动对其初始化 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Person</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 一般没啥事能做，你可以检查检查传入的参数是否为 null */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Objects.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">requireNotNull</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 可以重载构造函数 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Person</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">name</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">        /* 允许委托构造 */</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name, </span><span style="color:#032563;--shiki-dark:#ADDCFF">"UNKNOWN"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h3 id="312-记录类型的访问器">3.1.2 记录类型的访问器</h3>
+<p>和一般的访问器命名法有些差别，记录类型默认的访问器不使用 <code>getXXX</code> 命名，而是使用 <strong>数据成员的名字</strong> 直接命名。</p>
+<p>另外，一般真的不用改记录类型的访问器，如果需要改，那么说明这个类一定不是单纯的数据记录类，请用普通类型定义！</p>
+<h3 id="313-记录类型的-object-重写方法">3.1.3 记录类型的 Object 重写方法</h3>
+<p>根据定义，<code>equals</code>、<code>hashCode</code> 一般都不需要你再次重写。</p>
+<p>在某些情况下，你可能想要自定义 <code>toString</code>，这没有问题，就和普通的类重写的方法一样。</p>
+<h3 id="314-记录类型的静态变量和方法">3.1.4 记录类型的静态变量和方法</h3>
+<p>虽然不允许有公有可写的属性，但记录类型允许定义 <strong>静态变量、静态方法，它们都可以是公有的</strong>。</p>
+<p>你可以把它们理解成对整个数据类型的配置，或者解释。</p>
+<h2 id="32-java-bean">3.2 Java Bean</h2>
+<p>嗯，实际上，还有一种约定和 Java Record 应用很像的 <strong>Java 类型定义规范</strong>，它的名字是 Java Bean（Java 豆？）。</p>
+<p>没错，Java Bean 是 Java 的一种类型定义规范，和 record 类似，它们的共性是用一个类来盛放一组数据。</p>
+<p>但是，record 追求的是不可变数据类型（数据域不可变性）、一条记录的不可变性和易操作性，而 bean 追求的是：</p>
+<ol>
+<li>
+<p>数据的取出放入的接口不变，保证兼容性；</p>
+</li>
+<li>
+<p>数据序列化（serializable）和传输方便（注：Java Bean 出现的原因就在于此，为了让一组相关数据传输方便）；</p>
+<blockquote>
+<p>不过 Record 也很简单，传输起来也方便，但是不可变，应该看业务需求选择。</p>
+</blockquote>
+</li>
+</ol>
+<p>所以，Java Bean 没有像 record 一样，它规定了一组类型定义方式：</p>
+<ol>
+<li>提供一个默认的无参构造函数；</li>
+<li>需要被序列化并且实现了 Serializable 接口；</li>
+<li>可能有一系列可读写属性，并且一般是 private 的；</li>
+<li>有一系列的 getter 或 setter 方法；</li>
+</ol>
+<p>感性理解一下：想象一下存在这样一个箱子，其内部被分割成几个格子，每个格子用来存放特定的物品，工人取出或者放入物品后封箱，然后叫了个快递把箱子发出去了。这个箱子就是 Java Bean，取出、放入就是 getter、setter，物品就是属性，封箱发出就是序列化和传输。</p>
+<p>举个例子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">import</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> java.io.Serializable;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> Person</span><span style="color:#A0111F;--shiki-dark:#FF9492"> implements</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Serializable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> age;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> setName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String </span><span style="color:#702C00;--shiki-dark:#FFB757">newName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        name </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> newName;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> setAge</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> newAge</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        age </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> newAge;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getAge</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> age;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>上面的 <code>Person</code> 类就是合格的 Java Bean（注：<code>Serializable</code> 接口已经在 Java 笔记1 中详细介绍）。</p>
+<h2 id="33-java-record-与-java-bean-的对比">3.3 Java Record 与 Java Bean 的对比</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Java Record</th><th>Java Bean</th></tr></thead><tbody><tr><td>追求不可变数据类型、数据结果表示</td><td>追求数据传输便捷性、数据访问接口规范性</td></tr><tr><td>Java 14+ 使用关键字 record 辅助定义</td><td>纯手工实现约定</td></tr><tr><td>final class，不可被继承，也没有被继承需求</td><td>普通 class，可以被继承</td></tr><tr><td>常用于存放、比较 和 展示数据结果</td><td>常用于完成如数据传输一类的业务逻辑</td></tr></tbody></table></div>
+<h1 id="chapter-4-反射">Chapter 4. 反射</h1>
+<p>Java 中的反射机制是什么？</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACQAwCdASogAA4APt1cpkyxJSOiMAgCIBuJaQAAetv/hA124w+AAP7w9bClopZcIjUIIRA44st0AAAA" alt="" width="1572" height="693" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/af670ef577fc9ec69ee26f508402d828d7b05319ec28ee476f3259db6434d872.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACQAwCdASogAA4APt1cpkyxJSOiMAgCIBuJaQAAetv/hA124w+AAP7w9bClopZcIjUIIRA44st0AAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1572/693"><noscript><img src="https://cdn.sjtuxhw.top/images/af670ef577fc9ec69ee26f508402d828d7b05319ec28ee476f3259db6434d872.webp" alt="" width="1572" height="693" loading="lazy"></noscript>
+<p>复习一下 Java 的运行过程。我们知道，Java 虚拟机是一种解释器，是解释 Java 字节码（*.class）的一种程序。其大致运行过程如下：</p>
+<p>运行<strong>类加载器</strong>（ClassLoader）将字节码加载到内存中 ---> 运行<strong>字节码验证器</strong>强制检查 Java 程序合法性和安全性，不符合安全规范的不予运行 ---> 读取内存中的字节码逐句解释为机器码执行；</p>
+<p>可以说，在 Java 源文件编译为字节码之后，就形成了一个个 <code>*.class</code> 文件。这里的每个 <code>*.class</code> 文件都对应着这个类型的必要信息。在 Java 虚拟机中将这些字节码加载到内存中，构建了这个类对应的特殊的表示对象（称为 <code>Class</code> 对象）。这样在引用到这个类的位置就能正确地给出行为。</p>
+<blockquote>
+<p>注意，在 Java 中，<code>Class</code>（首字母大写，和关键字 <code>class</code> 是两回事）本身就是一个类型，是承载类的信息的类（元类，meta-class），它的实例对象就叫 <code>Class</code> 对象。</p>
+</blockquote>
+<p>而所谓的反射，可以说是上面的过程的运行时逆过程：</p>
+<p><strong>Java 的反射就是从加载到内存中的 <code>Class</code> 对象，反向获取其中的信息</strong>（或者说，反向映射）。</p>
+<h2 id="41-反射的意义使用场景">4.1 反射的意义使用场景</h2>
+<p>不过在介绍反射之前，首先谈谈它的坏处：</p>
+<ul>
+<li>
+<p>破坏了类的封装性（因为反射是从 <code>Class</code> 对象反向获取信息，因此突破了类型可见性修饰符的约束，可以访问某个类的私有成员）；</p>
+</li>
+<li>
+<p>运行时确定类型，性能肯定不好，丢掉了静态类型语言的性能优势；</p>
+</li>
+<li>
+<p>运行安全问题。</p>
+</li>
+</ul>
+<p>如此重要的缺点，已经注定了 Java 的反射机制不应该被随便使用，并且大部分场合下并不适合使用反射。</p>
+<p>但是因为反射的重要功能，少数场合又不得不用。举几个例子：</p>
+<ul>
+<li>Java codelinter 静态类型代码检查。比如 IDEA 的 LSP Server 在探查某个对象的方法和属性的时候（你在 IDEA 里写个对象，后面加个点就能弹出一堆方法和属性提示），除了分析上下文定义的方法以外，一种重要的手段就是通过反射分析；</li>
+<li>大型框架（例如 Springboot）很多都是配置化的（例如通过 XML 文件配置 Bean），为了保证框架的通用性，可能需要根据配置文件加载不同的类或者对象、调用不同的方法。这个时候就必须使用到反射了，它可以完成 “运行时动态加载需要的加载的对象” 的任务；</li>
+<li>Java 加载某些数据库驱动的时候，需要运行时动态构建类型信息，使用时就要用反射机制；</li>
+<li>某些注解的行为需要反射（下一章 “注解” 所需要了解的知识）。</li>
+</ul>
+<h2 id="42-反射-api">4.2 反射 API</h2>
+<p>了解它的地位后，在开始使用它。使用 Java 的反射就是使用 <code>java.lang.Class</code> 和 <code>java.lang.reflect.*</code> 的所有 API。</p>
+<p>首先列出可能用到的类型：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>Java 类型</th><th>类型说明</th></tr></thead><tbody><tr><td><code>Class</code></td><td>用来在内存中描述一个 Java 类（所有继承于 Object 的类）</td></tr><tr><td><code>Constructor</code></td><td>用来在内存中描述一个 Java 类的构造函数信息，包括访问权限和动态调用信息等</td></tr><tr><td><code>Field</code></td><td>用来在内存中描述一个 Java 类或者 Java 接口的数据成员（或者说属性）信息，包括访问权限和动态修改等</td></tr><tr><td><code>Method</code></td><td>用来在内存中描述一个 Java 类或者 Java 接口的成员函数（或者说方法）信息，包括包括访问权限和动态调用信息等</td></tr><tr><td><code>Modifier</code></td><td>用来在内存中描述一个 Java 类或者 Java 接口的所有成员（包括属性、方法）的修饰属性，例如 <code>public/private/static/final/synchronized/abstract</code> 等信息</td></tr></tbody></table></div>
+<h3 id="421-class-类型与-class-实例">4.2.1 <code>Class</code> 类型与 <code>Class</code> 实例</h3>
+<p>我们知道了，反射需要根据内存中的 <code>Class</code> 对象进行操作，那么怎么得到一个普通类型所对应的 <code>Class</code> 对象呢？Java 提供了 3 种方法：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* &#x3C;Object> 表示任意类型，只要是 Object 的子类 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* &#x3C;Object Instance> 表示任意类型对应的实例对象 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">[Method] 			</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Object Instance</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getClass</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Class</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Instance;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">[Static Property] 	</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">Object</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.class </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Class</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Instance;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">[Static Method]		Class.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">forName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String className) </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Class</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Instance;</span></span></code></pre>
+<p>下面以获取 <code>String</code> 类对应的 <code>Class</code> 对象为例。</p>
+<ul>
+<li>
+<p>通过该类（一定继承于基类 <code>Object</code>）的实例 中的 <code>getter</code> 方法：<code>&#x3C;Object>.getClass()</code>；</p>
+<p>这个方法返回是这个对象所在的类型 的对应 <code>Class</code> 实例对象。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> String</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取的 stringClass 实例对象就是 String 类型在 JVM 内存中对应的 Class 对象 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Class</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> stringClass</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getClass</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span></code></pre>
+</li>
+<li>
+<p>通过该类的<strong>静态属性</strong>获得这个类所对应的 <code>Class</code> 实例对象。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Class</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> stringClass</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String.class;</span></span></code></pre>
+</li>
+<li>
+<p>利用 <code>Class</code> 类型提供的静态方法，通过类名字符串查找当前内存中的 Class 对象；</p>
+<blockquote>
+<p>这种方法最常用，因为使用反射的时候，几乎都是不知道对象、不知道类型定义、只知道类型名的情况。</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Class</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> stringClass</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Class.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">forName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"String"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+</li>
+</ul>
+<p>知道类如何获取某个类型的 <code>Class</code> 对象，那么可以对这个 <code>Class</code> 对象进行哪些操作呢？</p>
+<ul>
+<li>
+<p>判断任意对象是否是这个 <code>Class</code>  对象描述的类的实例，或者其他什么东西：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* obj 是否是这个 Class 对象描述的类型的实例 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isInstance</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object obj);	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* [Method] */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 这个 Class 对象描述的类型是否是 Interface 类型 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isInterface</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isArray</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isPrimitive</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 判断基本类型 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#A0111F;--shiki-dark:#FF9492"> boolean</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> isAnnotation</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 判断注解 */</span></span></code></pre>
+</li>
+</ul>
+<p>下面以这个 <code>Class</code> 类型存放的是普通 Java 类为例，叙述常见的方法。</p>
+<blockquote>
+<p>如果 <code>Class</code> 对象中描述的是注解，那么在下一章 “注解” 进行介绍。</p>
+<p>如果 <code>Class</code> 对象中描述的是接口，那么只能获取一些成员信息，可能能调用一些静态方法或属性。</p>
+</blockquote>
+<ul>
+<li>
+<p>从 <code>Class</code> 对象创建实例（哪怕源码中没有这个类的定义也行，只要内存中有这个 <code>Class</code> 对象）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 按默认构造函数创建实例 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Object </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">newInstance</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();		</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* [Method] */</span></span></code></pre>
+</li>
+<li>
+<p>获取 <code>Class</code> 对象对应类的构造函数：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取 Class 对象描述的类型的：所有"公有的"构造方法 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Constructor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getConstructors</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取所有的构造方法(包括私有、受保护、默认、公有) */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Constructor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getDeclaredConstructors</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取指定的构造函数 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 这里的参数列表是各个参数类型对应的 Class 对象！ */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Constructor </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getConstructor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Class... parameterTypes);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Constructor </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getDeclaredConstructor</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Class... parameterTypes);</span></span></code></pre>
+</li>
+<li>
+<p>获取 <code>Class</code> 对象对应类的数据成员（属性，静态修饰不作单独区分）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取 Class 对象描述的类型的：所有"公有的"属性 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Field</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getFields</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取所有的属性(包括私有、受保护、默认、公有) */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Field</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getDeclaredFields</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取指定名称的属性 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Field </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getField</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String fieldName);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Field </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getDeclaredField</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String fieldName);</span></span></code></pre>
+</li>
+<li>
+<p>获取 <code>Class</code> 对象对应类的成员函数（方法，静态修饰不作单独区分）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取 Class 对象描述的类型的：所有"公有的"方法 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Method</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMethods</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取所有的属性(包括私有、受保护、默认、公有) */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Method</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[] </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getDeclaredMethods</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取指定名称的属性 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 和构造函数不一样，这里需要先给定方法名 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Method </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getMethod</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String methodName, Class... parameterTypes);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Method </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getDeclaredMethod</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String methodName, Class... parameterTypes);</span></span></code></pre>
+</li>
+<li>
+<p>获取 <code>Class</code> 对象对应类的修饰符：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 获取类型自身的修饰符 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> getModifiers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span></code></pre>
+</li>
+</ul>
+<h3 id="422-constructor-类型">4.2.2 <code>Constructor</code> 类型</h3>
+<p>在介绍 <code>Class</code> 类型时，我们了解了如何得到 <code>Constructor</code>（该类的构造函数信息）对象，那么应该如何操作它？</p>
+<p>最常用的方法是 <strong>调用这个构造函数</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* T 为泛型 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> native</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> T </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">newInstance</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object... parameterTypes);</span></span></code></pre>
+<p>警告：这里的参数类型必须要和取得 <code>Constructor</code> 对象时传入的形参类型一致。否则运行时错误。</p>
+<p>还可以获取 <code>Constructor</code> 的其他信息，具体请看官方文档。</p>
+<h3 id="423-field-类型">4.2.3 <code>Field</code> 类型</h3>
+<p>在介绍 <code>Class</code> 类型时，我们了解了如何得到 <code>Field</code>（该类的属性）对象，那么应该如何操作它？</p>
+<p>常用的方法是，按查找到的属性信息设置对象属性、读取对象属性：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object target, Object value);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object target);</span></span></code></pre>
+<p>这里为什么要给 <code>target</code> 参数呢？因为我们得到的 <code>Field</code> 对象只是保存了原来类型属性的一部分信息，不能指明这个属性是属于具体哪个对象的。所以取值和设置时需要给定对象。</p>
+<p>警告：这里的 <code>value</code> 必须和取得 <code>Field</code> 对象时原本类型一致，否则运行时错误。</p>
+<p>对于私有成员，想要访问它前需要强制越过可见性修饰符：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> setAccessible</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">boolean</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> available);</span></span></code></pre>
+<p>可能产生的异常有 <code>FieldNotFoundException</code>，<code>IllegalAccessException</code> 等等；</p>
+<p>还可以获取 <code>Field</code> 的其他信息，具体请看官方文档。</p>
+<h3 id="424-method-类型">4.2.4 <code>Method</code> 类型</h3>
+<p>在介绍 <code>Class</code> 类型时，我们也了解了如何得到 <code>Method</code>（该类的方法）对象，那么应该如何操作它？</p>
+<p>常用的方法是，调用它：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ObjectObject </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">invoke</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Object target, Object... parameters);</span></span></code></pre>
+<p>如果是私有方法，也需要通过 <code>setAccessible</code> 调整访问可见性。</p>
+<p>还可以获取 <code>Method</code> 的其他信息，具体请看官方文档。</p>
+<h3 id="425-modifier-类型">4.2.5 <code>Modifier</code> 类型</h3>
+<p>其实，除了 <code>Class</code> 类型，其他的 <code>Constructor/Field/Method</code> 类型都可以调用 <code>getModifiers()</code> 获取当前字段的修饰符。返回值是 <code>int</code>，但是可以通过 <code>Modifier</code> 静态方法转为可读的字符串：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span></code></pre>
+<p>可以表示的修饰符不仅有可见性修饰符，还有各种像 <code>native / synchronized / transient / volatile / abstract / final / interface</code> 等等，都可以检查到，使用对应的 <code>isXXX()</code> 实例方法即可。</p>
+<h3 id="426-反射的使用实例">4.2.6 反射的使用实例</h3>
+<ul>
+<li>反射越过泛型检查；</li>
+<li>大型框架（以 SpringMVC 为例）字段名一类的数据类型配置反射处理相当简洁清晰；</li>
+<li>自定义注解（写 <code>RUNTIME</code> 注解逻辑，下一章详细叙述）；</li>
+</ul>
+<h1 id="chapter-5-注解">Chapter 5. 注解</h1>
+<p>Java 中一种语法称为注解，可能在大部分其他的语言中都有。在 Python / TypeScript 中，这种类似的做法称为 “装饰器”。</p>
+<blockquote>
+<p>严格来说，Java 的注解和 Python / TypeScript 的装饰器的机制不一样。因为前者只是改变了执行方式，而后者相当于是一种语法糖，处理后替换了被装饰的对象。但是它们的语法和最终作用真的很像。</p>
+</blockquote>
+<p>这种做法的特征是，在不改变原代码内容和逻辑的基础上，进行一些修饰和包装（就像给解释器注解这段代码的执行方式一样），使得解释执行（或者编译）这段代码时的方式有些许改变。</p>
+<p>你没看错，“注解“ 这个东西本身，不会对原先的代码的逻辑有任何影响（这段代码编译出的字节码不会变），只是做个标记，告诉即将要读取这个注解的对象（可能是编译器、加载器，或者是程序中的其他代码），用约定好的方式来执行这段代码（比如执行之前、执行之后插入了一些其他流程）。</p>
+<h2 id="51-注解的使用和分类">5.1 注解的使用和分类</h2>
+<p>你也许会在一些代码中见到这样的书写方式：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Resource</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"hello"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> Hello</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Inject</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> n;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">PostConstruct</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> hello</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Param</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String </span><span style="color:#702C00;--shiki-dark:#FFB757">name</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        System.out.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">println</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toString</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        return</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "Hello"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><code>@Resource("Hello")</code> 是有参数的注解，<code>@PostConstruct / @Override</code> 是无参数的注解；</p>
+<p><code>@Resource("Hello")</code> 在这个例子中是修饰类的注解，<code>@PostConstruct / @Override</code> 在这个例子中是修饰方法的注解，<code>@Param</code> 在这个例子中是修饰形参的注解。</p>
+<p>注解的使用语法就这些，无非是无参数的 <code>@&#x3C;AnnotationName></code>，或者有参数的 <code>@&#x3C;AnnotationName>(...)</code>，加在它们所指定的对象头部位置。</p>
+<p>要掌握好注解的使用方法，就先把它们按使用特征分类。一般来说，注解是按处理阶段进行分类：</p>
+<ul>
+<li>
+<p>写给编译器看的注解（称为 <strong>编译时注解，Compile-time Annotation</strong>）。</p>
+<p>这类注解不会被编译进入 <code>.class</code> 字节码文件，它们在编译后就被编译器扔掉了；举例：</p>
+<ul>
+<li><code>@Override</code>：让编译器检查该方法是否正确地实现了覆写（C++ <code>override</code> 关键字有同样的功能）；</li>
+<li><code>@SuppressWarnings</code>：告诉编译器忽略此处代码产生的警告。</li>
+</ul>
+</li>
+<li>
+<p>写给 <code>classLoader</code> 或者其他加载时 ~ 运行时的工具看的注解（称为 <strong>加载时注解，Load-time Annotation</strong>）。</p>
+<p>这类注解会被编译进入 <code>.class</code> 文件，但加载结束后并不会存在于内存中。这类注解只被一些底层库使用，一般我们不必自己处理。</p>
+<p>比如有些工具会在加载 class 的时候，对 class 做动态修改，实现一些特殊的功能。</p>
+</li>
+<li>
+<p>写给运行时某一部分代码看的注解（称为 <strong>运行时注解，Run-time Annotation</strong>）。</p>
+<p>就算是运行时注解，JVM 也并不会通过注解主动进行一些操作。只有部分代码通过 <strong>反射</strong> 读取指定的注解，进行业务逻辑的执行。</p>
+<p>这也是最常用的注解形式，在许多框架中都会出现。</p>
+</li>
+</ul>
+<h2 id="52-自定义注解">5.2 自定义注解</h2>
+<p>有些情况下（比如使用框架），你可能会用很多预先定义的注解，但是你很好奇这些注解是怎么运作的，于是你就要了解，一个注解是如何定义、如何生效（进行处理）的。</p>
+<p>搞清楚一个东西的最好方法就是从头开始做一遍，于是你准备动手搓一个自定义的注解出来。</p>
+<h3 id="521-注解的定义-和-实质">5.2.1 注解的定义 和 实质</h3>
+<p>Java 规定，注解使用 <code>@interface</code> 关键字定义注解。最基本的语法如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">interface</span><span style="color:#A0111F;--shiki-dark:#FF9492"> MyFirstAnnotation</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 强烈建议为注解的每个数据域都设置一个默认值 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> intData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "info"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* 建议最常用的数据域名称设置为 value */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">value</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>注解的定义和 Java 的记录类型一样简洁，只需要声明要传给注解的参数即可（这些参数直接以访问器的形式定义，如上），不需要定义任何处理逻辑！</p>
+<p>因为注解的处理交由某些特定的代码完成（下一节介绍），注解的定义本身 <strong>就仅仅是一个 “注解”，或者说等待处理的标识而已</strong>。</p>
+<p>此外，还需要搞清楚一件事：注解的实质就是一个 Java 类型。所有的注解都继承于接口 <code>java.lang.annotation.Annotation</code>；因此，上面的定义方法只不过也是一种语法糖罢了。</p>
+<p>但是，只有这个定义还不够描述这个注解，比如，<strong>这个注解是前面分类中的什么类型？应该在什么阶段、被谁处理（生命周期）？允许修饰谁？</strong></p>
+<p>这些信息 <strong>可以交给描述注解的注解，也就是元注解（meta-annotation），来完成</strong>。</p>
+<p>Java 标准库中定义了一大批实用的元注解，所以一般不需要我们自己定义元注解，只要知道怎么使用元注解来定义注解就可以了。常用的元注解如下：</p>
+<ul>
+<li>
+<p><code>@Target(&#x3C;ElementType/ElementTypes[]>)</code> 元注解：<strong>解释当前注解所能修饰的对象类型</strong>。</p>
+<blockquote>
+<p>参数取值：<code>ElementType.TYPE</code>（允许修饰类、接口），<code>ElementType.FIELD</code>（允许修饰属性），<code>ElementType.METHOD</code>（允许修饰方法），<code>ElementType.CONSTRUCTOR</code>（允许修饰构造函数），<code>ElementType.PARAMETER</code>（允许修饰方法的形式参数）；</p>
+</blockquote>
+</li>
+<li>
+<p><code>@Retention([RetentionPolicy])</code> 元注解：<strong>解释当前注解的声明周期（指定注解类型）</strong>。</p>
+<blockquote>
+<p>可选参数取值：<code>RetentionPolicy.SOURCE</code> 编译时注解、<code>RetentionPolicy.CLASS</code> 加载时注解（默认）、<code>RetentionPolicy.RUNTIME</code> 运行时注解；</p>
+</blockquote>
+</li>
+<li>
+<p><code>@Repeatable(&#x3C;Annotation Class Instance>)</code> 元注解：<strong>解释当前注解是否可以重复注解同一对象</strong>。</p>
+<blockquote>
+<p>要用的话，直接在注解的定义头部加上 <code>@Repeatable(&#x3C;AnnotationName>.class)</code>；</p>
+<p>这里需要反射方法传入自定义注解类对应的 <code>Class</code> 对象。</p>
+</blockquote>
+</li>
+<li>
+<p><code>@Inherited</code> 元注解：<strong>解释当前注解是否可继承</strong>。当且仅当 <code>@Target</code> 参数为 <code>ElementType.TYPE</code> 时有效。</p>
+<blockquote>
+<p>这个元注解的意思是，当前注解能不能随着继承交给子类。</p>
+</blockquote>
+</li>
+</ul>
+<p>使用示例：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 这个注解只能修饰方法 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Target</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ElementType.METHOD)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">interface</span><span style="color:#A0111F;--shiki-dark:#FF9492"> MyFirstAnnotation</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> intData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "info"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 这个注解既能修饰方法，又能修饰属性 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Target</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">({</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ElementType.METHOD,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ElementType.FIELD</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">})</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">interface</span><span style="color:#A0111F;--shiki-dark:#FF9492"> MyFirstAnnotation2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> intData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "info"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 可以注解方法和构造函数的 运行时注解 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Retention</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RetentionPolicy.RUNTIME)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Target</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">({</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ElementType.METHOD,</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ElementType.CONSTRUCTOR</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">})</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">interface</span><span style="color:#A0111F;--shiki-dark:#FF9492"> MyFirstAnnotation1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> intData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "info"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    String </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stringData2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">default</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ""</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<h3 id="522-运行时注解的处理">5.2.2 运行时注解的处理</h3>
+<p>由于其他两类注解一般用不到（编译时注解由编译器使用，因此我们一般只使用，不编写；加载时注解主要由底层工具库使用，涉及到class的加载，一般我们很少用到），因此此处仅叙述运行时注解的处理。</p>
+<p>从现在开始，下文中的所有 “注解” 都指代 “运行时注解”。</p>
+<p>我们知道，注解本身只是个注解，如果你不做任何处理，那么它将对原本的代码毫无影响，就像注释一样。</p>
+<p>我们还知道，注解只是一个 Java 类而已，但是这个类只存放一些参数，不与外界代码有任何关联。</p>
+<p>所以处理注解的方法一目了然：使用上一章介绍的反射机制，不仅能找到所有规定类型的注解，还能让注解发挥指定的效果。</p>
+<p>上一章中，我们只介绍了关于类型、接口的反射 API，这里我们补充一下针对注解的反射 API：</p>
+<ul>
+<li>
+<p>判断 <code>Class</code> 对象本身是否描述的是注解：<code>public boolean isAnnotation();</code>；</p>
+</li>
+<li>
+<p>判断注解是否存在于指定对象上：<code>isAnnotationPresent(&#x3C;Class Object of Annotation>)</code>；</p>
+<blockquote>
+<p>这个方法在 <code>Class / Field / Method / Constructor</code> 类型中都有。</p>
+</blockquote>
+</li>
+<li>
+<p>从指定对象上获取注解对象：<code>getAnnotation(&#x3C;Class Object of Annotation>)</code>；</p>
+<blockquote>
+<p>这个方法在 <code>Class / Field / Method / Constructor</code> 类型中都有。</p>
+<p>注意：可能会返回 <code>null</code>，所以使用前请用 <code>isAnnotationPresent</code> 检查！</p>
+</blockquote>
+</li>
+<li>
+<p>从方法 / 构造函数中获得参数注解对象：<code>getParameterAnnotations() -> Annotation[][]</code>；</p>
+<blockquote>
+<p>只有在 <code>Method / Constructor</code> 中存在。</p>
+</blockquote>
+</li>
+</ul>
+<p>再回想一下，注解是个类型，里面装的全是传入参数，并且直接提供各个传入参数的访问器方法。</p>
+<p>有了以上的知识，就能写一个自定义的注解了。</p>
+<h3 id="523-实战自定义一个运行时注解">5.2.3 实战：自定义一个运行时注解</h3>
+<p>考虑一个需求，我想定义一个修饰属性的运行时注解，如果这个参数是整数，就限制这个参数的范围为注解参数给定的范围；如果这个参数是字符串，那么限制的是字符串长度。其中最大、最小值可选。代码如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* File: Range.java */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Retention</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(RetentionPolicy.RUNTIME)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Target</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(ElementType.FIELD)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> @</span><span style="color:#A0111F;--shiki-dark:#FF9492">interface</span><span style="color:#A0111F;--shiki-dark:#FF9492"> Range</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> min</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#A0111F;--shiki-dark:#FF9492"> default</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Integer.MIN_VALUE;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> max</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#A0111F;--shiki-dark:#FF9492"> default</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Integer.MAX_VALUE;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* File: RangeChecker.java */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> RangeChecker</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">T</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> {</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> check</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(T </span><span style="color:#702C00;--shiki-dark:#FFB757">obj</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">throws</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> IllegalArgumentException {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        Class</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">?</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">objCls</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> obj.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getClass</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        for</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (Field</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> f</span><span style="color:#A0111F;--shiki-dark:#FF9492">:</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> objCls.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getFields</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            f.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">setAccessible</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">true</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (f.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">isAnnotationPresent</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Range.class)) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                Range</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> range</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> f.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getAnnotation</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Range.class);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                Object</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> originVal</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                try</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    originVal </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> f.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">get</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(obj);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                } </span><span style="color:#A0111F;--shiki-dark:#FF9492">catch</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (IllegalAccessException </span><span style="color:#702C00;--shiki-dark:#FFB757">err</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">                    /* Controls never reaches here. */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (originVal </span><span style="color:#A0111F;--shiki-dark:#FF9492">instanceof</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> String s) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (s.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">length</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> range.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">min</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">||</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> s.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">length</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> range.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">max</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                        throw</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> IllegalArgumentException</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Invalid field: "</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> f.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                } </span><span style="color:#A0111F;--shiki-dark:#FF9492">else</span><span style="color:#A0111F;--shiki-dark:#FF9492"> if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (originVal </span><span style="color:#A0111F;--shiki-dark:#FF9492">instanceof</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Integer i) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                    if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (i </span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> range.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">min</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">||</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> i </span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> range.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">max</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()) {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">                        throw</span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> IllegalArgumentException</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Invalid field: "</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> f.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getName</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">                }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">            }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>思考一下，<code>RangeChecker</code> 应该什么时候被使用？没错，这取决于你的业务逻辑。注解是 “惰性的”，只有你显式调用注解处理方法，注解的处理才会开始。</p>
+<h1 id="chapter-6-functional-interface">Chapter 6. Functional Interface</h1>
+<h2 id="61-definitions-and-examples">6.1 Definitions and Examples</h2>
+<p>Java 中的一个重要特性：函数式接口。实际上，它的规范定义是：</p>
+<p><strong>任何一个只存在单一抽象方法（SAM）的接口，都称之为函数接口</strong>。</p>
+<p>函数接口提供了和 TypeScript 类似的能力，它让我们可以不那么看重函数签名，仅仅从函数类型（参数、返回值类型）将函数归类。接口如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> Function</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">T</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">R</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">> { </span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* ... */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> }</span></span></code></pre>
+<p>这还可以让我们轻易地将一个函数作为一个参数 / 返回值，实现函数式编程。</p>
+<p>例如，我们可以显式声明使用函数接口：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Function</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Integer</span><span style="color:#702C00;--shiki-dark:#FFB757">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">intToString</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Object</span><span style="color:#A0111F;--shiki-dark:#FF9492">::</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">toString;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Function</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">quote</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> s </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#032563;--shiki-dark:#ADDCFF"> "'"</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> s </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#032563;--shiki-dark:#ADDCFF"> "'"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* compose 是函数接口的接口方法，可以将函数接口组合执行 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Function</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Integer</span><span style="color:#702C00;--shiki-dark:#FFB757">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">quoteIntToString</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> quote.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">compose</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(intToString);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* apply 是函数接口的接口方法，执行这个函数接口的实现 */</span></span>
+<span class="line"><span style="color:#622CBC;--shiki-dark:#DBB7FF">assertEquals</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"'5'"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, quoteIntToString.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">apply</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">5</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 再例如这段业务代码 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Optional</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">EventDto</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> findEventByUuid</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Long uuid) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Optional</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Event</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">event</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> eventRepository.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">findByUuidAndNotDeleted</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(uuid);</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    /* Optional.map 的参数就是一个函数接口，可以更方便、清晰地处理内容的映射关系 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> event.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">map</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Event</span><span style="color:#A0111F;--shiki-dark:#FF9492">::</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">mapToEventDto);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>也可以使用 <code>new</code> 立即定义、实例化一个函数接口：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* Java 中创建一个线程，其中参数类型 Runnable 就是一个函数接口 */</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Thread</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> Runnable</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> run</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        System.out.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">println</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"New thread created"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}).</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">start</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 这种原地重载实例化接口的方法，我们可以称为匿名的接口实现。</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"> * 缺点是接口实现不能复用，优点是代码简洁。</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"> * 这对于其他任何 interface 都是可行的（不是函数接口也行） */</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* P.S. 如果你写了上面的函数接口的匿名实现，在 IDEA 中会提醒你换成匿名函数更简洁 */</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 这样 Java 就越来越像 TypeScript 了（bushi */</span></span></code></pre>
+<p>此外，我们所熟知的 Java Lambda 函数（匿名函数）就是一种函数接口。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> HelloClass</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span></code></pre>
+<p>除了匿名函数，一个类中的静态方法、在同一个类中使用的实例方法都能通过 <code>::</code> 作用域符来**转换**为函数接口，例如：</p>
+<p>在任意一个类方法中使用 <code>Object::toString</code>（实例方法省略传递 <code>self</code>）、使用静态方法 <code>MyClass::aStaticMethod</code> 等等。</p>
+<h2 id="62-primitive-function-specializations">6.2 Primitive Function Specializations</h2>
+<p>对于 Java primitive types（基本类型），我们没法将它们作为 generic type argument（泛型参数），所以这个时候就必须这么定义基本类型的函数接口：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">FunctionalInterface</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> interface</span><span style="color:#702C00;--shiki-dark:#FFB757"> ShortToByteFunction</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    byte</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> applyAsByte</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">short</span><span style="color:#702C00;--shiki-dark:#FFB757"> s</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>然后我们就能操作含有基本类型的函数，作为函数接口了！也可以把它作为参数、返回值，进行便捷的函数式操作。</p>
+<blockquote>
+<p>是不是越看越像 C++ 的函数指针？</p>
+</blockquote>
+<h2 id="63-cosumers--suppliers">6.3 Cosumers &#x26; Suppliers</h2>
+<p>Suppliers 在 Java 中定义为 <strong>不含参数、只有返回值的 函数接口</strong>。它常被用在：</p>
+<ul>
+<li>
+<p>数据计算 / 大型对象创建等需要 Lazy Load 的场景，只是先拿到 supplier，真正需要结果的时候才进行计算，实现过程的解耦；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 举例：提供创建对象的方法 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#A0111F;--shiki-dark:#FF9492"> new</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> ComplicatedClass</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span></code></pre>
+</li>
+<li>
+<p>大型序列的 Lazy Generate 的场景，类似 Python 的生成器/迭代器，只有获取下一个元素时才进行计算，极大节省资源，例如一个 Fibbonacci 生成器：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757">[] </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">fibs</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">};</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">Stream</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Integer</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">fibonacci</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Stream.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">generate</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(() </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> result</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fibs[</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">];</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fib3</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fibs[</span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fibs[</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">];</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    fibs[</span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fibs[</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">];</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    fibs[</span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">] </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> fib3;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> result;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">});</span></span></code></pre>
+</li>
+</ul>
+<p>Consumers 则与 Suppliers 相反，定义为 <strong>没有返回值、只含参数的 函数接口</strong>。它的应用场景比 Suppliers 更少，通常它隐含着 “side effect” 的含义。</p>
+<p>我们也可以在日志逻辑中见到它：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">names.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">forEach</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> log.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">debug</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"Hello, "</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name));</span></span></code></pre>
+<h2 id="64-predicates--operators">6.4 Predicates &#x26; Operators</h2>
+<p>在数学上有对应概念的函数接口分别是谓词断言函数 和 操作符。</p>
+<p>谓词断言函数（predicates），可以定义为 参数是一个或多个值、返回值为 boolean 类型的函数接口。在数学上对应的概念：谓词。</p>
+<p>我们常常在 <code>filter</code>、<code>find</code> 这样的接口中见到，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">List</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">String</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">namesWithA</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> names.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stream</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">filter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(name </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> name.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">startsWith</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"A"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">/* predicates */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">collect</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Collectors.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toList</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span></code></pre>
+<p>操作符（operators），可以定义为 参数（一个或多个）和返回值类型相同的函数接口。</p>
+<p>我们经常在使用 Collection API 时能见到，例如：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">List</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Integer</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">values</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Arrays.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">asList</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">5</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">8</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">9</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">12</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> sum</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> values.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stream</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">  .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">reduce</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, (i1, i2) </span><span style="color:#A0111F;--shiki-dark:#FF9492">-></span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> i1 </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> i2);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">/* 或者 */</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> List</span><span style="color:#A0111F;--shiki-dark:#FF9492">&#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">UserDto</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> findUserByUsername</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(String username) {</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    List</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">User</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">res</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> userRepository.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">findUserByUsername</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(username);</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    return</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> res.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">stream</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">()</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">map</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(UserService</span><span style="color:#A0111F;--shiki-dark:#FF9492">::</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">mapToUserDto)</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        .</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">collect</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(Collectors.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">toList</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">());</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z1QrLSu" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-b3aa6a11-bf9d-445c-83c1-2bdf4af65885&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

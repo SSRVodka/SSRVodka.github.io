@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="Linux 容器的资源限制、文件系统、命名空间与安全隔离实践"><meta property="article:published_time" content="2025-04-11T00:00:00.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/base/cloud-operating-systems/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Cloud Operating Systems · SSRVodka's Blog"><meta property="og:description" content="Linux 容器的资源限制、文件系统、命名空间与安全隔离实践"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/base/cloud-operating-systems/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Cloud Operating Systems","headline":"Cloud Operating Systems","description":"Linux 容器的资源限制、文件系统、命名空间与安全隔离实践","url":"https://blog.sjtuxhw.top/knowledge/base/cloud-operating-systems/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2025-04-11T00:00:00.000Z"}</script><title>Cloud Operating Systems · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2025-04-11T00:00:00.000Z">Apr 11, 2025</time></div><h1>Cloud Operating Systems</h1><p class="page-intro">Linux 容器的资源限制、文件系统、命名空间与安全隔离实践</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Linux/">Linux</a></li><li><a href="/tags/OS/">OS</a></li><li><a href="/tags/Container/">Container</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Fundamentals/CloudOS</p><ol><li><a href="/knowledge/base/cloud-operating-systems/" aria-current="page">Cloud Operating Systems</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-base">Fundamentals</a> / <a href="/knowledge/#category-base%2FCloudOS">CloudOS</a> / Cloud Operating Systems</nav><div class="prose"><h1 id="云操作系统实践">云操作系统实践</h1>
+<p>[TOC]</p>
+<h1 id="chapter-0-基本概念">Chapter 0. 基本概念</h1>
+<ul>
+<li>
+<p>云计算的定义（宽泛）：将计算资源通过互联网提供，而不是使用本地服务器、个人设备来处理应用；</p>
+</li>
+<li>
+<p>常见云计算暴露的形式：计算（虚拟机，和容器的区别是后者对 server 无感）、存储、网络；</p>
+<ul>
+<li>
+<p>FaaS（Function as a Service）：虚拟机资源 + 运行环境 + 软件层 + 部分应用层（例如 Java 虚拟机、Node JS 运行时）；即用户只需要提交 serverless 函数代码即可直接将服务以函数的形式部署在云端，开销极低、扩缩容能力极强；</p>
+</li>
+<li>
+<p>SaaS（Software as a Service）：虚拟机资源 + 运行环境 + 软件层；即云端已经将操作系统到运行环境到软件的客户端都已经搭建好了，使用方不需要安装任何环境或软件，只需要访问客户端就能直接使用；</p>
+</li>
+<li>
+<p>PaaS（Platform as a Service）：虚拟机资源 + 运行环境。利用云端搭建好操作系统或软件层面的如数据库、中间件等供用户使用，使得用户无需关注底层的基础设施和运行环境，只需要利用这些环境运行自己的应用和数据；</p>
+<blockquote>
+<p>PaaS 中比较常见的例子是 Jupyter Notebook；</p>
+</blockquote>
+</li>
+<li>
+<p>IaaS（Infrastructure as a Service）虚拟机/云服务器资源；</p>
+</li>
+<li>
+<p>dSaaS（data Storage as a Service）：云盘网盘；</p>
+</li>
+</ul>
+</li>
+<li>
+<p>云计算的特点：</p>
+<ul>
+<li>灵活定价（长期 / 短期租用）；</li>
+<li>弹性扩容；</li>
+<li>快速供给（就像 serverless）；</li>
+<li>高级虚拟化；</li>
+</ul>
+</li>
+</ul>
+<h2 id="00-revisit-docker--container">0.0 Revisit: Docker &#x26; Container</h2>
+<h3 id="001-虚拟机的优势和劣势">0.0.1 虚拟机的优势和劣势</h3>
+<ul>
+<li>优势：
+<ul>
+<li>相比物理机方案，更好的资源利用率；</li>
+<li>辅助应用程序开发；</li>
+<li>简化服务器管理；</li>
+<li>强隔离，结合硬件扩展能够实现较好的性能；</li>
+</ul>
+</li>
+<li>劣势：内存占用等资源开销；启动时间慢（虚拟机在越来越轻的云应用中越来越重）；</li>
+</ul>
+<h3 id="002-什么是容器用户视角">0.0.2 什么是容器？（用户视角）</h3>
+<ul>
+<li>“Build , Ship, and Run”；</li>
+<li>应用的“打包机制” （Packaging）；</li>
+<li>没有虚拟化开销的 VM 隔离环境：和 Host 机器非常像，应用直接运行在宿主机上；</li>
+<li>容器配置、构建、共享、部署都很方便；</li>
+</ul>
+<h3 id="003-什么是容器系统视角">0.0.3 什么是容器？（系统视角）</h3>
+<ul>
+<li><strong>容器就是一组系统的进程，是直接运行在同一个宿主机内核上方的</strong>；</li>
+<li>容器通过利用大量的操作系统内核特性，来实现资源隔离等目的：
+<ul>
+<li>Linux CGroup（0.1 节）；</li>
+<li>Linux Namespace（0.3 节）；</li>
+</ul>
+</li>
+</ul>
+<h3 id="004-容器的好处">0.0.4 容器的好处</h3>
+<ol>
+<li>快速的启动时间。由于不用加载一个完整的 kernel，因此启动阶段加载的组件 size 会小很多，这能够大大提高容器的启动速度；</li>
+<li>达到接近 native 的性能。由于容器内的进程依然直接运行于 host kernel 之上，因此其性能几乎等同于 Native；</li>
+<li>很低的内存开销。不用加载 guest kernel 使得容器方案能够节省大量内存空间，从而单个物理机上能够运行更多容器，获得比虚拟机更高的密度。这三个指标都是云厂商十分看重的；</li>
+</ol>
+<h3 id="005-docker-和-传统虚拟化技术的比较">0.0.5 Docker 和 传统虚拟化技术的比较</h3>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASogAAwAPt1cpkyopSOiMAgBEBuJZQCw7CHUgmXpbbYAAAD+3r1MEuu2fpmjFMF2LZ0jOJ82q2GKstBeAAA=" alt="" width="692" height="261" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f54bb22fcd1e3a35dc3acfcd54b604d3a63cf22c4dd4c3c38a967558298dc863.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASogAAwAPt1cpkyopSOiMAgBEBuJZQCw7CHUgmXpbbYAAAD+3r1MEuu2fpmjFMF2LZ0jOJ82q2GKstBeAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:692/261"><noscript><img src="https://cdn.sjtuxhw.top/images/f54bb22fcd1e3a35dc3acfcd54b604d3a63cf22c4dd4c3c38a967558298dc863.webp" alt="" width="692" height="261" loading="lazy"></noscript>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASogAAkAPt1apkyopSOiMAgBEBuJYwCdACHYQt/fAAD+1B5wDwK+fQeWBQwnh31V0puBFdKvF0jEbEAA" alt="" width="689" height="195" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/e1b7b9dcedb1a4dd92aff7168dc44d4e5207e0958f3fe0d0e926d4491d6bbc62.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASogAAkAPt1apkyopSOiMAgBEBuJYwCdACHYQt/fAAD+1B5wDwK+fQeWBQwnh31V0puBFdKvF0jEbEAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:689/195"><noscript><img src="https://cdn.sjtuxhw.top/images/e1b7b9dcedb1a4dd92aff7168dc44d4e5207e0958f3fe0d0e926d4491d6bbc62.webp" alt="" width="689" height="195" loading="lazy"></noscript>
+<p>如上图所示，传统虚拟化技术构建出的 <code>Hypervisor</code> 需要<strong>虚拟出一套硬件</strong>，并在其上运行一个完整的操作系统（<code>Guest OS</code>），再在该系统上运行所需进程；</p>
+<p>而 Docker 容器中的应用进程借助 <code>Docker Engine</code> 直接运行于宿主内核，无需硬件虚拟；</p>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <th>特性</th>
+        <th>容器</th>
+        <th>虚拟机</th>
+    </tr>
+    <tr>
+        <td>启动</td>
+        <td>秒级</td>
+        <td>分钟级</td>
+    </tr>
+    <tr>
+        <td>硬盘使用</td>
+        <td>一般为 MB</td>
+        <td>一般为 GB</td>
+    </tr>
+    <tr>
+        <td>性能</td>
+        <td>接近原生</td>
+        <td>弱于</td>
+    </tr>
+    <tr>
+        <td>系统支持量</td>
+        <td>单机支持上千个容器</td>
+        <td>一般几十个</td>
+    </tr>
+    <tr>
+        <td>迁移和部署</td>
+        <td>容易</td>
+        <td>困难</td>
+    </tr>
+    <tr>
+        <td>维护和扩展</td>
+        <td>高质量官方镜像</td>
+        <td>极其困难</td>
+    </tr>
+</tbody></table></div>
+<h3 id="006-docker-3-大概念镜像容器仓库">0.0.6 Docker 3 大概念：镜像、容器、仓库</h3>
+<h4 id="镜像">镜像</h4>
+<ul>
+<li>
+<p>操作系统分为 <strong>内核</strong> 和 <strong>用户空间</strong>。对于 <code>Linux</code> 而言，内核启动后，会挂载 <code>root</code> 文件系统为其提供用户空间支持；</p>
+</li>
+<li>
+<p>而 <strong>Docker 镜像</strong>（<code>Image</code>），就相当于是一个 <code>root</code> 文件系统（实际上就是一个特殊的文件系统）；除了<strong>提供</strong>容器运行时所需的<strong>程序、库、资源、配置</strong>等文件外，还包含了一些为运行时准备的一些配置参数（如<strong>匿名卷、环境变量、用户</strong>等）；</p>
+</li>
+<li>
+<p>Docker 镜像 <strong>不包含</strong> 任何动态数据，其内容在构建之后也不会被改变；</p>
+</li>
+<li>
+<p>Docker 镜像采用 <strong><a href="https://en.wikipedia.org/wiki/Union_mount">Union FS</a></strong> 技术（例子就是 OverlayFS，分层存储的细节请参见 0.2 节），设计为 <strong>分层存储</strong> 的架构——并非像 <code>*.iso</code> 一样打包成一个文件，<strong>而是一组、多层文件系统联合而成</strong>；</p>
+<ol>
+<li>
+<p>镜像的<strong>构建</strong>时，会一层层构建；前一层是后一层的基础；</p>
+</li>
+<li>
+<p>每一层构建完就不再改变，<strong>后一层的任何更改只发生在自己这层</strong>；</p>
+<blockquote>
+<p>比如，删除前一层文件的操作，实际不是真的删除前一层的文件，而是仅在当前层标记为该文件已删除（最终容器运行时，也不会看到）；</p>
+</blockquote>
+</li>
+<li>
+<p>优点：<strong>分层存储的特征还使得镜像的复用、定制变的更为容易</strong>；</p>
+</li>
+</ol>
+</li>
+<li>
+<p>镜像的构建方法参见 docker 学习笔记；</p>
+</li>
+</ul>
+<h4 id="容器">容器</h4>
+<ul>
+<li>
+<p>Docker 镜像（<code>Image</code>）和容器（<code>Container</code>）的关系，可以看成面向对象程序设计中的 <strong>类</strong> 和 <strong>实例</strong>；</p>
+<blockquote>
+<p>镜像是<strong>静态</strong>的定义，容器是镜像<strong>运行时的</strong>实体；</p>
+</blockquote>
+</li>
+<li>
+<p>容器的实质是<strong>进程</strong>（process），但和运行在 <code>Host OS</code> 上的普通进程不一样，有着<strong>独立的命名空间（<code>Linux namespace</code>），包含独立的 <code>root</code> 文件系统、网络配置、进程空间、用户 ID 空间</strong>；</p>
+<blockquote>
+<p>体现<strong>隔离</strong>特性，有利于保证宿主系统的安全性；</p>
+</blockquote>
+</li>
+<li>
+<p>容器 和 镜像一样，使用<strong>分层存储</strong>——以镜像为<strong>基础层</strong>，在其上创建一个当前容器的存储层，称这个为容器<strong>运行时访问</strong>而准备的存储层为 <strong>容器存储层</strong>；</p>
+<blockquote>
+<p>容器存储层的生存周期和容器一样，容器消亡时，容器存储层也随之消亡。因此，任何保存于容器存储层的信息都会随容器删除而丢失；</p>
+</blockquote>
+<p><strong>tips 1.</strong> <span id="user-content-needVolume">按 Docker 规范，容器不应该向其存储层内写入任何数据，容器存储层要保持<strong>无状态化</strong>；</span></p>
+<blockquote>
+<p>注：Instead，应该使用 <strong>数据卷（Volume，类似 <code>Linux</code> 中的 <code>mount</code> 挂载目录）</strong>、或者 <strong>绑定宿主目录</strong>，在这些位置的读写会跳过容器存储层，直接对宿主（或网络存储）发生读写，其性能和稳定性更高；</p>
+<p>相反，当我们运行一个容器的时候（<strong>如果不使用卷的话</strong>），我们做的任何文件修改都会被记录于容器存储层里，<strong>导致多个无关文件被修改，不利于迁移、维护</strong>；</p>
+</blockquote>
+<p><strong>tips 2.</strong> 数据卷的生存周期独立于容器，容器消亡，数据卷不会消亡，因此在容器被删除或重启后，在数据卷中的数据不会丢失；</p>
+</li>
+</ul>
+<h4 id="仓库">仓库</h4>
+<ul>
+<li>
+<p>Docker 社区提供集中的<strong>存储、分发镜像</strong>的服务，称为**<code>Docker Registry</code> 公开服务**，最常用的是 <code>Docker Hub</code>（可以理解成类似 <code>Github</code>、<code>Gitee</code> 一样）：提供 <strong>公共仓库（public repository）</strong> 服务，允许用户免费上传、下载公开的镜像；</p>
+<blockquote>
+<p>因此，<strong>Registry 和 Repository 是两个完全不同的概念</strong>；前者指注册的、提供这些服务的服务器，后者指可以被认为是一个具体的项目或目录；</p>
+<p>例如，对于仓库地址 <code>docker.io/ubuntu</code> 来说，<code>docker.io</code> 是注册服务器地址，<code>ubuntu</code> 是仓库名；</p>
+</blockquote>
+</li>
+<li>
+<p>用户也还可以借助 ① Docker 开发团队的开源 Docker Registry 镜像；或 ② 第三方软件（如 Harbor 和 Sonatype Nexus），来实现<strong>本地搭建私有 Docker Registry</strong>；</p>
+</li>
+</ul>
+<h2 id="01-cgroup">0.1 CGroup</h2>
+<h3 id="011-什么是-control-group">0.1.1 什么是 control group？</h3>
+<p>控制组是 Linux Kernel 的核心特性，允许用户以层级（hierarchically）的方式为系统上的进程分配资源（例如 CPU 时间、系统内存、网络带宽等，或者这些资源限制的组合）。</p>
+<p>系统管理员可以通过 control group 对系统资源施加更细粒度控制。与此同时我们可以根据这些限制在用户 / 应用间智能分配硬件资源，从而提升整体效率。</p>
+<blockquote>
+<p>The <em>control groups</em>, abbreviated as <em>cgroups</em>, are a Linux kernel feature that allows you to allocate resources — such as CPU time, system memory, network bandwidth, or  combinations of these resources — among hierarchically ordered groups of processes running on a system. By using cgroups, system administrators  gain fine-grained control over allocating, prioritizing, denying,  managing, and monitoring system resources. Hardware resources can be smartly divided up among applications and users, increasing overall efficiency.</p>
+</blockquote>
+<p>cgroup 和 <code>namespace</code> 类似，也是将进程进行分组，但它的目的和 <code>namespace</code> 不一样，<code>namespace</code> 是为了隔离进程组之间的资源，而 cgroup 是为了<strong>对一组进程进行统一的资源监控和限制</strong>。</p>
+<blockquote>
+<p>备注：</p>
+<p>cgroup 分 v1 和 v2 两个版本，v1 实现较早，功能比较多，但是由于它里面的功能都是零零散散的实现的，所以规划的不是很好，导致了一些使用和维护上的不便，v2  的出现就是为了解决 v1 中这方面的问题，在最新的 4.5 内核中，cgroup v2  声称已经可以用于生产环境了，但它所支持的功能还很有限，随着 v2 一起引入内核的还有 cgroup namespace。v1 和 v2  可以混合使用，但是这样会更复杂，所以一般没人会这样。</p>
+</blockquote>
+<h3 id="012-它的主要作用">0.1.2 它的主要作用？</h3>
+<ol>
+<li><strong>资源限制</strong>
+<ul>
+<li>限制进程组使用的资源量（如 CPU、内存、磁盘 I/O、网络带宽）。</li>
+<li>例如：限制某个容器最多使用 2 个 CPU 核心和 1GB 内存。</li>
+</ul>
+</li>
+<li><strong>优先级分配</strong>
+<ul>
+<li>分配资源的优先级，确保关键进程获得更多资源。</li>
+<li>例如：数据库进程的 CPU 使用优先级高于日志处理进程。</li>
+</ul>
+</li>
+<li><strong>资源统计</strong>
+<ul>
+<li>统计进程组的资源使用情况（如 CPU 时间、内存占用）。</li>
+<li>常用于计费或监控场景。</li>
+</ul>
+</li>
+<li><strong>进程控制</strong>
+<ul>
+<li>冻结、重启或迁移一组进程（如容器热迁移）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="013-cgroup-的组成">0.1.3 CGroup 的组成</h3>
+<ol>
+<li>cpu 子系统，主要限制进程的 cpu 使用率；</li>
+<li>cpuacct 子系统，可以统计 cgroups 中的进程的 cpu 使用报告；</li>
+<li>cpuset 子系统，可以为 cgroups 中的进程分配单独的 cpu 节点或者内存节点；</li>
+<li>memory 子系统，可以限制进程的 memory 使用量；</li>
+<li>blkio 子系统，可以限制进程的块设备 io；</li>
+<li>devices 子系统，可以控制进程能够访问某些设备；</li>
+<li>net_cls 子系统，可以标记 cgroups 中进程的网络数据包，然后可以使用 tc 模块（traffic control）对数据包进行控制；</li>
+<li>freezer 子系统，可以挂起或者恢复 cgroups 中的进程；</li>
+<li>ns 子系统，可以使不同 cgroups 下面的进程使用不同的 namespace；</li>
+<li>……</li>
+</ol>
+<p>这里面每一个子系统**都需要与内核的其他模块配合来完成资源的控制**，比如对 CPU 资源的限制是通过进程调度模块根据 CPU 子系统的配置来完成的；对内存资源的限制则是内存模块根据 memory 子系统的配置来完成的，而对网络数据包的控制则需要 Traffic Control 子系统来配合完成。</p>
+<h3 id="014-如何通俗理解其抽象">0.1.4 如何通俗理解其抽象？</h3>
+<p>我们在认识进程时知道，Linux 进程以进程树的结构呈现。而 CGroup 会将所有进程组成一棵棵 “进程树”（以方便资源管理），不过这个树的每个结点都是一个进程组（集合）。这个树就是 “hierarchy”。</p>
+<p>每棵树会和一个或多个 subsystem 关联，比如用于内存管理的 <code>memory</code> 子系统，用于 CPU 时间分配的 <code>cpu</code> 子系统等。<strong>每个子系统都负责管理系统的某个特定资源</strong>。</p>
+<p>但是一个 subsystem 只能和一棵树绑定。这很好理解：因为不同的 hierarchy（树）只是相同进程的不同视角，如果一个 subsystem 和不同 hierarchy 绑定，则会出现一个进程有两个同类型限制（例如一个进程可能两次限制 CPU，但标准不同）。内核无法确定应该应用哪个 hierarchy 的资源限制规则，导致行为不一致或冲突。</p>
+<blockquote>
+<p>还有理由例如为了<strong>简化资源管理模型</strong>、减小 kernel 出现竟态条件和性能问题的可能性。</p>
+</blockquote>
+<p>总之，对应的术语如下：</p>
+<ul>
+<li>任务 (task): 在 cgroup 中，任务就是一个进程；</li>
+<li>控制组 (control group): cgroup 的资源控制是以控制组的方式实现，控制组指明了资源的配额限制。进程可以加入到某个控制组，也可以迁移到另一个控制组；</li>
+<li>层级 (hierarchy): 控制组有层级关系，类似树的结构，子节点的控制组继承父控制组的属性（资源配额、限制等）；</li>
+<li>子系统 (subsystem): 一个子系统其实就是一种资源的控制器，比如 memory 子系统可以控制进程内存的使用。子系统需要加入到某个层级，然后该层级的所有控制组，均受到这个子系统的控制。</li>
+</ul>
+<p>例如：</p>
+<img src="data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACQBACdASogABIAPt1cpUyopSOlsAgBEBuJQBXDhDvmYwf4o/iMOrFAdE1zfAAA/uCzGHWyb0Fhij1ZUZooox9kOjAIPR7tKozCOD8iOoPVrj0g6PmnFukAAAA=" alt="" width="1861" height="1036" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/065dcccaacc71dc2f6ba8ad67fa86251a30c9fc7176f30e7cc3ebfb1e7ad3720.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACQBACdASogABIAPt1cpUyopSOlsAgBEBuJQBXDhDvmYwf4o/iMOrFAdE1zfAAA/uCzGHWyb0Fhij1ZUZooox9kOjAIPR7tKozCOD8iOoPVrj0g6PmnFukAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1861/1036"><noscript><img src="https://cdn.sjtuxhw.top/images/065dcccaacc71dc2f6ba8ad67fa86251a30c9fc7176f30e7cc3ebfb1e7ad3720.webp" alt="" width="1861" height="1036" loading="lazy"></noscript>
+<p>上图表示两个 cgroups 层级结构，每一个层级结构中是一颗树形结构，树的每一个节点是一个 cgroup 结构体（比如 <code>cpu_cgrp</code>, <code>memory_cgrp</code>)。第一个 cgroups 层级结构 attach 了 CPU 子系统和 cpuacct 子系统， 当前 cgroups  层级结构中的 cgroup 结构体就可以对 CPU 的资源进行限制，并且对进程的 CPU 使用情况进行统计。 第二个 cgroups 层级结构  attach 了 memory 子系统，当前 cgroups 层级结构中的 cgroup 结构体就可以对 memory 的资源进行限制。</p>
+<blockquote>
+<p>即， cgroups 子系统需要 attach 到 cgroups 层级结构中来对进程进行资源控制！</p>
+</blockquote>
+<p>在每一个 cgroups 层级结构中，每一个节点（cgroup 结构体）可以设置对资源不同的限制权重。比如上图中 cgrp1 组中的进程可以使用60%的 cpu 时间片，而 cgrp2 组中的进程可以使用20%的 cpu 时间片。</p>
+<h3 id="015-再深一点实现层面">0.1.5 再深一点？实现层面</h3>
+<p>查看 Linux 源码可知，每个进程都有一个 <code>css_set</code> 这个结构体：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> css_set { </span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	atomic_t</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> refcount;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> hlist_node hlist; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head tasks; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head cg_links; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup_subsys_state </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#702C00;--shiki-dark:#FFB757">subsys</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[CGROUP_SUBSYS_COUNT]; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> rcu_head rcu_head; </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">};</span></span></code></pre>
+<blockquote>
+<p>从这里能看到，一个进程（task）可以属于不同 hierarchy，主要原因就是它可以被多个 subsystem 所限制，如果它的两个 subsystem 不在一个 hierarchy 中不就满足这个条件了？</p>
+</blockquote>
+<p>它描述了与当前进程相关的 cgroups 信息，相当于 hierarchy 树中的一个结点（因此可知 <code>css_set</code> 可以对应多个进程），其中 <code>subsys</code> 指针就是当前这个 hierarchy 所绑定的 subsystem 的信息（例如限制了 CPU？内存？还是哪个子系统）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup_subsys_state {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">cgroup;</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	// 这个 subsystem 所绑定的 cgroup</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	atomic_t</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> refcnt;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	unsigned</span><span style="color:#A0111F;--shiki-dark:#FF9492"> long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> flags;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> css_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">id;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">};</span></span></code></pre>
+<p>再看 <code>cgroup</code> 结构体：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	unsigned</span><span style="color:#A0111F;--shiki-dark:#FF9492"> long</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> flags; </span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	atomic_t</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> count; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head sibling; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head children; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">parent; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> dentry </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">dentry; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup_subsys_state </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#702C00;--shiki-dark:#FFB757">subsys</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">[CGROUP_SUBSYS_COUNT]; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroupfs_root </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">root;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cgroup </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">top_cgroup; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head css_sets; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head release_list; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head pidlists;</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> mutex pidlist_mutex; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> rcu_head rcu_head; </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	struct</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> list_head event_list; </span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	spinlock_t</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> event_list_lock; </span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">};</span></span></code></pre>
+<p>这时候我们发现，<code>sibling</code>、<code>children</code> 和 <code>parent</code> 三个嵌入的 <code>list_head</code> 将统一层级的 cgroup 连接成一棵 cgroup 树；</p>
+<p>并且其中的 <code>subsys</code> 数组也表示一个 cgroup 可以绑定多个 subsystem 限制指标。</p>
+<p>这样，我们在上一节中的例子可以是这样的结构：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASogAAwAPt1cqUyopSQiMAgBEBuJZQABHujHEcXcAAD+/N72mAzo4xL34Gl7XGjjFgPkqdwA" alt="" width="2022" height="786" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/eaaef89e23fecc45939c2b199db6fb933df998569f06a9b3ff7a97a1c09d4b87.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASogAAwAPt1cqUyopSQiMAgBEBuJZQABHujHEcXcAAD+/N72mAzo4xL34Gl7XGjjFgPkqdwA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:2022/786"><noscript><img src="https://cdn.sjtuxhw.top/images/eaaef89e23fecc45939c2b199db6fb933df998569f06a9b3ff7a97a1c09d4b87.webp" alt="" width="2022" height="786" loading="lazy"></noscript>
+<h3 id="016-接口">0.1.6 接口？</h3>
+<p>CGroup 的接口一般通过 Linux Virtual Filesystem 向外暴露，它特殊的文件系统就是 <code>cgroups</code>。我们一般通过对这种文件系统中的特定虚拟文件操作来调用 CGroup 的接口。</p>
+<h3 id="017-cgroup-与-systemd">0.1.7 CGroup 与 Systemd</h3>
+<p>再以 Ubuntu 和 CentOS 为例，它们的服务和进程管理就充分利用了 cgroup 特性。</p>
+<p>为了方便管理进行层级化设计，人们将 cgroup 的灵活性与服务管理的标准化结合，实现一个统一的资源控制框架，这就是 <code>systemd</code>。</p>
+<p>它将 cgroup 的层级树与 systemd 树绑定起来：</p>
+<ul>
+<li>systemd 在启动时会自动创建一组默认的 cgroup 层级（hierarchy，也就是前面说到的 cgroup 树），这个层级我们可以通过 <code>systemctl status</code> 或者 <code>systemd-cgls</code> 看到；</li>
+<li>为了方便利用 cgroup 内核机制管理，systemd 规定了不同的管理单元与 cgroup 节点对应：
+<ul>
+<li><strong>Service 单位</strong>：对应一个 <strong>静态的 cgroup 节点</strong>，通常用于管理由 systemd 直接启动的守护进程或服务（如 <code>nginx.service</code>）；</li>
+<li><strong>Scope 单位</strong>：对应一个 <strong>动态的 cgroup 节点</strong>，用于管理外部创建的进程组（如用户会话或容器进程）；</li>
+<li><strong>Slice 单位</strong>：对应一个 <strong>资源分配的容器节点</strong>，用于定义资源配额（如 CPU、内存），并<strong>作为其他单位（service/scope）的父级</strong>。</li>
+</ul>
+</li>
+<li>这样分类方便的原因：
+<ul>
+<li><strong>Slice</strong>：提供分层次的资源分配模型，避免单一层级下服务间的资源竞争（如系统服务与用户服务隔离）。</li>
+<li><strong>Service</strong>：标准化守护进程的生命周期管理（启动、停止、重启），并绑定资源限制。</li>
+<li><strong>Scope</strong>：灵活管理非 systemd 直接启动的进程组（如临时任务或容器进程）。</li>
+</ul>
+</li>
+</ul>
+<p>整体层级的框架大致长这样（举个例子）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>├─ user.slice            （用户进程的资源容器）</span></span>
+<span class="line"><span>│  ├─ user-1000.slice    （用户 UID 1000 的资源分配）</span></span>
+<span class="line"><span>│  │  ├─ session-1.scope （用户会话进程组）</span></span>
+<span class="line"><span>│  │  └─ app.slice       （用户自定义的资源容器）</span></span>
+<span class="line"><span>├─ system.slice          （系统服务的资源容器）</span></span>
+<span class="line"><span>│  ├─ nginx.service      （Nginx 服务）</span></span>
+<span class="line"><span>│  └─ docker.service     （Docker 服务）</span></span>
+<span class="line"><span>└─ machine.slice         （虚拟机和容器的资源容器）</span></span>
+<span class="line"><span>   └─ lxc-container.scope（LXC 容器进程组）</span></span></code></pre>
+<p>可以看到，systemd 将系统资源划分为 3 个资源容器，<code>user/system/machine</code>，它们默认均分机器上的资源并分配给子 slice/scope/service。</p>
+<ul>
+<li>
+<p>一些 services 是直接由 systemd 管理的单个服务，位于某个 slice 下，其资源由所属 slice 和自身配置共同决定；</p>
+</li>
+<li>
+<p>而管理<strong>外部创建的进程组</strong>（如用户通过终端启动的进程或容器引擎创建的容器进程）的资源的 scope 可以动态绑定到某个 slice 上。</p>
+</li>
+</ul>
+<p>其中 <code>slice</code> 的配置就是通过 cgroup 的 <code>cpu</code>、<code>memory</code> 等子系统，定义资源配额，并且遵循 cgroup 的层级继承的性质（子 slice 的资源总量受父 slice 限制），例如 <code>CPUWeight=100</code>、<code>MemoryMax=2G</code>；</p>
+<p>service 和 scope 则对应着 cgroup 的叶结点，从 process group（一个进程组）的角度上，直接管理进程组并继承所属 slice 的资源限制，例如 <code>CPUQuota=20%</code>、<code>MemoryLimit=512M</code> 等参数限制单个服务的资源。</p>
+<h2 id="02-rootfs--unionfs-overlayfs">0.2 Rootfs &#x26; UnionFS (OverlayFS)</h2>
+<p>根文件系统。你可以在任意发行版 Linux 下的根目录中看到。容器所需的文件系统也是基于 Linux 的根文件系统 Rootfs 的。</p>
+<p>使用 <code>docker inspect</code> 可以检查 Rootfs 具体情况，以及其他容器镜像中的信息。</p>
+<p>如何保证 docker 镜像的分层存储？答案是 OverlayFS，这是一种分层文件系统，相当于在 FS 上实现 Copy-On-Write；</p>
+<img src="data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAABQAgCdASogAAgAAwBSJaQAAudcGQV82uQnJgAA/vcGbUde3H1MOHs+RwAAAA==" alt="" width="754" height="193" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8e8b31edff5064a7093f871dd701b895861d4536763d16059c6de485cf98144b.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAABQAgCdASogAAgAAwBSJaQAAudcGQV82uQnJgAA/vcGbUde3H1MOHs+RwAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:754/193"><noscript><img src="https://cdn.sjtuxhw.top/images/8e8b31edff5064a7093f871dd701b895861d4536763d16059c6de485cf98144b.webp" alt="" width="754" height="193" loading="lazy"></noscript>
+<h2 id="03-linux-namespace">0.3 Linux Namespace</h2>
+<blockquote>
+<p>本节参考文献：<a href="https://www.cncf.io/blog/2019/06/24/demystifying-containers-part-i-kernel-space/">CNCF Official Blog</a>、<a href="https://zhuanlan.zhihu.com/p/661673659">Zhihu</a>；</p>
+</blockquote>
+<p>正如前面说的一样，cgroup 是为了对一组进程进行统一的资源监控和限制，而 <code>namespace</code> 是为了**隔离进程组之间的资源**。</p>
+<p>在一开始，人们认为 Linux 中的 <code>chroot</code> 系统调用就能满足这个要求。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;unistd.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> chroot</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">const</span><span style="color:#A0111F;--shiki-dark:#FF9492"> char</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">path</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<p>它的作用是<strong>更改当前正在运行的进程（及其子进程）的根目录</strong>。</p>
+<p>也就是说从这条指令以后，从调用的进程角度来看其根目录 <code>/</code> 对应着真实物理机目录的 <code>path</code> 路径。</p>
+<blockquote>
+<p>举个例子，新建 <code>/tmp/test-chroot</code>，然后执行下面指令在新环境中准备必要的可执行文件：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">mkdir</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -p</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/test-chroot/{bin,lib64,root,lib/x86_64-linux-gnu}</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">cp</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /bin/{bash,ls}</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/test-chroot/bin</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">cp</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /lib/x86_64-linux-gnu/{libc.so</span><span style="color:#023B95;--shiki-dark:#91CBFF">*</span><span style="color:#032563;--shiki-dark:#ADDCFF">,libdl.so.2,libreadline.so</span><span style="color:#023B95;--shiki-dark:#91CBFF">*</span><span style="color:#032563;--shiki-dark:#ADDCFF">,libtinfo.so</span><span style="color:#023B95;--shiki-dark:#91CBFF">*</span><span style="color:#032563;--shiki-dark:#ADDCFF">,libselinux.so</span><span style="color:#023B95;--shiki-dark:#91CBFF">*</span><span style="color:#032563;--shiki-dark:#ADDCFF">,libpcre2-8.so</span><span style="color:#023B95;--shiki-dark:#91CBFF">*</span><span style="color:#032563;--shiki-dark:#ADDCFF">}</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/test-chroot/lib/x86_64-linux-gnu</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">cp</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /lib64/ld-linux-x86-64.so</span><span style="color:#023B95;--shiki-dark:#91CBFF">*</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/test-chroot/lib64</span></span></code></pre>
+<p>然后执行：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> chroot</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/test-chroot</span></span></code></pre>
+<p>就能看到确实切换到新的目录下了。</p>
+</blockquote>
+<p>这就能说明实现了容器级别的隔离了吗？不行，有几个问题：</p>
+<ul>
+<li>
+<p>文件系统本身就没有真正隔离过。一旦进程具有 <code>CAP_SYS_CHROOT</code> 这个 Linux Capability（例如我们 <code>sudo</code>），我们可以通过 <code>chdir("../")</code> 轻松逃逸；</p>
+<blockquote>
+<p>这个问题可以用 <code>pivot_chroot</code> 解决，它的好处是：在调用时会将旧的挂载放入单独的目录中；之后可以卸载这些旧的挂载，以使文件系统对中断的进程完全不可见。</p>
+</blockquote>
+</li>
+<li>
+<p>进程空间也没有真正隔离。这个 “假容器” 内的 PID 命名空间和宿主机仍然是一致的。如果你在 <code>chroot</code> 前在 “假容器” 内准备好 <code>ps</code>，你会发现其实容器内的进程编号与容器外匹配。如果通过 <code>mount</code> 挂载外部的 <code>/proc</code>，甚至可以在内部杀死外部的进程；</p>
+</li>
+<li>
+<p>设备没有隔离。同样，如果通过 <code>mount</code> 挂载外部的 <code>/sys</code>，也能看到外部的所有的设备；</p>
+</li>
+<li>
+<p>……</p>
+</li>
+</ul>
+<p>也就是说，<code>chroot</code> 没法解决 mountpoint、PID、time、user、network、IPC、cgroups 等等信息的隔离。</p>
+<p>于是从 Linux 2.4.19 开始，人们引入了 Linux Namespace，从 OS 底层来确保上面信息的隔离。</p>
+<p>从 Linux 5.6 到目前为止（2024 年）Linux 实现了 8 个不同 Namespace 的隔离：<em>mnt、pid、net、ipc、uts、user、cgroup、time</em>；</p>
+<blockquote>
+<p>你可以使用 <code>lsns</code> 来看当前所有当前可访问的命名空间。</p>
+</blockquote>
+<p>Linux Kernel 实现进程的命名空间隔离的方法思路很简单，就是为每个进程分配一个符号链接 <code>/proc/&#x3C;pid>/ns/</code>：</p>
+<ul>
+<li>
+<p>可以通过 <code>ls -lah /proc/self/ns</code> 查看当前 shell 启动的 <code>ls</code> 这个进程的 namespace 情况。</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASogAA0APt1cp009JSOiMAgDoBuJZQCw7C0HcgyaAAD+7Vk+vCCLZ6e4DPm6yasiD/tVqO6oPAA=" alt="" width="779" height="308" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6da0444a5f31b4b394a5cd1e6fc08bdd3979a7b4abd032f9cc5ecaa81ba9eaf1.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABQAwCdASogAA0APt1cp009JSOiMAgDoBuJZQCw7C0HcgyaAAD+7Vk+vCCLZ6e4DPm6yasiD/tVqO6oPAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:779/308"><noscript><img src="https://cdn.sjtuxhw.top/images/6da0444a5f31b4b394a5cd1e6fc08bdd3979a7b4abd032f9cc5ecaa81ba9eaf1.webp" alt="" width="779" height="308" loading="lazy"></noscript>
+</li>
+<li>
+<p>同一个命名空间中的进程，<code>/proc/&#x3C;pid>/ns/</code> 的各个软链接指向的 inode 编号相同，意味着它们能够相互发现，共享一个命名库空间；</p>
+</li>
+</ul>
+<p>另外 Linux Kernel 提供了直接操作命名空间的系统调用：</p>
+<ul>
+<li>
+<p><code>clone()</code>：回忆一下 OS 课上比较过 <code>clone</code> 和 <code>fork</code> 二者的关系。这里只需要知道 <code>fork</code> 是隐式共享父子进程的上下文信息（例如页表、文件描述符表、各种命名空间等等），而 <code>clone</code> 是需要手动显式指定共享的部分；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;sched.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> clone</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">typeof</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#A0111F;--shiki-dark:#FF9492">void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">_Nullable)) </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#702C00;--shiki-dark:#FFB757">fn</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">         void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#702C00;--shiki-dark:#FFB757">stack</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">         int</span><span style="color:#702C00;--shiki-dark:#FFB757"> flags</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">         void</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">_Nullable </span><span style="color:#702C00;--shiki-dark:#FFB757">arg</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, ...</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">         /* pid_t *_Nullable parent_tid,</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            void *_Nullable tls,</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">            pid_t *_Nullable child_tid */</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> );</span></span></code></pre>
+<p>这里我们想让新的进程存在于新的命名空间中就需要给 <code>clone</code> 指定需要创建的新的上下文信息（这些对于新进程而言默认共享）：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>namespace 名称</th><th>clone() <code>flags</code> 参数</th><th>控制内容</th></tr></thead><tbody><tr><td>CGroup</td><td>CLONE_NEWCGROUP</td><td>Cgroup root directory cgroup 根目录</td></tr><tr><td>IPC</td><td>CLONE_NEWIPC</td><td>System V IPC, POSIX message queues 信号量，消息队列</td></tr><tr><td>Network</td><td>CLONE_NEWNET</td><td>Network devices, stacks, ports, etc. 网络设备，协议栈，端口等等</td></tr><tr><td>Mount</td><td>CLONE_NEWNS</td><td>Mount points 挂载点、Mount Namespace（没有写错，就是 NEWNS）</td></tr><tr><td>PID</td><td>CLONE_NEWPID</td><td>Process IDs 进程号。请注意，如果使用这个 flag 就必须再追加一个 <code>SIGCHILD</code>，告诉内核需要在子线程/进程结束后向父进程/主线程发送 <code>SIGCHILD</code> 信号，以便父进程/主线程 <code>wait</code> 回收。</td></tr><tr><td>Time</td><td>CLONE_NEWTIME</td><td>时钟</td></tr><tr><td>User</td><td>CLONE_NEWUSER</td><td>用户和组 ID</td></tr><tr><td>UTS</td><td>CLONE_NEWUTS</td><td>系统主机名和 NIS(Network Information Service) 主机名（有时称为域名）</td></tr></tbody></table></div>
+<p>以及需要共享的（这些对于新进程而言是默认不共享的）：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>资源</th><th>clone() <code>flags</code> 参数</th><th>控制内容</th></tr></thead><tbody><tr><td>FD Table</td><td>CLONE_FILES</td><td>共享文件描述符表</td></tr><tr><td>Filesystem Info</td><td>CLONE_FS</td><td>共享文件系统信息（包括根目录、当前目录等，<code>chroot</code>、<code>chdir</code>、<code>umask</code> 会相互影响）</td></tr><tr><td>Virtual Memory</td><td>CLONE_VM</td><td>共享虚拟地址空间（越来越像线程的形状了）</td></tr></tbody></table></div>
+</li>
+<li>
+<p><code>unshare()</code>：允许进程解除当前与其他进程共享的部分执行上下文的共享，而不需要新创建进程。这里要理解，<strong>解除共享</strong>并非都会变成空，有的会将旧的复制一份，然后解除共享关联。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;sched.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> unshare</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> flags</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<p>它的 flags 参数和 <code>clone</code> 在命名空间上使用的参数几乎相同。</p>
+<p>注：<code>unshare</code>  有命令行版本，参见 <code>unshare(1)</code> 文档。</p>
+</li>
+<li>
+<p><code>setns()</code>：将进程与命名空间重新关联，其参数是指向<strong>命名空间的文件描述符</strong>。</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">#include</span><span style="color:#032563;--shiki-dark:#ADDCFF"> &#x3C;sched.h></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> setns</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> fd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> nstype</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<p>这个文件描述符就是我们刚刚在 <code>/proc/&#x3C;pid>/ns/</code> 中看到的那几个软链接打开后对应的 fd。</p>
+<p>第二个参数如果为 0，表示可以 <code>fd</code> 可以是任何类型的命名空间，还可以是和上面 <code>clone/unshare</code> 中的 <code>flags</code> 一样的参数，那么 <code>fd</code> 就需要是对应命名空间类型的 fd 了。</p>
+</li>
+</ul>
+<h2 id="04-linux-容器相关安全机制">0.4 Linux 容器相关安全机制</h2>
+<h3 id="041-linux-capability">0.4.1 Linux Capability</h3>
+<p>Linux 中不同用户有不同权限。最常见的是普通用户和 root 用户。而 Root 权限太大了，普通用户权限太小了。为了让普通用户权限执行某些操作只能提权到 root？</p>
+<p>不能，这会有安全问题。于是：</p>
+<ul>
+<li>Linux 2.2 之后引入的内核特性：Linux Capability；</li>
+<li>将特权用户（比如 root）的权限进行细粒度的拆分，变成不同的 capability；</li>
+<li>可以通过给进程某些特定的 capability 使其完成对应的特权用户才能完成的操作；</li>
+</ul>
+<blockquote>
+<p>参见：<a href="https://man7.org/linux/man-pages/man7/capabilities.7.html">man doc 7: capability</a>；</p>
+</blockquote>
+<p>Docker 等容器引擎维护了默认的 Capability 的清单。核心原则是：<strong>最小权限</strong>；</p>
+<p>在 Docker run 指令中，我们可以通过参数 <code>--cap-add</code> 和 <code>--cap-drop</code> 来为容器增加或减少 capability。</p>
+<p>在 Docker compose 文件中，我们可以这么添加：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">services</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">	# ...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">	&#x3C;service_name></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">		# ...</span></span>
+<span class="line"><span style="color:#024C1A;--shiki-dark:#72F088">		cap_add</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">:</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">			- </span><span style="color:#032563;--shiki-dark:#ADDCFF">NET_ADMIN</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 这里加了网络权限，可以在容器内创建网络设备</span></span></code></pre>
+<blockquote>
+<p>当然可以用 <code>--privileged</code> 给予所有权限，但不应该在生产环境使用，否则有安全问题。</p>
+</blockquote>
+<h3 id="042-seccomp">0.4.2 Seccomp</h3>
+<ul>
+<li>除了 Capability，也就是容器能够执行的操作，另一个明显的容器需要面对的**攻击面**是：内核系统调用；</li>
+<li>最新的 Linux kernel 已经支持 400 左右的系统调用了，其中一些系统调用很有可能触发内核的 bug（尤其是老旧的、不常用的）；</li>
+<li>Linux 社区就提出过 Seccomp 来限制系统调用：
+<ul>
+<li>使用 BPF/eBPF 技术实现；</li>
+<li>Docker 在启动容器的时候，会根据一个默认的系统调用的黑白名单，来配置 seccomp，限制执行危险的系统调用；</li>
+</ul>
+</li>
+</ul>
+<img src="data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwBQCdASogAB4APt0+s1SooiWjmAEQG4lpAAEd6r6RGg5ZscYfz614XGELyPoU/5igAAD+/SxWxEO9SvpeRYPouhBKliRTquTD9EV8+bmKT70DoQBliwAA" alt="" width="1326" height="1238" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/0fdabcd8e697cb1c4cb81822f2f4d6ce14867d923343266975754ddfc2ac8795.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwBQCdASogAB4APt0+s1SooiWjmAEQG4lpAAEd6r6RGg5ZscYfz614XGELyPoU/5igAAD+/SxWxEO9SvpeRYPouhBKliRTquTD9EV8+bmKT70DoQBliwAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1326/1238"><noscript><img src="https://cdn.sjtuxhw.top/images/0fdabcd8e697cb1c4cb81822f2f4d6ce14867d923343266975754ddfc2ac8795.webp" alt="" width="1326" height="1238" loading="lazy"></noscript>
+<h2 id="05-轻量级虚拟化-vm">0.5 轻量级虚拟化 VM</h2>
+<h3 id="051-oci-spec">0.5.1 OCI Spec</h3>
+<p>容器声明生命周期接口，创建、运行、通知、删除、查询状态。例如 Kata Container 使用的容器运行时支持 OCI Spec，接受来自 <code>containerd</code> 的抽象指令。</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAgCdASogABAAAwBSJZQCsAEO/uTu80T0LcZL6EAA/vlsCAyDSjw4I5GRY2c4h+y8wF0XvwMYA9iWAAA=" alt="" width="952" height="468" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7a9a7e9f9d47afa5c8d92885a3e7c013af9eda66f6f79b191994ece1b32e4768.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAgCdASogABAAAwBSJZQCsAEO/uTu80T0LcZL6EAA/vlsCAyDSjw4I5GRY2c4h+y8wF0XvwMYA9iWAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:952/468"><noscript><img src="https://cdn.sjtuxhw.top/images/7a9a7e9f9d47afa5c8d92885a3e7c013af9eda66f6f79b191994ece1b32e4768.webp" alt="" width="952" height="468" loading="lazy"></noscript>
+<h3 id="052-runc">0.5.2 Runc</h3>
+<p>尝试一下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 创建一个目录</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">cd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ${HOME}</span><span style="color:#032563;--shiki-dark:#ADDCFF">/myalpine2</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 创建rootfs目录</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">mkdir</span><span style="color:#032563;--shiki-dark:#ADDCFF"> rootfs</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 从 Docker 现有镜像中生成 rootfs</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">docker</span><span style="color:#032563;--shiki-dark:#ADDCFF"> export</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> $(</span><span style="color:#702C00;--shiki-dark:#FFB757">docker</span><span style="color:#032563;--shiki-dark:#ADDCFF"> create</span><span style="color:#032563;--shiki-dark:#ADDCFF"> alpine</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">|</span><span style="color:#702C00;--shiki-dark:#FFB757"> tar</span><span style="color:#032563;--shiki-dark:#ADDCFF"> –C</span><span style="color:#032563;--shiki-dark:#ADDCFF"> rootfs</span><span style="color:#032563;--shiki-dark:#ADDCFF"> –xvf</span><span style="color:#032563;--shiki-dark:#ADDCFF"> -</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 生成 config.json spec</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">runc</span><span style="color:#032563;--shiki-dark:#ADDCFF"> spec</span></span></code></pre>
+<p>然后阅读 RUNC 的源码。</p>
+<p>总的来说，容器：</p>
+<ul>
+<li>可移植性（Portability）；</li>
+<li>性能好（Performance)；</li>
+<li>有效的（Efficiency）；</li>
+<li>但**没有**提供足够好的隔离性（Containing）；</li>
+</ul>
+<h3 id="053-gvisor-system-实现">0.5.3 gVisor System 实现</h3>
+<p>背景：考虑单一的 Linux Kernel 并不安全（存在很多漏洞），并且只有 <code>Seccomp</code> 已经不够了：</p>
+<ul>
+<li>好处 1：有限的系统调用面：Seccomp的策略越严格，对于应用和系统的保护越强；</li>
+<li>好处 2：低开销（内核直接支持）；</li>
+<li>挑战 1：如果应用想执行某些不被允许的调用怎么办？</li>
+<li>挑战 2：一些用户认为安全的系统的调用并不一定安全；</li>
+</ul>
+<p>举一个例子，比如存在一个漏洞 CVE-2014-3153，Futex 的实现存在 Bug（类似 Use-after-free），允许用户通过其进行提权。</p>
+<p>你就不能禁止用户使用 libc，否则很多事情都没法进行。</p>
+<p>那么我们需要基于虚拟机实现容器吗？即应用程序和客户机内核/虚拟化的硬件交互，<strong>不共享内核</strong>。</p>
+<p>挑战：客户机和宿主机内核中存在大量的重复机制（调度器、内存管理等）-> 导致低效的资源管理。</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAwCdASogAAwAPt1cp0yopSOiMAgBEBuJZQDCgCHfTMANraR7gAD+8e/h5mxzlPo/GCNPWEPPqRQcn0gAu3gA" alt="" width="1174" height="447" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/b77f0bb6ad20f1a34628007834e1b981a9ab59be7435e259151ee7afa665840a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAwCdASogAAwAPt1cp0yopSOiMAgBEBuJZQDCgCHfTMANraR7gAD+8e/h5mxzlPo/GCNPWEPPqRQcn0gAu3gA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1174/447"><noscript><img src="https://cdn.sjtuxhw.top/images/b77f0bb6ad20f1a34628007834e1b981a9ab59be7435e259151ee7afa665840a.webp" alt="" width="1174" height="447" loading="lazy"></noscript>
+<p>我们的 gVisor（Google gVisor）就是从轻量级虚拟机的角度出发考虑的安全机制，它同时满足：</p>
+<ul>
+<li>**引入额外的一层保护**来避免单一内核导致的漏洞或攻击（基于虚拟机方案）；</li>
+<li>对应用没有限制；
+<ul>
+<li>不存在 “应用 A 能够跑，而应用 B 不能跑” 的情况；</li>
+</ul>
+</li>
+<li>使用宿主机内核的调度器和内存管理（基于容器的方案）：从单一内核来管理资源，提升资源利用率等；</li>
+</ul>
+<p>如何平衡第 1 和第 3 点？gVisor 的思路是，</p>
+<img src="data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBACdASogABEAPslWoUynpSMiN/qoAPAZCUAK0IDyEhnuLnUBvLdnIAD+52Yttq+9IpUQSntkwvJxQrNipE5f8jD1WZ7JaSc8l3C0C2SLPN+sofD3tSyogAA=" alt="" width="987" height="532" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3bcc6b2a023f5a49bb4700cc3ec2cd050158a3adb67753d10630d6fea8008127.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBACdASogABEAPslWoUynpSMiN/qoAPAZCUAK0IDyEhnuLnUBvLdnIAD+52Yttq+9IpUQSntkwvJxQrNipE5f8jD1WZ7JaSc8l3C0C2SLPN+sofD3tSyogAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:987/532"><noscript><img src="https://cdn.sjtuxhw.top/images/3bcc6b2a023f5a49bb4700cc3ec2cd050158a3adb67753d10630d6fea8008127.webp" alt="" width="987" height="532" loading="lazy"></noscript>
+<ul>
+<li>基于容器镜像的 Build-Ship-Run 格式和方法就视作非 System API 保留；</li>
+<li>系统资源的抽象，例如 namespace（UID、PID、网络）、cgroup 资源管理（CPU、内存）等 OS 抽象、API 就不依赖于 OS 的实现；</li>
+</ul>
+<img src="data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASogABMAPt1eqU6opSOiMBgIARAbiUAXBgIcpAMkDCKCAAD+52Mh5prioghpfWmxT149Gxf7DxLLe7aWO0/wy3/fX+8OIACvlweGEgJos3rG5wAA" alt="" width="1450" height="854" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/cecffffeb753e89277cd3ee2a59df91cc591affd5d6dc0cdce43b880a3a70b69.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASogABMAPt1eqU6opSOiMBgIARAbiUAXBgIcpAMkDCKCAAD+52Mh5prioghpfWmxT149Gxf7DxLLe7aWO0/wy3/fX+8OIACvlweGEgJos3rG5wAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1450/854"><noscript><img src="https://cdn.sjtuxhw.top/images/cecffffeb753e89277cd3ee2a59df91cc591affd5d6dc0cdce43b880a3a70b69.webp" alt="" width="1450" height="854" loading="lazy"></noscript>
+<p>gVisor 的实现：</p>
+<ul>
+<li>应用程序的系统调用被 Sentry 直接处理（部分非 System API 等和安全无关的直接使用 Host Kernel 调用）；</li>
+<li>Sentry: 一个用户态的内核，基于 Golang 语言实现；</li>
+<li>Sentry 本身会和应用程序之间隔离开（Ptrace，KVM等)；
+<ul>
+<li>PTrace：安全日志、OS Hook 等等；</li>
+</ul>
+</li>
+<li>Gofer: 处理文件等 I/O 的组件；</li>
+</ul>
+<p>Sentry 隔离保障：</p>
+<ul>
+<li>
+<p>应用不直接和 Host Kernel 交互：</p>
+<ul>
+<li>信息泄露的可能性会降低；</li>
+<li>触发 Kernel 的 CVE 的可能性会降低：多了一层隔离层，defense by depth （防御纵深）；</li>
+</ul>
+</li>
+<li>
+<p>攻击面减小：</p>
+<img src="data:image/webp;base64,UklGRpAAAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSC0AAAABPwAUiD91K4eISEFRbBuUCESgwaeBCkSQQf/d21lH9H8CCPXvcQmobWBsgnMAVlA4IDwAAADQAwCdASogABAAPt1cqUyopSQiMAgBEBuJaQAAUqtWb+sVuxy97AAA/vIqBp45EJqSWQHln7IPPs5gAAA=" alt="" width="1056" height="528" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/2438c14f8d1fd9734fc48662aa3254f1547e8d8650682a3ed6c67adf300df5b9.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRpAAAABXRUJQVlA4WAoAAAAQAAAAHwAADwAAQUxQSC0AAAABPwAUiD91K4eISEFRbBuUCESgwaeBCkSQQf/d21lH9H8CCPXvcQmobWBsgnMAVlA4IDwAAADQAwCdASogABAAPt1cqUyopSQiMAgBEBuJaQAAUqtWb+sVuxy97AAA/vIqBp45EJqSWQHln7IPPs5gAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1056/528"><noscript><img src="https://cdn.sjtuxhw.top/images/2438c14f8d1fd9734fc48662aa3254f1547e8d8650682a3ed6c67adf300df5b9.webp" alt="" width="1056" height="528" loading="lazy"></noscript>
+</li>
+</ul>
+<p>但这种方法的有缺点：</p>
+<ul>
+<li>
+<p>需要实现所有要支持的系统能力（比如大量的系统调用）；</p>
+<blockquote>
+<p>Linux 在日新月异发展，那么 gVisor 怎么保证 Sentry 始终和 Linux kernel 适配？</p>
+<p>Linux API 系统调用的稳定性。</p>
+</blockquote>
+</li>
+<li>
+<p>拦截和中转了大量的操作，性能损失；</p>
+</li>
+</ul>
+<p>应用如何和 Sentry 交互？</p>
+<ul>
+<li>拦截和适配 libc 的系统调用： <code>syscall</code> 和 <code>sysret64</code>；</li>
+<li>拦截  Trap/Fault 情况：trap handler、<code>iret</code>；</li>
+</ul>
+<p>拦截的实现有两种方法：PTrace、KVM 虚拟化；</p>
+<h4 id="ptrace">PTrace</h4>
+<ul>
+<li>拦截系统调用和 Faults；</li>
+<li>拦截的事件会通过 Signal 通知另一个进程；</li>
+<li>每一次拦截会涉及多次 Host OS 的上下文切换；</li>
+<li>兼容现有 OS；</li>
+</ul>
+<h4 id="kvm">KVM</h4>
+<ul>
+<li>主流的虚拟机监控器，Linux 自带；</li>
+<li>Sentry 会同时运行在 Host Ring-3 和 Guest Ring-0；</li>
+<li>并且在两个特权级之间动态切换应用运行在Guest Ring-3，Sentry可以非常轻易地通过；
+<ul>
+<li>Sysret/iret: 从 Sentry 返回到用户态应用；</li>
+<li>拦截 Syscall 和 Fault（Guest Ring-3 下陷到 Guest Ring-0）</li>
+</ul>
+</li>
+</ul>
+<p>优点是性能更高（硬件切换）；</p>
+<h3 id="054-ams-filecracker">0.5.4 AMS FileCracker</h3>
+<p>Amazon 开源的轻量级虚拟系统。为基于容器的服务（如 Serverless 函数）提供轻量化隔离，有点像 QEMU + KVM 的方案。</p>
+<p>背景：现有的 VM 方案比较笨重（ 需要支持各种复杂的软件，Linux、Windows，MacOS，各种应用等；而且需要支持大量复杂的硬件设备，如模拟设备、PV设备、直通设备等）。</p>
+<p>于是 FileCracker 计划**面向具体场景（固定的软硬件需求），定制化 VM 设计**！</p>
+<ul>
+<li>定制化 Guest Kernel (只实现必要的接口)：每个虚拟机使用单独的 kernel，更接近虚拟机级别隔离，更安全；</li>
+<li>定制化虚拟机监控器 (只支持特定虚拟设备)</li>
+</ul></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z2ee6eG" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-edaa6e11-aa03-4127-aeb1-f260f5eaf24e&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

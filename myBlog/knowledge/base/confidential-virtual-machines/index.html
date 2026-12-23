@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="机密虚拟机与容器隔离机制，附 SEVeriFast 和 Split Containers 论文笔记"><meta property="article:published_time" content="2026-08-03T00:00:00.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/base/confidential-virtual-machines/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Confidential Virtual Machines · SSRVodka's Blog"><meta property="og:description" content="机密虚拟机与容器隔离机制，附 SEVeriFast 和 Split Containers 论文笔记"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/base/confidential-virtual-machines/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Confidential Virtual Machines","headline":"Confidential Virtual Machines","description":"机密虚拟机与容器隔离机制，附 SEVeriFast 和 Split Containers 论文笔记","url":"https://blog.sjtuxhw.top/knowledge/base/confidential-virtual-machines/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T00:00:00.000Z"}</script><title>Confidential Virtual Machines · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T00:00:00.000Z">Aug 3, 2026</time></div><h1>Confidential Virtual Machines</h1><p class="page-intro">机密虚拟机与容器隔离机制，附 SEVeriFast 和 Split Containers 论文笔记</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/VM/">VM</a></li><li><a href="/tags/TEE/">TEE</a></li><li><a href="/tags/Container/">Container</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Fundamentals/CVM</p><ol><li><a href="/knowledge/base/confidential-virtual-machines/" aria-current="page">Confidential Virtual Machines</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-base">Fundamentals</a> / <a href="/knowledge/#category-base%2FCVM">CVM</a> / Confidential Virtual Machines</nav><div class="prose"><h1 id="confidential-virtual-machine">Confidential Virtual Machine</h1>
+<p>[TOC]</p>
+<h2 id="a-基本概念">A. 基本概念</h2>
+<h3 id="minio">MINIO</h3>
+<p>一个简单的、开源的，分布式对象存储服务器。兼容 AWS S3 接口，可无缝替代公有云对象存储服务，适用于私有云、边缘计算、大数据分析等场景；</p>
+<ul>
+<li>专注于<strong>对象存储</strong>（而非块存储或文件存储），支持图片、日志、视频、机器学习模型等非结构化数据；</li>
+<li>设计为<strong>云原生存储</strong>，可轻松集成到容器（Docker/Kubernetes）和微服务架构中；</li>
+</ul>
+<h3 id="kata-container">Kata Container</h3>
+<p>开源的<strong>容器运行时</strong>项目，它使用<strong>硬件虚拟化技术</strong>（Hypervisor）来创建轻量级虚拟机（VM），并将每个容器或 Pod 运行在完全隔离的独立内核环境中。</p>
+<img src="data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQBACdASogABIAPs1WoUynpSMiN/qoAPAZiWUAx+Qh372YYZpfmXvjbKXr4cAA/vYC+oEqMgWXs8te5tuF0TNudpL3SSYFbcqZZ/tNfmVde6Ey8vLqkKzJEFOX552jTKhUMgAA" alt="" width="1921" height="1081" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/ba5dbdee3b6607f2e44c687ca63003b10fb1596121fbc0df9b52bf55e70fbf5b.jpg" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQBACdASogABIAPs1WoUynpSMiN/qoAPAZiWUAx+Qh372YYZpfmXvjbKXr4cAA/vYC+oEqMgWXs8te5tuF0TNudpL3SSYFbcqZZ/tNfmVde6Ey8vLqkKzJEFOX552jTKhUMgAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1921/1081"><noscript><img src="https://cdn.sjtuxhw.top/images/ba5dbdee3b6607f2e44c687ca63003b10fb1596121fbc0df9b52bf55e70fbf5b.jpg" alt="" width="1921" height="1081" loading="lazy"></noscript>
+<ul>
+<li>
+<p>背景：</p>
+<ul>
+<li>
+<p>安全性问题：Linux 容器 (LXC, runc) 共享主机内核。这是其轻量高效的根源，但也带来了巨大的安全隐患。一个容器内的内核漏洞或提权攻击可能<strong>威胁到整个主机和所有其他容器</strong>（“容器逃逸”）。多租户环境、不受信工作负载、安全敏感应用（金融、政府、医疗）对共享内核模式风险容忍度低。</p>
+</li>
+<li>
+<p>性能问题：传统 VM 提供了优秀的隔离性，但启动慢、资源开销大（每个 VM 运行完整 OS 堆栈）、管理复杂，与敏捷的容器化、微服务理念不符。另外无论是 VM 还是容器，对于 Serverless 非常不友好（启动时延不可接受：先冷启动 VM/容器，然后在运行函数实例。函数执行在几毫秒左右，但启动可能数百毫秒）；</p>
+<ul>
+<li>
+<p>函数实例重用？函数实例预热？</p>
+</li>
+<li>
+<p>轻量化运行环境？（Firecracker）</p>
+</li>
+<li>
+<p>从快照（检查点）中恢复？</p>
+<img src="data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASogAA4APt1ap0yopSOiMAgBEBuJaQAAetF35wkAAP7wqSlLKpuyrFYSg5G0ye/N7GeAAA==" alt="" width="1109" height="488" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8c08e2b2d4bd7a7c7bdec0993f6771b1005056990bcc6c758717797fd82c8b63.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASogAA4APt1ap0yopSOiMAgBEBuJaQAAetF35wkAAP7wqSlLKpuyrFYSg5G0ye/N7GeAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1109/488"><noscript><img src="https://cdn.sjtuxhw.top/images/8c08e2b2d4bd7a7c7bdec0993f6771b1005056990bcc6c758717797fd82c8b63.webp" alt="" width="1109" height="488" loading="lazy"></noscript>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>目标： 提供与传统 Linux 容器（如 runc）<strong>兼容</strong>的体验（相同的 OCI 标准接口，如 <code>containerd</code> 的 <code>shimv2</code>），但具备<strong>接近虚拟机级别的强安全隔离性</strong>；</p>
+<ul>
+<li>通过利用现代硬件虚拟化（VT-x, AMD-V, ARM 的 KVM/TCG）和精简优化的 VM 设计，提供比传统 VM 更轻量、比共享内核容器更安全的运行时环境；</li>
+</ul>
+</li>
+<li>
+<p>组件：</p>
+<ul>
+<li><strong><code>kata-runtime</code>：</strong> 核心组件。作为符合 OCI Runtime Spec 的<strong>运行时二进制</strong>。当容器引擎（如 <code>containerd</code>, CRI-O）需要启动一个使用 Kata 的容器时，它调用 <code>kata-runtime</code>。</li>
+<li><strong><code>kata-shim</code>：</strong> 运行在主机上的守护进程。充当容器引擎（通过 containerd 的 shimv2 接口）和运行在 VM 内部的<strong>代理</strong>之间的桥梁。处理 I/O 流（stdin/stdout/stderr）、信号传递、状态报告等。</li>
+<li><strong><code>kata-agent</code>：</strong> 运行在<strong>每个 Kata VM 内部</strong>的用户空间进程。它是 VM 内部的“管理者”：
+<ul>
+<li>接收来自 <code>kata-shim</code> 的请求（通过 VSOCK/Virtio-serial）。</li>
+<li>在 VM 内部创建真正的 OCI 容器进程（使用 <code>runc</code> 或其他兼容的运行时）。</li>
+<li>管理容器生命周期（启动/停止）。</li>
+<li>挂载容器根文件系统（通常通过 virtio-fs 或 9p）。</li>
+<li>配置网络（通常由主机上的 CNI 插件处理，然后通过 TAP/TUN 设备或 virtio-net 映射到 VM 内部）。</li>
+</ul>
+</li>
+<li><strong>Hypervisor：</strong> 实际创建和管理轻量级 VM 的组件。Kata 支持多种 Hypervisor 后端，以实现灵活性和优化：
+<ul>
+<li><strong>QEMU：</strong> 最成熟、功能最全、支持架构最广（x86_64, ARM64, s390x, PPC64le）。可配置为非常精简的模式 (<code>qemu-lite</code>)。</li>
+<li><strong>Cloud Hypervisor：</strong> Kata 社区主导开发的 Rust 编写、专注于云原生和容器工作负载优化的 VMM。设计更精简，资源占用和启动时间通常优于 QEMU，是当前发展的重点。</li>
+<li><strong>Firecracker：</strong> AWS 开源的超轻量级 VMM。极致追求安全性和启动速度（毫秒级），但功能相对有限（如不支持热插拔、VFIO）。Kata 2.0+ 开始集成。</li>
+<li><strong>Dragonball：</strong> 阿里云开源的 Rust VMM，类似 Cloud Hypervisor，深度集成在阿里云容器服务中。</li>
+<li><strong>NEMU：</strong> Intel 开源的基于 QEMU 的优化分支，专注于减少攻击面。</li>
+</ul>
+</li>
+<li><strong><code>virtiofsd</code>：</strong> 用户态守护进程（通常与 QEMU/Cloud Hypervisor 配合使用），实现高性能的<strong>Virtio-FS</strong> 文件系统共享协议，用于在主机和 VM 之间高效共享容器根文件系统和卷。</li>
+<li><strong><code>kata-ctl</code>：</strong> 命令行工具，用于管理和监控 Kata Containers（如检查环境、收集日志、调试）。</li>
+</ul>
+</li>
+<li>
+<p><strong>启动流程（以 containerd + shimv2 为例）：</strong></p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#F5F5DC', 'edgeLabelBackground':'#FFF'}}}%%</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">flowchart</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> LR</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    A</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">1. 用户发起请求</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span><span style="color:#A0111F;--shiki-dark:#FF9492"> --></span><span style="color:#702C00;--shiki-dark:#FFB757"> B</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">2. containerd 处理</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    B </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> C</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">3. 调用 containerd</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">-</span><span style="color:#032563;--shiki-dark:#ADDCFF">shim</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">-</span><span style="color:#032563;--shiki-dark:#ADDCFF">kata</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">-</span><span style="color:#032563;--shiki-dark:#ADDCFF">v2</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    C </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> D</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">4. 启动 kata</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">-</span><span style="color:#032563;--shiki-dark:#ADDCFF">runtime</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    subgraph</span><span style="color:#702C00;--shiki-dark:#FFB757"> Host</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">主机环境</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        direction TB</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        B</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"containerd\n(Host)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        C</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"containerd-shim-kata-v2\n(Host)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        D</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"kata-runtime\n(Host)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        D </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> E</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">4.1 准备VM配置</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        E </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> F</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">4.2 启动Hypervisor</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        F </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> G</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">4.3 建立通信通道</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        G </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> H</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">6. kata</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">-</span><span style="color:#032563;--shiki-dark:#ADDCFF">shim 连接</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    subgraph</span><span style="color:#702C00;--shiki-dark:#FFB757"> VM</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">Kata 虚拟机</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        direction TB</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        I</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"5. kata-agent\n启动监听 (VM)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        J</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"7. 接收容器请求 (VM)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        K</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"8.1 挂载根文件系统\n(Virtio-FS) (VM)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        L</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"8.2 启动容器进程\n(微型OCI运行时) (VM)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        M</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"9. 容器进程运行 (VM)"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        </span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        I </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> J</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        J </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> K</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        K </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> L</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">        L </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> M</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    F </span><span style="color:#A0111F;--shiki-dark:#FF9492">-->|</span><span style="color:#032563;--shiki-dark:#ADDCFF">启动</span><span style="color:#A0111F;--shiki-dark:#FF9492">|</span><span style="color:#702C00;--shiki-dark:#FFB757"> I</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    H </span><span style="color:#A0111F;--shiki-dark:#FF9492">-->|</span><span style="color:#032563;--shiki-dark:#ADDCFF">通过 VSOCK/Virtio</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">-</span><span style="color:#032563;--shiki-dark:#ADDCFF">serial</span><span style="color:#A0111F;--shiki-dark:#FF9492">|</span><span style="color:#702C00;--shiki-dark:#FFB757"> J</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    M </span><span style="color:#A0111F;--shiki-dark:#FF9492">--></span><span style="color:#702C00;--shiki-dark:#FFB757"> N</span><span style="color:#A0111F;--shiki-dark:#FF9492">[</span><span style="color:#032563;--shiki-dark:#ADDCFF">通信链条</span><span style="color:#A0111F;--shiki-dark:#FF9492">]</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    </span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">    N</span><span style="color:#A0111F;--shiki-dark:#FF9492">[(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"9. 通信链条建立：\nkata-agent ↔ kata-shim\n↔ containerd-shim\n↔ containerd"</span><span style="color:#A0111F;--shiki-dark:#FF9492">)]</span></span></code></pre>
+</li>
+</ul>
+<h3 id="aws-firecracker">AWS Firecracker</h3>
+<p>一个<strong>超轻量级的虚拟机监视器 (VMM)</strong>。</p>
+<ul>
+<li>目标：提供创建和管理<strong>微型虚拟机</strong>的核心能力。它本身<strong>不是容器运行时</strong>。为 <strong>Serverless 计算</strong>提供安全、高效、多租户隔离的底层基础。专注于极致的安全、极低的资源开销（内存 &#x3C; 5MB）和极快的启动速度（毫秒级）。</li>
+<li><strong>核心组件：</strong> <code>firecracker</code> VMM 进程。每个 MicroVM 由一个独立的 <code>firecracker</code> 进程管理。</li>
+<li><strong>启动流程：</strong>
+<ol>
+<li>管理程序调用 <code>firecracker</code> API (通过 HTTP/REST 或 <code>firecracker-go-sdk</code>)。</li>
+<li><code>firecracker</code> 进程启动一个 MicroVM。
+<ul>
+<li>使用精简、定制、只读的内核镜像。</li>
+<li>使用精简的根文件系统（通常是一个最小化的只读 rootfs）。</li>
+</ul>
+</li>
+<li>应用代码被放入 VM（如通过 vsock 或挂载）。</li>
+<li>MicroVM 内运行一个极简的 <code>init</code> 进程（如 <code>/sbin/init</code> 或特定应用启动器）。</li>
+</ol>
+</li>
+<li><strong>管理：</strong> 需要外部编排系统来管理 Firecracker 进程生命周期、网络、存储、API 调用。</li>
+</ul>
+<h3 id="lean-container">Lean Container</h3>
+<p>一个技术术语，也代表了一种优化容器化应用性能和资源效率的<strong>理念与方法论</strong>。</p>
+<ul>
+<li>
+<p>云原生背景：</p>
+<ul>
+<li><strong>Serverless/FaaS：</strong> 要求极快的冷启动（Cold Start）时间。</li>
+<li><strong>高密度部署：</strong> 在有限资源（如边缘节点、小型 K8s 节点）上运行更多实例。</li>
+<li><strong>CI/CD 效率：</strong> 更小的镜像意味着更快的构建、推送和部署流水线。</li>
+<li><strong>成本优化：</strong> 降低云资源（计算、内存、存储、网络）消耗直接节省成本。</li>
+</ul>
+<blockquote>
+<p>标准容器痛点：</p>
+<p><strong>镜像臃肿</strong>、<strong>启动延迟</strong>（较大的镜像需要更长的下载、解压和启动时间，容器内应用初始化时间，影响快速扩缩容和故障恢复）、<strong>资源浪费</strong>（每个运行中的容器实例都需要加载完整的镜像内容到内存（即使很多内容未使用），导致内存占用高）、<strong>安全风险</strong>（攻击面）、<strong>存储和网络开销</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>核心目标：</strong> 在保证应用功能、可靠性和安全性的前提下，<strong>最大程度地减小容器镜像的体积、缩短启动时间、降低运行时资源消耗（尤其是内存）</strong>，从而实现更高的部署密度、更快的弹性伸缩、更低的资源成本和更小的攻击面。</p>
+</li>
+<li>
+<p>实现 Lean Container 并非单一技术，而是<strong>一系列优化策略的组合</strong>：<strong>选择极简的基础镜像</strong>、<strong>多阶段构建</strong>、<strong>应用依赖优化</strong>、镜像层优化、运行时优化；</p>
+</li>
+</ul>
+<h2 id="b1-论文阅读severifast-baseline">B.1 论文阅读：SEVeriFast (Baseline)</h2>
+<blockquote>
+<p>SEVeriFast: Minimizing the root of trust for fast  startup of SEV microVMs</p>
+</blockquote>
+<h3 id="研究方向">研究方向</h3>
+<p><strong>提升机密计算（Confidential Computing）在低延迟场景（如 Serverless无服务器计算）中的实用性</strong>，具体聚焦于<strong>优化基于 AMD SEV（Secure Encrypted Virtualization）技术的微虚拟机（microVM）的冷启动性能</strong>。</p>
+<h3 id="核心问题">核心问题</h3>
+<ul>
+<li><strong>背景</strong>：Serverless 平台依赖轻量级微虚拟机（如 AWS Firecracker）实现毫秒级启动，但传统 SEV 技术为建立可信执行环境（TEE）需进行昂贵的“预加密”（<code>pre-encryption</code>）和度量（<code>measurement</code>），导致启动延迟增加<strong>数十倍</strong>（例如从 40 ms 增至 5.65 s），无法满足 Serverless 的低延迟需求。</li>
+<li><strong>矛盾点</strong>：传统微虚拟机加速启动的原则（如跳过固件层、直接加载未压缩内核）与 SEV 的安全启动流程（需预加密/度量初始代码）存在根本冲突。</li>
+</ul>
+<h3 id="解决方案severifast">解决方案：SEVeriFast</h3>
+<p>通过<strong>重构信任链建立过程</strong>显著降低SEV启动开销，核心设计：</p>
+<ol>
+<li><strong>最小化信任根（Minimal Root of Trust）</strong>：
+<ul>
+<li>用仅 <strong>13KB的定制化启动验证器（Boot Verifier）</strong> 替代庞大的传统固件（如 OVMF，1MB 以上）。</li>
+<li>该验证器负责初始化加密内存、验证内核完整性，极大减少需预加密的数据量。</li>
+</ul>
+</li>
+<li><strong>内核压缩的再引入（Kernel Compression）</strong>：
+<ul>
+<li><strong>反直觉设计</strong>：尽管传统微虚拟机为加速启动而避免压缩内核（避免解压开销），但 SEV 环境下<strong>压缩后内核的哈希验证成本远低于未压缩内核的预加密成本</strong>。</li>
+<li>采用 LZ4 压缩的<code>bzImage</code>，通过减少需验证的数据量抵消解压开销。</li>
+</ul>
+</li>
+<li><strong>带外哈希计算（Out-of-band Hashing）</strong>：
+<ul>
+<li>将内核/initrd 的哈希计算移出关键启动路径，由 VMM 预先计算并传递，避免启动时重复哈希。</li>
+</ul>
+</li>
+<li><strong>关键数据结构优化（Optimized Pre-encryption）</strong>：
+<ul>
+<li>选择性预加密必要数据结构（如 <code>boot_params</code>），其余由验证器动态生成，权衡代码大小与预加密成本。</li>
+</ul>
+</li>
+</ol>
+<h3 id="成果">成果</h3>
+<ul>
+<li><strong>性能提升</strong>：在 Firecracker 上实现 SEVeriFast 后，SEV-SNP MicroVMs 冷启动时间<strong>比传统 QEMU/OVMF 方案快 86%-93%</strong>，从秒级降至百毫秒级（例如 AWS 内核从 ~3.5 s 降至 ~160 ms）。</li>
+<li><strong>兼容性</strong>：支持未修改的 Linux 内核，且不影响非 SEV 启动路径。</li>
+<li><strong>暴露硬件瓶颈</strong>：发现 SEV 的 PSP（Platform Security Processor）在并发启动时成为瓶颈（单核串行处理），未来需硬件优化。</li>
+</ul>
+<h2 id="b2-论文阅读split-containers">B.2 论文阅读：Split Containers</h2>
+<h3 id="研究方向-1">研究方向</h3>
+<ul>
+<li><strong>核心领域：</strong> 云计算安全（Confidential Computing）、Serverless/FaaS（Function-as-a-Service）、操作系统与虚拟化。</li>
+<li><strong>聚焦点：</strong> 如何利用现代 CPU 硬件提供的 <strong>机密虚拟机（CVM - Confidential VM）</strong> 技术（如 AMD SEV、Intel TDX、ARM CCA）来保护 Serverless 函数，同时克服现有 CVM 实现与 Serverless 特性（短生命周期、高并发启动、资源敏感）之间的严重不匹配问题。</li>
+<li><strong>关键挑战：</strong> 平衡机密性（最小化 TCB）、启动性能（冷启动延迟）、资源效率（内存占用）和功能兼容性。</li>
+</ul>
+<h3 id="核心问题-1">核心问题</h3>
+<p>旨在解决现有 CVM 方案（主要是 <strong>Kata-CVM</strong>）应用于 Serverless 时暴露的严重问题：</p>
+<ol>
+<li><strong>极差的启动性能 (Cold Start Bottleneck):</strong>
+<ul>
+<li>启动单个 CVM 慢（SEV MicroVMs 优化后仍需 334 ms，TDX 需 1.8 s），而 50% 的 Serverless 函数执行时间 &#x3C;1 s。</li>
+<li><strong>并发启动灾难：</strong> SEV 的串行化认证导致启动 200 个 CVM 需 28.5 s，无法应对 Serverless 的突发负载（如同时收到 200 个请求）。</li>
+</ul>
+</li>
+<li><strong>高昂的资源开销 (Resource Inefficiency):</strong>
+<ul>
+<li><strong>内存浪费：</strong> CVM 间内存严格隔离，无法共享 OS 内核代码和库代码。缓存 500 个 SEV MicroVMs 比缓存 500 个普通 MicroVMs 多消耗 30 GB 内存（42.5 GB vs 12.5 GB）。</li>
+<li><strong>函数链开销：</strong> 链式函数在不同 CVM 间传递数据需反复加密/解密和网络传输，开销大（传递 32 MB 数据经 4个 CVM 需 850 ms）。</li>
+</ul>
+</li>
+<li><strong>过大的可信计算基 (Large TCB - Trusted Computing Base):</strong>
+<ul>
+<li>在 CVM 内运行完整的 Linux 作为 Guest OS，其庞大的代码库（数百万 LOC）引入了巨大的攻击面和验证难度，违背了机密计算的“最小化 TCB”原则。</li>
+</ul>
+</li>
+<li><strong>双 cgroup 问题 (Double cgroup Problem)：</strong> 在“Per-Tenant-CVM”设计中，主机 Linux 和 CVM 内 Linux 都试图管理 cgroup，导致资源配额管理的复杂性。</li>
+</ol>
+<h3 id="解决方案">解决方案</h3>
+<img src="data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBACdASogABoAPt1aqU8opKOiMBgIARAbiWMApxQVRKXp9Iio8oqnAAD+7f+5Bd3RtbzlhbF55VF5AAMGXDWLIUtZfr0n7WDozJhnrtyOFcTIYCa9R1k9JAA=" alt="" width="533" height="429" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/d75792dcd2c41350d18556bc1eead7c3e5f889c147b74dad8fde274e63570920.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBACdASogABoAPt1aqU8opKOiMBgIARAbiWMApxQVRKXp9Iio8oqnAAD+7f+5Bd3RtbzlhbF55VF5AAMGXDWLIUtZfr0n7WDozJhnrtyOFcTIYCa9R1k9JAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:533/429"><noscript><img src="https://cdn.sjtuxhw.top/images/d75792dcd2c41350d18556bc1eead7c3e5f889c147b74dad8fde274e63570920.webp" alt="" width="533" height="429" loading="lazy"></noscript>
+<p><strong>思想：</strong> 将传统的单一容器“分裂”成两个逻辑部分：</p>
+<ol>
+<li><strong>机密容器 (Confidential Container)：</strong> 运行在 CVM 内部，负责安全地执行用户函数代码。包含一个极简的、函数导向的 OS（微内核 + 库 OS）。</li>
+<li><strong>影子容器 (Shadow Container)：</strong> 运行在 CVM 外部（不受信的主机 Linux上），负责容器管理功能（如资源分配 cgroups/namespaces、文件系统 rootfs 挂载、网络栈）。</li>
+</ol>
+<p>机制：</p>
+<ul>
+<li>
+<p><strong>资源授予 (Resource Granting)</strong>：影子容器将其获得的 CPU 时间片和内存资源“授予”其对应的机密容器使用。CPU 通过 vCPU 绑定实现，内存通过 CVM 嵌套页表(NPT) 映射实现。</p>
+</li>
+<li>
+<p><strong>I/O 委托 (I/O Delegation)</strong>：机密容器内的 libOS 将文件系统（rootfs 只读访问）和网络 I/O 请求委托给其影子容器执行。影子容器执行实际系统调用后返回结果。数据在传输过程中进行端到端加密和认证。</p>
+</li>
+<li>
+<p><strong>函数导向 OS (Function-Oriented OS)</strong>：</p>
+<ul>
+<li><strong>CVM 微内核：</strong> 极简（~20K LOC），运行在 CVM 内核态，仅负责核心隔离（地址空间、线程调度）、内存管理、IPC 和与主机模块通信。是 CVM 内唯一的 TCB。</li>
+<li><strong>LibOS：</strong> 运行在用户态，提供 Serverless 函数实际需要的 74 个系统调用的实现（基于对真实函数集的 <code>strace</code> 分析得出）。大部分 I/O syscall 通过委托实现，其余（内存管理、线程同步、事件等）在 CVM 内实现。</li>
+</ul>
+</li>
+<li>
+<p><strong>基于 Zygote 的快速启动 (Zygote-based Boot)</strong>：预先在 CVM 内启动包含语言运行时和常用库的“模板”容器（Zygote）。启动新函数实例时，通过 <code>fork</code>（CoW）Zygote 来快速创建机密容器，仅需加载和验证函数代码本身，极大减少启动时间和内存占用。</p>
+</li>
+<li>
+<p><strong>分离式认证 (Split Attestation)</strong>：将耗时的远程认证过程分解：</p>
+<ul>
+<li>CVM 启动时认证微内核并接收租户密钥（非关键路径）。</li>
+<li>Zygote 启动时验证其镜像完整性（非关键路径）。</li>
+<li>函数启动时仅需加载和验证函数代码签名（关键路径，开销极小）。</li>
+</ul>
+</li>
+<li>
+<p><strong>共享 CVM (Sharing-CVM Design)</strong>：多个不同函数的机密容器可以安全地运行在同一个预启动的 CVM 内。这解决了：</p>
+<ul>
+<li>
+<p><strong>冷启动瓶颈：</strong> 避免为每个函数启动新 CVM 的开费。</p>
+</li>
+<li>
+<p><strong>资源效率：</strong> 函数实例间可共享内存（库代码、Zygote fork），显著减少内存占用。</p>
+</li>
+<li>
+<p><strong>函数链优化：</strong> 同一租户的链式函数可在同一 CVM 内通过共享内存高效传递数据，避免跨 CVM 网络和加密开销。</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>针对性优化：</strong> Huge Page 内存授予、CVM 内 tmpfs、CVM 内线程同步（减少 VM Exit）。</p>
+</li>
+</ul>
+<h3 id="成果-1">成果</h3>
+<ol>
+<li><strong>系统原型 CoFunc：</strong> 在 AMD SEV 和 Intel TDX 硬件平台上完整实现了 Split Container 架构。</li>
+<li><strong>性能提升：</strong>
+<ul>
+<li><strong>vs Kata-CVM (baseline)：</strong>
+<ul>
+<li><strong>启动延迟：</strong> 加速比高达 <strong>44x (TDX)</strong> 和 <strong>12x (SEV)</strong>，极端情况达 <strong>215x (TDX)</strong> 和 <strong>60x (SEV)</strong>。</li>
+<li><strong>内存占用：</strong> 启动 200 个 Python 容器，内存节省 <strong>20x ~ 56x</strong>。启动 1000 个空容器，每个仅需 <strong>4.7MB</strong>（Kata-CVM 需 85 MB）。</li>
+</ul>
+</li>
+<li><strong>vs Native (非 Baseline - 优化的 Lean Container)：</strong>
+<ul>
+<li>平均性能开销仅为 <strong>13.1% (TDX)</strong> 和 <strong>7.8% (SEV)</strong>。</li>
+<li>极端情况开销控制在 <strong>26.7% (TDX)</strong> 和 <strong>17.3% (SEV)</strong> 以内。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>极小的 TCB：</strong> CVM 微内核仅 <strong>~20K LOC</strong>，远小于完整 Linux 内核。LibOS 添加约 12K LOC。</li>
+<li><strong>安全分析：</strong>
+<ul>
+<li>论证 CoFunc 达到与 Per-Instance-CVM（Kata-CVM）相当的安全目标（抵御主机 OS、同机恶意容器、物理攻击）；</li>
+<li>CVM 共享和 Split 设计引入的新安全考量（侧信道、Iago 攻击）及缓解措施；</li>
+</ul>
+</li>
+</ol>
+<h2 id="c-quick-start--跑通流程">C. Quick Start:  跑通流程</h2>
+<p>Demo 选择 <code>testcases/fn_py_face_detection</code>。</p>
+<h3 id="demo-with-baseline-severifast">Demo with Baseline (SEVeriFast)</h3>
+<p>首先准备容器环境，即 docker 启动 minio 对象存储服务、file server、device（JS server 模拟了一个设备开关？）、parameter server（JS server 提供 HTTP 获取 testcases 用例中 <code>param.json</code> 参数的能力）、CouchDB（分布式持久化文档数据库）；</p>
+<blockquote>
+<p>TODO:  CouchDB 在项目里的作用是？device server 具体有啥用？</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">./testcases/environment/start_all.sh</span></span></code></pre>
+<p>然后准备这个 Demo 的图像和相关数据，将数据传到 MINIO 中：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">cd</span><span style="color:#032563;--shiki-dark:#ADDCFF"> testcases/testcases/fn_py_face_detection</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">python</span><span style="color:#032563;--shiki-dark:#ADDCFF"> prepare.py</span></span></code></pre>
+<p>给 SEVeriFast 将要启动的 MicroVM 挂载 rootfs、写入配置（如固件、内核参数、网络配置、大页）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/severifast/rootfs.sh</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/severifast/config.sh</span></span></code></pre>
+<p>启动 SEVeriFast 管理的 MicroVM，运行指定的 Demo（面部识别）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">mkdir</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -p</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/log</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">touch</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/log/xhw-run-severifast.log</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/severifast/start.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> launch</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/log/xhw-run-severifast.log</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 只跑一次</span></span></code></pre>
+<p>清理现场：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/severifast/rootfs.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> clean</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/severifast/config.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> clean</span></span></code></pre>
+<p>效果：</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACQAwCdASogAB0APt1mrFCopSQqqAgBUBuJaQDKtBi3pPN4n90AAP7uSB8J6aOQ82k3OL54w8VmKbSS796NAAAA" alt="" width="763" height="702" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f6b36e61101a50969ed817549853212952781f63eb699a6efb20e7e822daaca6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACQAwCdASogAB0APt1mrFCopSQqqAgBUBuJaQDKtBi3pPN4n90AAP7uSB8J6aOQ82k3OL54w8VmKbSS796NAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:763/702"><noscript><img src="https://cdn.sjtuxhw.top/images/f6b36e61101a50969ed817549853212952781f63eb699a6efb20e7e822daaca6.webp" alt="" width="763" height="702" loading="lazy"></noscript>
+<h3 id="demo-in-split-containers">Demo in Split Containers</h3>
+<blockquote>
+<p>我看仓库里好像把大页配置的脚本（<code>hugepage.sh</code>）注释掉了？</p>
+</blockquote>
+<p>同样准备环境、准备数据：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">./testcases/environment/start_all.sh</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">pushd testcases/testcases/fn_py_face_detection</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">python</span><span style="color:#032563;--shiki-dark:#ADDCFF"> prepare.py</span></span></code></pre>
+<p>然后需要为 Split Containers（zygote）挂载根文件系统（包括宿主机的 dev、cgroups 子组，其他的是 <code>.rootfs</code> 中的）、准备 cgroups 配置：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/lean_container/rootfs.sh</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/lean_container/cgroup.sh</span></span></code></pre>
+<p>然后在另外一个窗口，启动 ChCore 作为 CVM Kernel（注意先退掉之前的）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">pushd cvm_os</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ./build/simulate.sh</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">popd</span></span></code></pre>
+<p>然后再开一个窗口，启动 snapshot 并卡在那里，等待机密容器启动后再 fork（这个是 long running 的，所以用 docker 没关系）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">cd</span><span style="color:#032563;--shiki-dark:#ADDCFF"> testcases/testcases/fn_py_face_detection</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/start.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> sc-snapshot</span></span></code></pre>
+<p>最后在新的窗口启动 Demo（这个要 lean container）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">cd</span><span style="color:#032563;--shiki-dark:#ADDCFF"> testcases/testcases/fn_py_face_detection</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">mkdir</span><span style="color:#023B95;--shiki-dark:#91CBFF"> -p</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/log</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">touch</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/log/xhw-run-sc.log</span></span>
+<span class="line"><span style="color:#702C00;--shiki-dark:#FFB757">sudo</span><span style="color:#032563;--shiki-dark:#ADDCFF"> ../../tools/lean_container/start.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> sc-fork</span><span style="color:#032563;--shiki-dark:#ADDCFF"> /tmp/log/xhw-run-sc.log</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 1</span><span style="color:#66707B;--shiki-dark:#BDC4CC">	# 只跑一次</span></span></code></pre>
+<p>清理现场：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC"># 先关掉上面的两个命令行窗口</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/lean_container/rootfs.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> clean</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./</span><span style="color:#023B95;--shiki-dark:#91CBFF">.</span><span style="color:#032563;--shiki-dark:#ADDCFF">./tools/lean_container/cgroup.sh</span><span style="color:#032563;--shiki-dark:#ADDCFF"> clean</span></span></code></pre>
+<p>效果：</p>
+<img src="data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASoUACAAPt1orFErpaQiqAgBcBuJaQDHMBhytwAA/u6GCSEvz5n/SwzVbW4MT26hjnt8AAAA" alt="" width="352" height="573" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/71754e56ed36c47bd8639b4d0782129a1db3b7ee3912c18fba32bb39e34e9e19.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAQAwCdASoUACAAPt1orFErpaQiqAgBcBuJaQDHMBhytwAA/u6GCSEvz5n/SwzVbW4MT26hjnt8AAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:352/573"><noscript><img src="https://cdn.sjtuxhw.top/images/71754e56ed36c47bd8639b4d0782129a1db3b7ee3912c18fba32bb39e34e9e19.webp" alt="" width="352" height="573" loading="lazy"></noscript></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z28q50K" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-28d803ff-9bbf-423e-aa28-694c28c70c2f&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

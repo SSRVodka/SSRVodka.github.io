@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="Minecraft 实体的行为、记忆与 NBT 数据持久化"><meta property="article:published_time" content="2026-08-03T08:29:46.017Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/qas/minecraft-entity-ai-and-nbt/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Minecraft Entity AI and NBT · SSRVodka's Blog"><meta property="og:description" content="Minecraft 实体的行为、记忆与 NBT 数据持久化"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/qas/minecraft-entity-ai-and-nbt/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Minecraft Entity AI and NBT","headline":"Minecraft Entity AI and NBT","description":"Minecraft 实体的行为、记忆与 NBT 数据持久化","url":"https://blog.sjtuxhw.top/knowledge/qas/minecraft-entity-ai-and-nbt/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.017Z"}</script><title>Minecraft Entity AI and NBT · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.017Z">Aug 3, 2026</time></div><h1>Minecraft Entity AI and NBT</h1><p class="page-intro">Minecraft 实体的行为、记忆与 NBT 数据持久化</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/Minecraft/">Minecraft</a></li><li><a href="/tags/Java/">Java</a></li><li><a href="/tags/AI/">AI</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Q&amp;A/MC</p><ol><li><a href="/knowledge/qas/minecraft-entity-ai-and-nbt/" aria-current="page">Minecraft Entity AI and NBT</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-qas">Q&amp;A</a> / <a href="/knowledge/#category-qas%2FMC">MC</a> / Minecraft Entity AI and NBT</nav><div class="prose"><h1 id="title">Title</h1>
+<h3 id="relationship-between-brain-task-goal">Relationship between <strong>Brain, Task, Goal</strong></h3>
+<p>Think of it like this:</p>
+<ul>
+<li><strong>Goal</strong>:
+<ul>
+<li>The <strong>old system</strong> for mob AI.</li>
+<li>Example: <code>WanderAroundGoal</code>, <code>MeleeAttackGoal</code>, <code>FollowParentGoal</code>.</li>
+<li>Each goal is prioritized and can run when conditions are met.</li>
+<li>Still used heavily for animals, monsters, and most non-villager mobs.</li>
+</ul>
+</li>
+<li><strong>Brain</strong>:
+<ul>
+<li>The <strong>new AI system</strong> (added for villagers, piglins, etc.).</li>
+<li>It’s a higher-level system that uses <strong>memories</strong> and <strong>sensors</strong>.</li>
+<li>Example memories: “nearest bed”, “nearest visible player”, “food location”.</li>
+<li>The brain selects behaviors dynamically based on state and schedule.</li>
+</ul>
+</li>
+<li><strong>Task</strong>:
+<ul>
+<li>The <strong>unit of work inside a Brain</strong>.</li>
+<li>A task is similar to a goal, but scoped to a particular brain activity (e.g., WORK, PLAY, REST).</li>
+<li>Example: <code>FarmerWorkTask</code> tells a villager to harvest/replant crops when in “WORK” activity and when holding seeds.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Analogy</strong>:</p>
+<ul>
+<li><code>Goal</code> = “old-school hardcoded AI script”.</li>
+<li><code>Brain</code> = “new planner with states, schedules, and memories”.</li>
+<li><code>Task</code> = “the steps Brain can pick and run”.</li>
+</ul>
+<h2 id="1-general-rule">1. General Rule</h2>
+<ul>
+<li><strong>Sensors</strong>: usually <strong>fill</strong> memories every game tick based on the environment.</li>
+<li><strong>Tasks</strong>: usually <strong>consume</strong> or <strong>update</strong> those memories as they execute.</li>
+<li><strong>Brain</strong>: decides which task can run depending on whether the required memories are present/absent.</li>
+</ul>
+<hr>
+<h2 id="2-example-look_target">2. Example: <code>LOOK_TARGET</code></h2>
+<ul>
+<li><strong>Type</strong>: <code>MemoryModuleType.LOOK_TARGET</code></li>
+<li><strong>What it stores</strong>: a <code>PositionTracker</code> or entity/block position the mob should look at.</li>
+</ul>
+<h3 id="how-it-gets-set">How it gets set:</h3>
+<ul>
+<li>By <strong>tasks</strong> that want the mob to look somewhere:
+<ul>
+<li><code>LookAtMobWithIntervalTask</code> sets <code>LOOK_TARGET</code> to the chosen player/mob.</li>
+<li><code>GoTowardsLookTargetTask</code> also relies on this memory.</li>
+</ul>
+</li>
+<li>Some <strong>sensors</strong> may set it indirectly (e.g., <code>NearestVisibleLivingEntitiesSensor</code> can update <code>VISIBLE_MOBS</code>, then a task picks one and stores it into <code>LOOK_TARGET</code>).</li>
+</ul>
+<h3 id="lifecycle">Lifecycle:</h3>
+<ul>
+<li>When task starts: memory is set → camel turns its head.</li>
+<li>When task ends or target is lost: memory is cleared (set absent).</li>
+</ul>
+<p>So, <code>LOOK_TARGET</code> is <strong>short-lived</strong>: it comes and goes based on what task is active.</p>
+<hr>
+<h2 id="3-example-home">3. Example: <code>HOME</code></h2>
+<ul>
+<li><strong>Type</strong>: <code>MemoryModuleType.HOME</code></li>
+<li><strong>What it stores</strong>: a <code>GlobalPos</code> (dimension + block position) where the mob considers “home.”</li>
+</ul>
+<h3 id="how-it-gets-set-1">How it gets set:</h3>
+<ul>
+<li>This depends on the mob type:
+<ul>
+<li><strong>Villagers</strong>: <code>Home</code> is set by the <strong>Point of Interest (POI) system</strong>.
+<ul>
+<li>The <code>VillagerHostilesSensor</code> or <code>VillageBoundTasks</code> can assign a bed/workstation location to <code>HOME</code>.</li>
+</ul>
+</li>
+<li><strong>Animals like camels</strong>: generally don’t use <code>HOME</code> (it won’t be set unless you explicitly add code).</li>
+</ul>
+</li>
+</ul>
+<h3 id="lifecycle-1">Lifecycle:</h3>
+<ul>
+<li>For villagers: set when they claim a bed or workstation.</li>
+<li>For other mobs: usually remains absent.</li>
+<li>Cleared if the POI is destroyed or too far away.</li>
+</ul>
+<hr>
+<h2 id="4-general-memory-flow">4. General Memory Flow</h2>
+<p>Here’s the typical cycle each tick:</p>
+<ol>
+<li><strong>Sensors run first</strong>
+<ul>
+<li>E.g., <code>NearestLivingEntitiesSensor</code> updates <code>VISIBLE_MOBS</code>.</li>
+<li><code>HurtBySensor</code> updates <code>HURT_BY</code> and <code>HURT_BY_ENTITY</code>.</li>
+<li>Villager-specific sensors update <code>HOME</code>, <code>JOB_SITE</code>, etc.</li>
+</ul>
+</li>
+<li><strong>Brain picks an activity</strong>
+<ul>
+<li>Chooses tasks based on which memories are present/absent.</li>
+</ul>
+</li>
+<li><strong>Tasks run</strong>
+<ul>
+<li>They may <strong>set</strong> new memories (e.g., <code>LOOK_TARGET</code>, <code>WALK_TARGET</code>).</li>
+<li>They may <strong>consume</strong> memories (e.g., <code>TEMPTING_PLAYER</code> while following food).</li>
+<li>They may <strong>clear</strong> memories when they stop (e.g., when target despawns).</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>Please provide me with a detailed explanation of the complete usage of NBT tags in Minecraft Fabric 1.20.1, along with their relationship to Entity, BlockEntity, and LivingEntity.</p>
+</blockquote>
+<p>Nice — here’s a focused, practical, and (importantly) up-to-date explanation of how NBT works in Fabric mods for <strong>Minecraft Java 1.20.1</strong>, plus how it relates to <code>Entity</code>, <code>LivingEntity</code>, and <code>BlockEntity</code>. I’ll cover the NBT basics, the relevant Fabric/Minecraft API classes &#x26; methods, persistence vs. network sync, common pitfalls, and short, copy-paste-ready code examples you can use in a mod.</p>
+<h1 id="what-nbt-is-short">What NBT is (short)</h1>
+<p>NBT (Named Binary Tag) is Minecraft’s tree-shaped binary storage format used for almost all saved, itemized, and configurable game data (items, entities, block entities, player data, level data, etc.). There are primitive tags (Byte, Short, Int, Long, Float, Double), arrays (ByteArray, IntArray, LongArray), <code>List</code> tags and <code>Compound</code> tags (maps of name→tag). There is also a stringified form called SNBT used in commands. (<a href="https://minecraft.fandom.com/wiki/NBT_format?utm_source=chatgpt.com">Minecraft Wiki</a>)</p>
+<hr>
+<h1 id="java-api-the-main-nbt-classes-you-use-in-fabric-1201">Java API: the main NBT classes you use in Fabric 1.20.1</h1>
+<p>In the mappings you’ll most often see <code>NbtCompound</code> (a compound/map), <code>NbtList</code> (list), and typed leaf classes such as <code>NbtIntArray</code> / <code>NbtByteArray</code> / <code>NbtLongArray</code>. These live under <code>net.minecraft.nbt</code>. Use the compound/list objects to read and write structured state for entities/block-entities/items. (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.2/net/minecraft/nbt/package-summary.html?utm_source=chatgpt.com">Maven FabricMC</a>)</p>
+<p>Common operations:</p>
+<ul>
+<li>Create <code>NbtCompound nbt = new NbtCompound();</code></li>
+<li>Put values: <code>nbt.putInt("myKey", 42);</code>, <code>nbt.putString("name", "Bob");</code></li>
+<li>Read values: <code>int x = nbt.getInt("myKey");</code> (check presence first or use defaults)</li>
+<li>Nesting: <code>nbt.put("inner", innerCompound);</code></li>
+<li>Convert to SNBT (for command use) is normally handled by Minecraft utilities when needed.</li>
+</ul>
+<hr>
+<h1 id="how-entities-use-nbt-entity-base-class">How Entities use NBT (Entity base class)</h1>
+<ul>
+<li><strong>Persistence</strong>: Minecraft entities have a standard save/load pipeline. Vanilla <code>Entity</code>/<code>LivingEntity</code> call designated methods to let subclasses write their custom fields to NBT and read them back when the world loads. For modded entities you typically override:
+<ul>
+<li><code>public void writeCustomDataToNbt(NbtCompound nbt)</code> — write your custom fields here.</li>
+<li><code>public void readCustomDataFromNbt(NbtCompound nbt)</code> — read them back here.
+These hooks are the right place to persist your entity’s custom variables so they survive world save/load. (Vanilla still writes base fields like UUID, position, health etc. in the base entity save.) (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.9/net/minecraft/entity/LivingEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+</li>
+</ul>
+<p>Example (Entity / LivingEntity):</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> writeCustomDataToNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound nbt) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeCustomDataToNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt); </span><span style="color:#66707B;--shiki-dark:#BDC4CC">// usually call super</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">putInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"myCustomInt"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.myCustomInt);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">putBoolean</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"isTamed"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.isTamed);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> readCustomDataFromNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound nbt) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readCustomDataFromNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.myCustomInt </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"myCustomInt"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.isTamed </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getBoolean</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"isTamed"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><strong>Notes &#x26; gotchas</strong></p>
+<ul>
+<li><code>Entity</code> base code writes/reads essential vanilla fields (UUIDs, health, inventory where relevant); don’t duplicate keys used by vanilla. Use unique keys with your mod id prefix if you want to be extra safe (e.g., <code>"mymod:myKey"</code>). (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.1/net/minecraft/entity/Entity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+<hr>
+<h1 id="how-blockentities-use-nbt-blockentity-class">How BlockEntities use NBT (BlockEntity class)</h1>
+<ul>
+<li><code>BlockEntity</code> instances store the per-position data that blocks need (inventories, custom names, configuration, etc.).</li>
+<li>Primary API methods:
+<ul>
+<li><code>public void readNbt(NbtCompound nbt)</code> — read saved data into fields.</li>
+<li><code>public void writeNbt(NbtCompound nbt)</code> — write persistent data into the compound.</li>
+<li><code>createNbtWithIdentifyingData()</code> and <code>createNbtWithId()</code> are helper methods that add identifying keys (<code>id</code>, <code>x/y/z</code>) to your BE’s NBT if you need that for transfer/serialization. <code>toInitialChunkDataNbt()</code> returns the NBT that will be sent to clients for initial chunk data. (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.10/net/minecraft/block/entity/BlockEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+</li>
+</ul>
+<p>Example (BlockEntity):</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> readNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound nbt) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.counter </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"counter"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Inventories.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.inventory); </span><span style="color:#66707B;--shiki-dark:#BDC4CC">// if you use Inventories helper</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> writeNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound nbt) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">putInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"counter"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.counter);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    Inventories.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.inventory);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p><strong>Saving / notifying clients</strong></p>
+<ul>
+<li>When you change a value that must be saved call <code>markDirty()</code> on the block entity; that tells the world to save the block entity on disk later. If clients must immediately see the change (rendering/UI), also call <code>world.updateListeners(pos, state, state, 0)</code> (or use <code>toUpdatePacket()</code> / <code>toInitialChunkDataNbt()</code> if you need custom packet behavior). (<a href="https://wiki.fabricmc.net/tutorial%3Ablockentity_modify_data?utm_source=chatgpt.com">Fabric Wiki</a>)</li>
+</ul>
+<hr>
+<h1 id="whats-stored-automatically-vs-what-you-must-store">What’s stored automatically vs what you must store</h1>
+<ul>
+<li><strong>Automatic (vanilla-managed)</strong>: many entity base fields (UUID, position when appropriate, vanilla attributes) are handled by the base entity save code. For block entities, <code>createNbtWithIdentifyingData()</code> adds the <code>id</code> and position automatically if you use it.</li>
+<li><strong>What you must implement</strong>: any mod-specific fields (custom integer counters, inventories created by your mod, boolean flags, custom capabilities) — write/read them in the provided override methods. (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.1/net/minecraft/entity/Entity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+<hr>
+<h1 id="persistence-vs-network-sync--when-to-use-what">Persistence vs. network sync — when to use what</h1>
+<ul>
+<li><strong>Disk persistence</strong>: write/read NBT via the override methods described above. This ensures the data survives world save/load and server restarts. (Use <code>markDirty()</code> for block entities when modified.) (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.10/net/minecraft/block/entity/BlockEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+<li><strong>Server→Client real-time sync</strong>:
+<ul>
+<li>For <strong>entities</strong>, you normally use Minecraft’s <code>DataTracker</code> (aka <code>TrackedData</code>) for values that must be synchronised to clients in real time (for example: colors, animation state, flags). <code>DataTracker</code> fields are automatically sent by the entity networking code. Use NBT for persistence and <code>DataTracker</code> for live sync. If a custom tracked field must be present in the entity when the client first learns of it, ensure it’s included in the spawn packet or registered via <code>DataTracker</code>. (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.8/net/minecraft/entity/data/class-use/DataTracker.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+<li>For <strong>block entities</strong>, use <code>toUpdatePacket()</code> / <code>toInitialChunkDataNbt()</code> or call <code>world.updateListeners(...)</code> after <code>markDirty()</code> to push updates to nearby clients. If you need a custom packet, create &#x26; send one from server → client. (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.10/net/minecraft/block/entity/BlockEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+</li>
+</ul>
+<p><strong>Rule of thumb:</strong> store the canonical state in NBT for saving; use <code>DataTracker</code> / update packets for real-time client sync.</p>
+<hr>
+<h1 id="spawning-entities-with-custom-nbt-summon--code">Spawning entities with custom NBT (summon / code)</h1>
+<ul>
+<li>Commands: <code>/summon</code> and <code>/give</code> accept SNBT-style tag objects (e.g. <code>/summon minecraft:villager ~ ~ ~ {CustomName:'"Bob"', NoAI:1b}</code>). SNBT differs from the Java API objects, but conceptually maps to the same keys that <code>NbtCompound</code> will use. Use the Minecraft wiki / command docs for syntax. (<a href="https://minecraft.fandom.com/wiki/Tutorials/Command_NBT_tags?utm_source=chatgpt.com">Minecraft Wiki</a>)</li>
+<li>Programmatically when spawning an entity from code you can pass initial NBT to certain creation methods (e.g. <code>EntityType.create(...)</code> has an overload that accepts an <code>NbtCompound</code> to initialize the entity with custom NBT at spawn time). Alternatively, spawn the entity and set fields manually then ensure the spawn packet contains what you need (using tracked data or a custom spawn handler). (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.1/net/minecraft/entity/Entity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+<hr>
+<h1 id="items-itemstacks-and-blockentity-tag-on-itemstacks">Items, ItemStacks, and BlockEntity tag on ItemStacks</h1>
+<ul>
+<li><code>ItemStack</code> can contain a <code>BlockEntity</code>’s saved NBT under the <code>BlockEntityTag</code> (commonly <code>BlockEntityTag</code> or library helper) — this is how, for example, spawn eggs or shulker boxes preserve block-entity state when picked up or stored. <code>BlockEntity#setStackNbt(ItemStack stack)</code> is a helper that writes the BE’s NBT into the stack. Use <code>createNbtWithId()</code> / <code>createNbtWithIdentifyingData()</code> to generate the proper compound to put on the stack. (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.10/net/minecraft/block/entity/BlockEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+</ul>
+<hr>
+<h1 id="practical-tips--best-practices">Practical tips &#x26; best practices</h1>
+<ul>
+<li><strong>Key naming</strong>: use a mod prefix to avoid collisions, e.g. <code>"mymod:myFlag"</code> or at least <code>mymod_myFlag</code>. Don’t shadow vanilla keys (like <code>id</code>, <code>x</code>, <code>y</code>, <code>z</code>, <code>UUID</code>, etc.).</li>
+<li><strong>Version your NBT</strong>: if you plan to change the format later, include a small <code>nbt_version</code> or <code>format_version</code> int so you can migrate old data safely.</li>
+<li><strong>Client vs server code</strong>: only write or read NBT on the logical server or when the API specifically expects client data. Some client-only values (render-only state) should not be saved.</li>
+<li><strong>Syncing custom entity data</strong>: prefer <code>DataTracker</code> for small fields you want auto-synced. For larger or complex data, write to NBT for persistence and create a custom packet for ad-hoc syncs.</li>
+<li><strong>When to call <code>markDirty()</code></strong>: always call it for block entities after changing any field that you write to NBT — otherwise the world might not save the change. If you also want the client to immediately refresh, call <code>world.updateListeners(pos, state, state, 0)</code> (or use the packet helpers). (<a href="https://wiki.fabricmc.net/tutorial%3Ablockentity_modify_data?utm_source=chatgpt.com">Fabric Wiki</a>)</li>
+</ul>
+<hr>
+<h1 id="short-checklist--template-for-adding-persistent-fields">Short checklist / template for adding persistent fields</h1>
+<p>Entity (LivingEntity example)</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// fields</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> myCounter;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// persistence</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> writeCustomDataToNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound nbt) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeCustomDataToNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">putInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"mymod_myCounter"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.myCounter);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> readCustomDataFromNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound nbt) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readCustomDataFromNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.myCounter </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"mymod_myCounter"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// realtime visible to client? If yes:</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> TrackedData</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Integer</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">COUNTER</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> DataTracker.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">registerData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(MyEntity.class, TrackedDataHandlerRegistry.INTEGER);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">@</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">protected</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> initDataTracker</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">() {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">initDataTracker</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">();</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">    this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.dataTracker.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">startTracking</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(COUNTER, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">// update both the field and the tracker when server-side value changes</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.myCounter </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> value;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.dataTracker.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(COUNTER, value);</span></span></code></pre>
+<p>BlockEntity template</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> class</span><span style="color:#702C00;--shiki-dark:#FFB757"> MyBlockEntity</span><span style="color:#A0111F;--shiki-dark:#FF9492"> extends</span><span style="color:#023B95;--shiki-dark:#91CBFF"> BlockEntity</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> int</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> counter;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> MyBlockEntity</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(BlockPos </span><span style="color:#702C00;--shiki-dark:#FFB757">pos</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, BlockState </span><span style="color:#702C00;--shiki-dark:#FFB757">state</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(MyMod.MY_BLOCK_ENTITY_TYPE, pos, state);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> readNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound </span><span style="color:#702C00;--shiki-dark:#FFB757">nbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">readNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.counter </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"mymod_counter"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    @</span><span style="color:#A0111F;--shiki-dark:#FF9492">Override</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> writeNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(NbtCompound </span><span style="color:#702C00;--shiki-dark:#FFB757">nbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        super</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">writeNbt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(nbt);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        nbt.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">putInt</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#032563;--shiki-dark:#ADDCFF">"mymod_counter"</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.counter);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    public</span><span style="color:#A0111F;--shiki-dark:#FF9492"> void</span><span style="color:#622CBC;--shiki-dark:#DBB7FF"> setCounter</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">int</span><span style="color:#702C00;--shiki-dark:#FFB757"> c</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) {</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.counter </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> c;</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">        this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">markDirty</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(); </span><span style="color:#66707B;--shiki-dark:#BDC4CC">// ensure it will be saved</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        if</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (world </span><span style="color:#A0111F;--shiki-dark:#FF9492">!=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> null</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) world.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">updateListeners</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(pos, </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getCachedState</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(), </span><span style="color:#622CBC;--shiki-dark:#DBB7FF">getCachedState</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(), </span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">); </span><span style="color:#66707B;--shiki-dark:#BDC4CC">// notify clients</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    }</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>(Adapt to your mapping names if your environment uses <code>CompoundTag</code>/<code>CompoundNBT</code> naming.)</p>
+<hr>
+<h1 id="further-reading-official-and-community-references">Further reading (official and community references)</h1>
+<ul>
+<li>Fabric / Yarn API docs for <code>Entity</code> / <code>LivingEntity</code> (shows <code>writeCustomDataToNbt</code> / <code>readCustomDataFromNbt</code>). (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.9/net/minecraft/entity/LivingEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+<li>Fabric / Yarn API docs for <code>BlockEntity</code> (methods like <code>readNbt</code>, <code>writeNbt</code>, <code>createNbtWithIdentifyingData</code>, <code>toUpdatePacket</code>, and <code>markDirty</code>). (<a href="https://maven.fabricmc.net/docs/yarn-1.20.1%2Bbuild.10/net/minecraft/block/entity/BlockEntity.html?utm_source=chatgpt.com">Maven FabricMC</a>)</li>
+<li>Fabric tutorials (block entity tutorial / modify block entity data) — shows practical examples and the recommended <code>markDirty()</code> / <code>updateListeners()</code> usage. (<a href="https://docs.fabricmc.net/develop/blocks/block-entities?utm_source=chatgpt.com">Fabric Documentation</a>)</li>
+<li>Minecraft Wiki: NBT format and SNBT for commands. (<a href="https://minecraft.fandom.com/wiki/NBT_format?utm_source=chatgpt.com">Minecraft Wiki</a>)</li>
+</ul>
+<hr>
+<p>If you want, I can:</p>
+<ul>
+<li>Convert the templates above into a small, ready-to-compile Fabric 1.20.1 example mod (entity + block entity) with build.gradle and registration scaffolding.</li>
+<li>Or show how to <strong>migrate older NBT</strong> when you change your mod’s field layout (versioning + migration helper).
+Which of those would help you next?</li>
+</ul>
+<blockquote>
+<p>Can you explain why TEXTURE_SEED is static here? Will all the AgentEntity instance use a same texture?</p>
+</blockquote>
+<p>Great catch — this is a common point of confusion with Fabric’s <strong><code>DataTracker</code></strong> system.</p>
+<p>The important distinction is between the <strong>static field declaration</strong> and the <strong>per-entity value</strong>:</p>
+<h3 id="1-why-texture_seed-is-declared-static">1. Why <code>TEXTURE_SEED</code> is declared <code>static</code></h3>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">private</span><span style="color:#A0111F;--shiki-dark:#FF9492"> static</span><span style="color:#A0111F;--shiki-dark:#FF9492"> final</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> TrackedData</span><span style="color:#702C00;--shiki-dark:#FFB757">&#x3C;</span><span style="color:#A0111F;--shiki-dark:#FF9492">Integer</span><span style="color:#702C00;--shiki-dark:#FFB757">> </span><span style="color:#0E1116;--shiki-dark:#F0F3F6">TEXTURE_SEED</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        DataTracker.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">registerData</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(AgentEntity.class, TrackedDataHandlerRegistry.INTEGER);</span></span></code></pre>
+<ul>
+<li><code>registerData</code> needs to be called <strong>once per entity class</strong> to define a tracked data slot type (<code>Integer</code> here).</li>
+<li>That call returns a <code>TrackedData&#x3C;Integer></code> handle, which is used by <em>all</em> instances of <code>AgentEntity</code>.</li>
+<li>Making it <code>static final</code> is the standard pattern — you don’t want to register the same tracked field every time a new entity is constructed.</li>
+</ul>
+<p>So <code>TEXTURE_SEED</code> is like a <strong>descriptor</strong> (a key), not the actual value.</p>
+<hr>
+<h3 id="2-per-instance-values">2. Per-instance values</h3>
+<p>Each entity instance has its own <strong>dataTracker</strong>, which holds the actual values.
+When you call:</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.dataTracker.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">startTracking</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(TEXTURE_SEED, </span><span style="color:#023B95;--shiki-dark:#91CBFF">0</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<p>in <code>initDataTracker()</code>, you’re initializing <em>this entity’s</em> slot for the <code>TEXTURE_SEED</code> key with value <code>0</code>.</p>
+<p>Later, you do:</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">this</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.dataTracker.</span><span style="color:#622CBC;--shiki-dark:#DBB7FF">set</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(TEXTURE_SEED, seed);</span></span></code></pre>
+<p>That sets the value just for this entity. Another entity will have its own <code>dataTracker</code> and its own independent value.</p>
+<hr>
+<h3 id="3-will-all-instances-share-the-same-texture">3. Will all instances share the same texture?</h3>
+<p>👉 <strong>No.</strong> Each <code>AgentEntity</code> has its own <code>dataTracker</code>, so they each carry their own <code>TEXTURE_SEED</code> value.
+Declaring <code>TEXTURE_SEED</code> as <code>static</code> does <strong>not</strong> mean the actual integer is shared — it only means the <em>identifier</em> for that tracked field is shared across all entities of this class.</p>
+<hr>
+<p>✅ In short:</p>
+<ul>
+<li><code>static</code> here is correct and necessary.</li>
+<li>Each entity still has its <strong>own texture seed</strong>, so you’ll get per-instance variation.</li>
+</ul>
+<hr>
+<p>Would you like me to also show how you’d actually <strong>use <code>getTextureSeed()</code> inside the renderer</strong> to pick the texture, so you can confirm visually that each <code>AgentEntity</code> has its own texture?</p></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="nAell" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-a98d908a-8541-4709-8cba-5d3c2baafd46&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

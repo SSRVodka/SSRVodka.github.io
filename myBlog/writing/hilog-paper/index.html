@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="cn" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="阅读一篇 OpenHarmony Hilog 日志系统文章的笔记"><meta name="keywords" content="架构, 日志, OpenHarmony, HarmonyOS, 系统, os, hilog"><meta property="article:published_time" content="2024-10-29T13:14:04.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/writing/hilog-paper/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="OpenHarmony Hilog 架构趣读 · SSRVodka's Blog"><meta property="og:description" content="阅读一篇 OpenHarmony Hilog 日志系统文章的笔记"><meta property="og:url" content="https://blog.sjtuxhw.top/writing/hilog-paper/"><meta property="og:image" content="https://cdn.sjtuxhw.top/images/35e89a3097778c35c6781fe4b00019a79f05cd41b8288f5b6d6be0a37fc5b5c8.jpg"><meta name="twitter:card" content="summary_large_image"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"OpenHarmony Hilog 架构趣读","headline":"OpenHarmony Hilog 架构趣读","description":"阅读一篇 OpenHarmony Hilog 日志系统文章的笔记","url":"https://blog.sjtuxhw.top/writing/hilog-paper/","image":"https://cdn.sjtuxhw.top/images/35e89a3097778c35c6781fe4b00019a79f05cd41b8288f5b6d6be0a37fc5b5c8.jpg","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"cn","keywords":"架构, 日志, OpenHarmony, HarmonyOS, 系统, os, hilog","datePublished":"2024-10-29T13:14:04.000Z"}</script><title>OpenHarmony Hilog 架构趣读 · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:writing"><figure class="article-frontispiece"><img fetchpriority="high" src="https://cdn.sjtuxhw.top/images/35e89a3097778c35c6781fe4b00019a79f05cd41b8288f5b6d6be0a37fc5b5c8.jpg" data-progressive decoding="async" style="background-image:url('data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQBACdASogABIAPt1mqU4opiQiMBgIARAbiWUAwzQPCwJS/TYurCBk0rTmdgzWAAD+wZfOfYmWBTfYNmso2xYq4h9e78biIC0tTtkKpCU/zpjMW8l/tBVN4AA=');background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1920/1080;--image-width:1920px;--image-ratio:1.7777777777777777" alt="OpenHarmony Hilog Subsystem" width="1920" height="1080"></figure><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:writing">writing</span><time datetime="2024-10-29T13:14:04.000Z">Oct 29, 2024</time></div><h1>OpenHarmony Hilog 架构趣读</h1><p class="page-intro">阅读一篇 OpenHarmony Hilog 日志系统文章的笔记</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/OS/">OS</a></li><li><a href="/tags/HarmonyOS/">HarmonyOS</a></li><li><a href="/tags/Paper/">Paper</a></li></ul><span class="content-statistics" data-statistics-id="post-8d2f70cd-77c8-45d7-8558-addd9b4eb383" data-statistics-provider="waline" data-statistics-server="https://waline.sjtuxhw.top" data-view-trigger="page" data-positive-only="false" data-pagefind-ignore data-astro-cid-vjduhnch><span class="content-statistic" data-metric="views" role="img" aria-label="Views unavailable" title="Views unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="reactions" role="img" aria-label="Reactions unavailable" title="Reactions unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1-5 5 3 11 8 15 5-4 13-10 8-15Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="comments" role="img" aria-label="Comments unavailable" title="Comments unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M4 4h16v13H9l-5 4V4Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span></span><script type="module" src="/_astro/ContentStatistics.astro_astro_type_script_index_0_lang.BrQwTF5Z.js"></script></div></header><div class="article-shell"><div class="prose"><h2 id="摘要">摘要</h2>
+<ol>
+<li>分析当今主流日志系统的技术架构和优缺点；</li>
+<li>基于 <code>OpenHarmony</code> 操作系统的异构设备互联特性，设计 <code>HiLog</code> 日志系统模型规范；</li>
+<li>设计并实现第 1 个面向 <code>OpenHarmony</code> 的日志系统 <code>HiLog</code>, 并贡献到 <code>OpenHarmony</code> 主线；</li>
+<li>对 <code>HiLog</code> 日志系统的关键指标进行测试和对比试验；</li>
+</ol>
+<p>实现的 <code>HiLog</code> 具有以下特征：</p>
+<ul>
+<li>基础性能：日志写入阶段吞吐量分别为 1 500 KB/s 和 700 KB/s，吞吐量相对 Android Log 提升 114%；</li>
+<li>日志持久化：压缩率 3.5%，丢包率 0.6%；</li>
+<li>数据安全、流量控制等等新型实用能力；</li>
+</ul>
+<h2 id="背景概述">背景概述</h2>
+<p>地位：在计算机系统中，日志作为一种基于时间序列的数据，记录了在操作系统中发生的事件或其他软件运行的事件。</p>
+<p>作用：</p>
+<ul>
+<li>实用价值：系统开发和运维人员需要通过日志对程序中存在的问题进行定位和分析，提高工作效率；</li>
+<li>商业价值：日志记录了大量用户行为习惯信息，这些信息通过大数据分析可用于了解用户需求，作为改进产品或孵化新的商业项目的依据；</li>
+</ul>
+<p>目前产业界的日志系统：Android Log、FTrace、NanoLog、Log4j2 等等；</p>
+<p><code>OpenHarmony</code> 日志系统需要具备的功能：生成、过滤、记录和消息分析的能力。</p>
+<ul>
+<li>多进程日志读写：<code>OpenHarmony</code> 是支持多进程并发的操作系统，其日志系统需要具备从多进程收集日志的能力；</li>
+<li>实时日志读写：作为操作系统的高效调试辅助工具，日志系统需要具备**事件发生-日志输出**的实时响应能力；</li>
+<li>多内核适配：<code>OpenHarmony</code> 是多内核的操作系统，其日志系统需要具备多种内核适配能力；</li>
+</ul>
+<p>经过分析，目前产业界的日志系统均不适合 <code>OpenHarmony</code>：</p>
+<ul>
+<li>
+<p><code>Log4j2</code> 单进程日志架构；</p>
+<ul>
+<li>借助 CAS 实现缓冲区加解锁，降低日志读写接口的延时；</li>
+<li>缓存行填充解决伪共享问题，隔离更新操作，进一步提升运行效率；</li>
+<li>CAS 方法的 CPU 开销较大（也就是适用于单进程的日志，不适用多进程并发的状况），且存在日志缓冲区修改的 ABA 问题 (ABA problem)；</li>
+</ul>
+</li>
+<li>
+<p><code>NanoLog</code> 虽然日志写入效率很高（大量数据操作以二进制形式完成），但是：</p>
+<ul>
+<li>其读取需要复杂的后处理机制（反序列化、格式化、排序等）；</li>
+<li>采用空间换时间的策略，内存消耗大；</li>
+</ul>
+<p>因此，不能满足 OS 调试所需实时读日志需求；</p>
+</li>
+<li>
+<p><code>FTrace</code> 日志系统仅适用于内核日志读写，使用就和 Linux 强耦合，不适用于多内核的 <code>OpenHarmony</code>；</p>
+<ul>
+<li>每个 CPU 上维护一个缓冲区，因此读写时延低（与前述日志系统“为每个操作系统维护唯一缓冲区”的设计理念不同）；</li>
+<li>Page 结构组织数据，单 Page 上记录一个时间戳，Page 内日志记录相对时间差，节约记录时间所需的存储空间；</li>
+</ul>
+</li>
+<li>
+<p>Android Log（5.0 后）满足内核解耦、多进程、实时读写的需求，如下图：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASogAA0APt1cp0yopSOiMAgBEBuJaWllADdYAAD+72z5xdrcqcs7uJ4lQTK6rmAA" alt="" width="998" height="413" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/3d3dc3fd3399fd1900cc662fefbad3fdf204099cee48ae6c133bae2021423a7f.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASogAA0APt1cp0yopSOiMAgBEBuJaWllADdYAAD+72z5xdrcqcs7uJ4lQTK6rmAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:998/413"><noscript><img src="https://cdn.sjtuxhw.top/images/3d3dc3fd3399fd1900cc662fefbad3fdf204099cee48ae6c133bae2021423a7f.webp" alt="" width="998" height="413" loading="lazy"></noscript>
+<ul>
+<li>日志写：IPC 采用原生 Socket + <code>/proc/kmsg</code> 内核日志；</li>
+<li>日志缓存：<code>logd</code> 用户态 list buffer；</li>
+<li>日志读：<code>logcat</code> 使用 Socket 读；</li>
+</ul>
+<p>但是有 4 个关键问题：</p>
+<ul>
+<li><strong>吞吐量不足</strong>：负载超过吞吐量将会导致严重的日志丢包问题；</li>
+<li><strong>缺乏资源分配机制</strong>：没有对日志资源的使用进行合理分配或约束，写日志进程间可能出现资源竞争；</li>
+<li><strong>缺乏数据安全能力</strong>：未提供相应的敏感数据保护功能, 任何读权限日志用户均可阅读全部日志信息；</li>
+<li><strong>面向轻量设备的兼容性差</strong>：没有特别面向资源受限设备进行兼容设计。Android Log 在用户态维护独立缓冲区（list buffer），保存包括 Linux 内核日志在内的所有日志数据, 因此需要消耗大量的内存资源；</li>
+</ul>
+</li>
+<li>
+<p>Fuchsia OS 中的日志系统：Socket 通信（类似 Android Log），不过使用链表作为缓冲区（有效利用碎片化的内存空间）。但是存在内存拷贝次数多、用户态内存频繁分配释放的问题；</p>
+</li>
+</ul>
+<p>上面的案例中，只有 Android Log 最接近要求。但它的问题也亟需优化。</p>
+<h2 id="hilog-日志系统模型规范">HiLog 日志系统模型规范</h2>
+<p>基于以上分析，本文将要设计面向 OpenHarmony 操作系统的高性能日志系统 HiLog。首先，为了明确日志系统的研发目标与技术特点，文章为 HiLog 设计了相应的模型规范。</p>
+<p>虽然 HiLog 与 Android 日志系统有相同的基础架构，但提出了更多的场景要求，以及原则：</p>
+<ul>
+<li>
+<p>性能原则：应当针对高吞吐量需求进行设计，从软件层面解决吞吐量瓶颈问题（以及引发的丢包问题）；</p>
+</li>
+<li>
+<p>资源分配原则：从操作系统层面看，日志系统作为操作系统的信息记录者，不应抢占过多的系统资源。应当在设计时考虑资源分配问题；</p>
+<ul>
+<li>一方面在操作系统层面合理分配日志系统和其他程序占用的资源；</li>
+<li>另一方面是在日志系统层面合理分配各个程序占用的日志资源；</li>
+</ul>
+</li>
+<li>
+<p>设备兼容性原则：OpenHarmony 操作系统即是一种面向全设备的操作系统，因此需要考虑资源受限的轻量化设备, 如蓝牙耳机、键盘、智能音箱、传感器等。</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAgCdASogAAUAPt1cpkyopSOiMAgBEBuJaQAAeyAA/vDTgYf6jGeHZ6gsweOegAA=" alt="" width="908" height="146" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/aa9e11518913b9492ac9bea391bca5f380e8b2314d35edff8c348b6a004aa1e2.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAACwAgCdASogAAUAPt1cpkyopSOiMAgBEBuJaQAAeyAA/vDTgYf6jGeHZ6gsweOegAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:908/146"><noscript><img src="https://cdn.sjtuxhw.top/images/aa9e11518913b9492ac9bea391bca5f380e8b2314d35edff8c348b6a004aa1e2.webp" alt="" width="908" height="146" loading="lazy"></noscript>
+<p>需要注意：减小 CPU、内存、存储空间占用。</p>
+</li>
+<li>
+<p>数据安全原则：常见的隐私保护方法有匿名化、同态加密、差分隐私等等，由于它们需要基于静态的、结构相同的数据集合计算数据之间的相关性，因此难以适用：</p>
+<ul>
+<li>基于时间序列意味着日志数据是随时间快速更新的, 每次更新都需要重新计算数据之间的关系, 计算开销是昂贵的；</li>
+<li>长文本缺乏字段概念, 日志语句的长短、句式各不相同 (结构不同), 难以基于规则分辨需要保护的内容；</li>
+</ul>
+<p>因此 HiLog 应当具备一定的日志数据安全能力, 但是同时需要保证轻量化。</p>
+</li>
+</ul>
+<h2 id="hilog-系统设计实现">HiLog 系统设计实现</h2>
+<h3 id="1-日志类型">1. 日志类型</h3>
+<p>OpenHarmony 操作系统由下至上分为内核层、系统层和应用层：</p>
+<ul>
+<li>内核层（对应内核开发者）：可由面向标准系统的 Linux 内核或面向轻量系统的 LiteOS 内核构成；</li>
+<li>系统层（对应系统开发者）：主要由 OpenHarmony 操作系统的各个子系统构成；</li>
+<li>应用层（对应应用开发者）：由运行在 OpenHarmony 上的系统应用以及第三方应用构成；</li>
+</ul>
+<p>不同开发者关心的信息是不同的. 因此为了方便开发者区分不同层级产生的日志, HiLog 将日志分为内核日志、系统日志和应用日志 3 类, 并实现日志的**分类管理**。</p>
+<h3 id="2-日志级别">2. 日志级别</h3>
+<p>为了方便开发者和运维人员**快速分辨系统状态的严重程度**, 日志应当基于记录事件的重要程度划分级别。</p>
+<p>标准需要：</p>
+<ul>
+<li>日志的级别数目不应过多或过少, 防止检索困难或分类标准不明；</li>
+<li>每个日志级别应当有清晰的使用标准, 开发者在开发时不可混用；</li>
+<li>写入时, 每条日志都应当分配到一个日志级别；</li>
+<li>在输出时, 每个级别的日志都需要采用不同的字体或者颜色来区分；</li>
+</ul>
+<p>因此 HiLog 分为：</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABwAwCdASogABUAPt1iq08xJaQwKAqqIBuJaQAAOsXwZ/vxUAAA/vCtR4EJwqDEvUMuD4qF2cl0cP8ZxPqAAA==" alt="" width="443" height="284" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/5778f4eafd612c3f146f553b5cfb98cdf0965debc77420fd8f969b711e2d1f02.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAABwAwCdASogABUAPt1iq08xJaQwKAqqIBuJaQAAOsXwZ/vxUAAA/vCtR4EJwqDEvUMuD4qF2cl0cP8ZxPqAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:443/284"><noscript><img src="https://cdn.sjtuxhw.top/images/5778f4eafd612c3f146f553b5cfb98cdf0965debc77420fd8f969b711e2d1f02.webp" alt="" width="443" height="284" loading="lazy"></noscript>
+<h3 id="3-日志数据结构">3. 日志数据结构</h3>
+<p>按位紧密存储（packed），节省空间可以减少 IPC 开销和存储开销, 提高日志系统的日志吞吐量。</p>
+<img src="data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASogABQAPt1orVExJaQiqAgCIBuJaQAAP8FarHxQAP7w1Fblp3Gwh/I5y03TrxKeMVf1q+eAIRAAAA==" alt="" width="448" height="282" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/26b399b646d8da5bb1b79de3783c3e8a21dbc44187bfc65c5778c70ed288fcc6.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASogABQAPt1orVExJaQiqAgCIBuJaQAAP8FarHxQAP7w1Fblp3Gwh/I5y03TrxKeMVf1q+eAIRAAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:448/282"><noscript><img src="https://cdn.sjtuxhw.top/images/26b399b646d8da5bb1b79de3783c3e8a21dbc44187bfc65c5778c70ed288fcc6.webp" alt="" width="448" height="282" loading="lazy"></noscript>
+<h3 id="4-日志功能">4. 日志功能</h3>
+<ul>
+<li>
+<p>日志写入：包括日志生成、日志排序、日志暂存。</p>
+<ul>
+<li>在开发时 HiLog 的使用者通过引入 libhilog 的头文件, 使用 libhilog 提供的写日志接口编写程序, 在程序运行时 libhilog 即可生成日志；</li>
+<li>libhilog 在生成日志过程中还提供数据保护、进程流控等辅助能力；</li>
+<li>在标准 HiLog 中, hilogd 收集来自各个 libhilog 的日志信息, 按时间进行排序, 并进入缓冲区暂存. 在轻量 HiLog 中, 日志缓冲区是 LiteOS 的 <code>kernel_log_buffer</code>, 相应的日志排序和暂存能力由 <code>kernel_log_buffer</code> 实现；</li>
+</ul>
+</li>
+<li>
+<p>日志输出：包括日志打印、日志持久化。</p>
+<ul>
+<li>读取暂存的日志写入到标准输出 (<code>stdout</code>), 并且支持通过辅助信息等特征进行筛选；</li>
+<li>将暂存的日志写入文件, 并进一步地提供压缩功能；</li>
+</ul>
+<p>可以通过 hilogtool 命令行工具执行日志打印、持久化等输出工作；</p>
+</li>
+<li>
+<p>日志系统控制：包括数据安全、进程流控、业务流控、缓冲区以及持久化的配置；</p>
+<ul>
+<li>例如, 当操作系统内存空间紧张, 可以缩小日志缓冲区空间, 为其他程序让出更多内存；又例如, 当操作系统 CPU 负载较高, 可以降低流量控制阈值, 减少 HiLog 日志处理消耗的 CPU 资源；</li>
+</ul>
+</li>
+</ul>
+<h3 id="5-架构--模块设计">5. 架构 &#x26; 模块设计</h3>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAwCdASogAAwAPt1eqE0opSQiMAgBEBuJaQAAetF4bsIAAP7wrZIbkkPJO2ljsvUCAAAA" alt="" width="827" height="317" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/9a08a9436ffe7671d7ef6a8d30b58770298f971b6c1b14395411e41d1ade0404.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAwCdASogAAwAPt1eqE0opSQiMAgBEBuJaQAAetF4bsIAAP7wrZIbkkPJO2ljsvUCAAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:827/317"><noscript><img src="https://cdn.sjtuxhw.top/images/9a08a9436ffe7671d7ef6a8d30b58770298f971b6c1b14395411e41d1ade0404.webp" alt="" width="827" height="317" loading="lazy"></noscript>
+<ul>
+<li>标准 Hilog（L2-L5）：维护守护进程 hilogd 实现高性能的日志缓冲区管理；</li>
+<li>轻量 Hilog（L1）：直接将日志写入内核的缓冲区中；</li>
+</ul>
+<p>其中：</p>
+<ul>
+<li>
+<p><code>libhilog</code>：提供头文件 &#x26; 动态链接库。一方面提供静态写日志接口, 另一方面负责运行时日志生成。附加：</p>
+<ul>
+<li>写日志接口的敏感数据标识, 实现数据安全；</li>
+<li>基于进程的日志流控机制, 实现对所有进程日志写入资源的合理分配；</li>
+</ul>
+<p>轻量 Hilog：添加敏感数据标识和流控后, 将日志直接写入内核缓冲区；</p>
+<p>标准 Hilog：直接发送至 <code>hilogd</code> 模块；</p>
+</li>
+<li>
+<p><code>hilogtool</code>：提供读日志能力。一方面提供与操作系统 Shell 交互的能力, 另一方面负责执行读日志任务。</p>
+<ul>
+<li>开发者通过 Shell 命令控制日志打印或日志持久化任务；</li>
+<li>根据平台种类，从不同位置读取日志；</li>
+</ul>
+</li>
+<li>
+<p><code>hilogd</code>：面向 L2–L5 平台设计的高性能日志缓冲区 (<code>hilog_buffer</code>) 及其管理模块；</p>
+<ul>
+<li>与系统的其他模块是解耦的（IPC 交互）；</li>
+<li>提供日志监听、排序和存储的功能, 其运行时具备系统守护进程的特性；</li>
+</ul>
+</li>
+</ul>
+<p>图中“内核缓冲区”含义不同：</p>
+<ul>
+<li>轻量 Hilog：指 LiteOS 内核的内核日志缓冲区, 负责暂存全量的日志信息；</li>
+<li>标准 Hilog：指 Linux 的内核日志缓冲区, hilogd 将会读取其中的日志信息到 <code>hilog_buffer</code>, 保证 <code>hilog_buffer</code> 中拥有系统的全量日志信息；</li>
+</ul>
+<h3 id="6-hilog-日志系统-ipc">6. HiLog 日志系统 IPC</h3>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASogABAAPt1cpkyopSOiMAgBEBuJaWnxADi6AAD+8BGZUnkXudjsZcCvfCwAAA==" alt="" width="870" height="447" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/8a7ccb83462a7e8cda7dd0b0a0cd82260c8cae6ec4988c1578f9c0874eb1980a.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASogABAAPt1cpkyopSOiMAgBEBuJaWnxADi6AAD+8BGZUnkXudjsZcCvfCwAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:870/447"><noscript><img src="https://cdn.sjtuxhw.top/images/8a7ccb83462a7e8cda7dd0b0a0cd82260c8cae6ec4988c1578f9c0874eb1980a.webp" alt="" width="870" height="447" loading="lazy"></noscript>
+<ul>
+<li>
+<p><code>socket_input</code> 服务端：采用 I/O Multiplxing，而不是多线程策略。因为下面的原因导致单独线程处理会浪费资源：</p>
+<ul>
+<li>日志的写入存在并发特征；</li>
+<li>每个进程在每个时间段产生的日志数量是不定的, 且每一条日志的长度 (字节数) 也是不等的, 因此日志的写入数据量存在时间分布不均匀特征；</li>
+</ul>
+</li>
+<li>
+<p><code>socket_input</code> 客户端：采用非阻塞 IO 模型 (non-blocking input/output)，异步传输；由于服务端 I/O Multiplxing 不能保证及时处理，因此同步方式会使进程阻塞。</p>
+</li>
+<li>
+<p><code>socket_output</code> 客户端/服务端均采用阻塞 IO (blocking input/output) 模型构建；</p>
+<ul>
+<li>读日志事件的数据量较大且需要确保数据到达的先后顺序；</li>
+<li>从需求分析不会同时存在太多读日志进程, 因此阻塞 IO 不会给系统带来过大的负担；</li>
+</ul>
+<p>因此：</p>
+<ul>
+<li>
+<p><code>hilogtool</code>, 维护各自的 <code>socket_output</code> 客户端向 <code>hilogd</code> 发送读日志请求；</p>
+</li>
+<li>
+<p><code>hilogd</code> 对于每一个客户端创建一个线程操作 <code>socket_output</code> 服务端；</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>而对于轻量 HiLog 而言，IPC 机制直接采用 <code>ioctl</code>；</p>
+<h3 id="6-hilog-日志数据安全">6. HiLog 日志数据安全</h3>
+<p>为了平衡安全性和性能开销, 在设计 HiLog 的数据安全能力时**重点考虑了变量的安全问题<strong>。仅基于静态的源码分析难以捕捉是否有敏感数据会被日志系统记录, 因此</strong>变量是敏感数据泄露的重要风险因素**。</p>
+<p>开发者指定变量的敏感标识，HiLog 通过识别这些标识来提供数据安全能力。</p>
+<p>敏感数据标识分为 2 种, 分别是公开标识 <code>{public}</code> 和隐藏标识 <code>{private}</code>，例如 <code>"%{public}s"</code>，<code>"%{private}s"</code>；</p>
+<p>若修饰 <code>{private}</code>, 在开启数据安全能力的情况下, libhilog 会以字符串 <code>"&#x3C;private>"</code> 替换原参数后, 再将对应日志发送到 <code>hilog_buffer</code>；</p>
+<img src="data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASogAAUAPt1cpkyopSOrMAgBYBuJaQAAeyAA/vC5S/wlQvAAAAA=" alt="" width="921" height="148" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c8c5f11b020259cc67851b6e691103743e66ee2d03d0bf2eca07f62736dcc68c.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAgCdASogAAUAPt1cpkyopSOrMAgBYBuJaQAAeyAA/vC5S/wlQvAAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:921/148"><noscript><img src="https://cdn.sjtuxhw.top/images/c8c5f11b020259cc67851b6e691103743e66ee2d03d0bf2eca07f62736dcc68c.webp" alt="" width="921" height="148" loading="lazy"></noscript>
+<h3 id="7-hilog-日志流量控制">7. HiLog 日志流量控制</h3>
+<p>作为实现系统资源合理分配的手段, HiLog 提供日志流量控制 (简称流控) 机制, 避<strong>免部分进程日志流量过大造成的系统负载过高和日志丢包问题</strong>。</p>
+<p>流量控制原理：</p>
+<img src="data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASogAAwAPt1apkyopSOiMAgBEBuJZwDA3CHw3Y7+JWAA/u3cQYqWfig9ahFiBIk3ZCeArtYnjekipYAA" alt="" width="823" height="313" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/595f575e36d7365c6e9f3ef16cb67b00a835cd1e7d57279023071b0c050cdf80.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAABwAwCdASogAAwAPt1apkyopSOiMAgBEBuJZwDA3CHw3Y7+JWAA/u3cQYqWfig9ahFiBIk3ZCeArtYnjekipYAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:823/313"><noscript><img src="https://cdn.sjtuxhw.top/images/595f575e36d7365c6e9f3ef16cb67b00a835cd1e7d57279023071b0c050cdf80.webp" alt="" width="823" height="313" loading="lazy"></noscript>
+<ul>
+<li>设置流量阈值 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>，每个时间片段 Δt 内统计日志流量, 当某个时间片段内的日志流量超出阈值 q 时, 按照默认配额或者进程白名单设置的配额进行控制, 对超出配额的日志进行抛弃；</li>
+<li>这种控制方法会在 进程端（<code>libhilog</code>）和业务端（<code>hilogd</code>）同时开展，可以平衡 IPC 资源的使用并降低性能开销；</li>
+<li>除了从进程端进行流控，HiLog 可以跨进程针对同一业务流控。OH 使用 <code>Domain</code>（领域标识）将进程归类，具备相同 Domain 的进程被归纳为同一业务，然后在业务粒度上进行流控。</li>
+</ul>
+<p>注：轻量 HiLog 不存在 <code>hilogd</code>，不存在业务流控，只有进程流控。实际上本身轻量级设备无法运行大量进程，因此这么做本身没有问题。</p>
+<h3 id="8-hilog-日志缓冲区管理">8. HiLog 日志缓冲区管理</h3>
+<p>对于标准 HiLog 而言，使用如图**双循环链表**作为缓冲区 <code>hilog_buffer</code> 的数据结构：</p>
+<img src="data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAwCdASogAAcAPt1cp0yxJSOiMAgCIBuJZwDKADBhiRAAAP7wfP33wjHcXGzkqE4tQAAA" alt="" width="671" height="143" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6b246ccbcfcd553b1d5db90535d9f6050e4dff64864627a9f70ff4a2e6b67270.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAwAwCdASogAAcAPt1cp0yxJSOiMAgCIBuJZwDKADBhiRAAAP7wfP33wjHcXGzkqE4tQAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:671/143"><noscript><img src="https://cdn.sjtuxhw.top/images/6b246ccbcfcd553b1d5db90535d9f6050e4dff64864627a9f70ff4a2e6b67270.webp" alt="" width="671" height="143" loading="lazy"></noscript>
+<ul>
+<li>高效利用碎片化的内存空间；</li>
+<li>有效降低日志的排序、插入、读取等操作时指针需要跳转的链表节点数目；</li>
+</ul>
+<p>其特性如下：</p>
+<ol>
+<li>
+<p>时间戳有序（为了给开发和维护人员提供符合逻辑的信息）：<code>hilog_buffer</code> 中的数据按照日志数据的时间戳排序。这个特性需要编码时保证，因为 OH 是分时操作系统，随机的延时会导致日志产生时间顺序与到达缓冲区的时间顺序不一致，进而增大日志理解难度。因此提供两种排序方案：</p>
+<ul>
+<li>先排序：日志在写入日志缓冲区时进行排序；</li>
+<li>后排序：从缓冲区读取日志进行输出时排序；</li>
+</ul>
+<p>由于 HiLog 单生产者、多消费者模型，因此采用 “先排序” 的方案。</p>
+<blockquote>
+<p>原因如下：</p>
+<ul>
+<li>“先排序”方案执行一次排序即可解决顺序问题。并且由于缓冲区内日志有序, 排序是较为简单的, 只需将新到日志的时间戳依次与缓冲区日志的时间戳进行比较 (由新到旧) 然后插入即可；</li>
+<li>“后排序”需要每个消费者都进行排序, 由于缓冲区内日志无序, 消费者需要遍历一次链表才能排序一条日志, 效率较低；</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>读写指针：<code>hilog_buffer</code> 包含 3 类读写指针成员：</p>
+<ul>
+<li>写指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span>：指向当前最新日志结点；</li>
+<li>公共读指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>：指向当前最旧的日志节点；</li>
+<li>读者指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>：位于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 间若干份，以供不同的日志读需求；</li>
+</ul>
+</li>
+<li>
+<p>单生产者、多消费者模型：</p>
+<ul>
+<li>在 <code>hilogd</code> 中只运行一个生产者线程。插入日志时扫描日志应该处于的时间区间并移动 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 插入（可能在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 当前指向结点前或后）；如果新插入的日志记录在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 的前面，则将 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 移动到该结点。最终 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> 需要复位至时间最新的结点；</li>
+<li>每个消费者独占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 指针，起始时将读指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 指向公共读指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 所指节点, 接下来操作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 依次读取后续节点；</li>
+</ul>
+</li>
+<li>
+<p><code>hilog_buffer</code> 线程同步：仅处理生产者和消费者间的并发同步问题就行（读者间不存在同步问题）。</p>
+<ul>
+<li>对 “消费者跳转读指针” 和 “生产者调整链表结构” 这两类过程加锁即可；</li>
+</ul>
+<p>考虑两种锁：线程互斥锁（<code>mutex</code>）和 CAS（Compare And Swap）；</p>
+<blockquote>
+<p>mutex:  CPU 占用低、不存在 ABA Problem；缺点在于存在 domain switch 开销；</p>
+<p>CAS:  无需 domain switch；单需要轮询锁状态, CPU 消耗大, 并且存在 ABA 风险；</p>
+<p>综合考虑：</p>
+<ul>
+<li>资源消耗：在单生产者、多消费者的场景下，多个 client 轮询 CAS 可能对移动终端设备不友好；</li>
+<li>临界区执行时间较长：使用 mutex 带来的 domain switch 开销不显著。</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>缓冲区容量可定制：缓冲区容量上限可配置。当 hilog_buffer 容量已达上限时, 插入数据会导致时间戳最早的一部分数据被删除, 以存储最新的数据；总体过程：</p>
+<ol>
+<li>将公用读指针 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> 指向**剩余数据（不包括将要被删除的结点）**中最旧的节点；</li>
+<li>遍历检查读者列表中每个读者的读指针是否指向将被删除的节点，如果是，则移至 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>；</li>
+<li>最终释放要被删除的结点；</li>
+</ol>
+</li>
+</ol>
+<h3 id="9-hilog-日志系统持久化--压缩">9. HiLog 日志系统持久化 &#x26; 压缩</h3>
+<p>日志持久化：</p>
+<p>使用一般的日志轮替机制。指定日志文件的总数和每个日志文件的大小，日志系统的内存部分大小与一个日志文件大小匹配。</p>
+<p>当正在写入的文件超过规定阈值后创建新日志文件，当日志文件数量超过规定阈值时删除最旧的日志文件；</p>
+<p>日志压缩：</p>
+<p>提供两种不同的日志压缩方法, 一种是日志流压缩（从日志缓冲区读取日志, 接下来将日志作为比特流输入压缩算法接口。使用 zlib 流压缩算法库），另一种是日志文件压缩（主要面向小流量的写日志场景，先创建临时日志文件，后续压缩并删除）。</p>
+<blockquote>
+<p>当日志流量较小时, 如果采用流压缩方法, 压缩算法的输出数据量达到单文件大小阈值需要很长的时间, 期间一旦出现系统崩溃或断电问题, 就会导致内存中的日志数据丢失。</p>
+</blockquote>
+<h2 id="hilog-日志系统实验分析">HiLog 日志系统实验分析</h2>
+<p>基本性能、流控性能、持久化性能、设备兼容性分析、数据安全能力分析。</p>
+<h2 id="总结">总结</h2>
+<p>完成了前述的几项基本要求、遵循了前述的设计原则；</p>
+<p>同时也反映出 <code>HiLog</code> 的一些问题与改进空间：</p>
+<ol>
+<li>
+<p>业界对于日志系统的数据安全的研究较少, HiLog 的轻量化数据安全能力是对于日志数据安全问题的初步探索；</p>
+</li>
+<li>
+<p>OpenHarmony 作为分布式操作系统, 原生支持分布式能力。</p>
+<p><strong>然而目前 HiLog 尚不具备从多设备统一收集日志并进行管理的能力</strong>. 这种缺陷对于分布式能力的开发和调试造成了一定的不便, 具备优化的空间；</p>
+<p>构造分布式日志系统有两个重要的问题需要解决, 其一是设备间高速、高稳定的连接问题, 其二是多设备的时钟同步问题。</p>
+<p>对于第 1 个问题, 可以等待 OpenHarmony 的软总线 (SoftBus) 技术成熟后，利用 SoftBus 作为稳定高速的日志传输的通道；</p>
+<p>对于第 2 个问题, 可以考虑基于精确时间协议 (precision time protocol, PTP) 实现无线局域网内的多设备时钟同步；</p>
+</li>
+</ol></div></div><section class="reaction-zone" aria-label="Reader reactions and comments"><p class="reaction-fallback">Comments are powered by Waline, an external service.</p><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="Z1Xm7kW" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;post-8d2f70cd-77c8-45d7-8558-addd9b4eb383&quot;],&quot;comments&quot;:[0,true],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;cn&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone"><div></div><p class="reaction-fallback" role="status">Loading reader comments…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

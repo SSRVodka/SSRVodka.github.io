@@ -1,0 +1,1021 @@
+<!DOCTYPE html><html lang="en" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="用 MySQL 练习数据检索、排序、筛选与多表联结"><meta property="article:published_time" content="2026-08-03T08:29:46.190Z"><link rel="canonical" href="https://blog.sjtuxhw.top/knowledge/tools/getting-started-with-sql/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Getting Started with SQL · SSRVodka's Blog"><meta property="og:description" content="用 MySQL 练习数据检索、排序、筛选与多表联结"><meta property="og:url" content="https://blog.sjtuxhw.top/knowledge/tools/getting-started-with-sql/"><meta name="twitter:card" content="summary"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Getting Started with SQL","headline":"Getting Started with SQL","description":"用 MySQL 练习数据检索、排序、筛选与多表联结","url":"https://blog.sjtuxhw.top/knowledge/tools/getting-started-with-sql/","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"en","datePublished":"2026-08-03T08:29:46.190Z"}</script><title>Getting Started with SQL · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:knowledge"><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:knowledge">knowledge</span><time datetime="2026-08-03T08:29:46.190Z">Aug 3, 2026</time></div><h1>Getting Started with SQL</h1><p class="page-intro">用 MySQL 练习数据检索、排序、筛选与多表联结</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/SQL/">SQL</a></li><li><a href="/tags/MySQL/">MySQL</a></li><li><a href="/tags/Database/">Database</a></li></ul></div></header><div class="knowledge-layout"><nav class="knowledge-nav" aria-label="Knowledge hierarchy"><p class="eyebrow">Tools/SQL/MySQL</p><ol><li><a href="/knowledge/tools/getting-started-with-sql/" aria-current="page">Getting Started with SQL</a></li></ol><a href="/knowledge/">All topics <span aria-hidden="true">↗</span></a></nav><div><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/knowledge/">Knowledge</a> / <a href="/knowledge/#category-tools">Tools</a> / <a href="/knowledge/#category-tools%2FSQL">SQL</a> / <a href="/knowledge/#category-tools%2FSQL%2FMySQL">MySQL</a> / Getting Started with SQL</nav><div class="prose"><p><i>written by SJTU-XHW</i></p>
+<p><i>本部分文章是 SQL 的基础部分，纪念我丢掉的 SQL 笔记</i> 😭</p>
+<p><i>本人知识浅薄，文章难免有问题或缺漏，欢迎批评指正！</i></p>
+<p>Reference: 《 <a href="https://forta.com/books/0135182794/">SQL 必知必会 (第 5 版 )</a> 》</p>
+<hr>
+<p>[TOC]</p>
+<h1 id="使用前须知">使用前须知</h1>
+<p>本系列文章的 “章末习题” 使用的数据库和表的关系如下图所示；</p>
+<img src="data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogABUAPt1orFEopaQnKAgBEBuJaQAAQzkTgAD+8H/w9GwT+sD1wRrhAAA=" alt="" width="600" height="406" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/671542d57714bcd61145d4ffb67ef413ae3c1544e2a6b76fa62ca1a64511099f.jpg" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADwAgCdASogABUAPt1orFEopaQnKAgBEBuJaQAAQzkTgAD+8H/w9GwT+sD1wRrhAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:600/406"><noscript><img src="https://cdn.sjtuxhw.top/images/671542d57714bcd61145d4ffb67ef413ae3c1544e2a6b76fa62ca1a64511099f.jpg" alt="" width="600" height="406" loading="lazy"></noscript>
+<p>这里提供创建表和数据的 SQL 文本（以 MySQL 为例）：<a href="./generate.sql">generate.sql</a>，可以在搭建好 MySQL 环境后直接导入它，以备后面章末习题使用；</p>
+<h1 id="chapter-0-数据库的基本概念">Chapter 0 数据库的基本概念</h1>
+<ul>
+<li>
+<p>数据库（从 SQL 角度看）：<strong>以某种有组织的方式存储的数据集合</strong>；</p>
+</li>
+<li>
+<p>关系型数据库 &#x26; 非关系型数据库</p>
+<ul>
+<li>关系型数据库：采用关系模型、遵循关系代数模式来组织数据的数据库（例如 MySQL、PostgreSQL等）；<strong>关系模型类似二维表，允许表间数据相互关联，支持多表查询</strong>；</li>
+<li>非关系型数据库（No SQL）：不依赖关系模型的、分布式的数据库（例如 MongoDB、Redis 等）；<strong>以键值来存储，结构不稳定，每个元组的字段可以不相同，可以面向高并发key-value读写 / 面向文档</strong>；</li>
+</ul>
+<div>表一 关系型数据库 &#x26; 非关系型数据库比</div>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <td>项目</td>
+        <td>RDB</td>
+        <td>NOSQL(Not Only SQL)</td>
+    </tr>
+    <tr>
+        <td>是否依赖关系模型</td>
+        <td>是，二维表容易理解</td>
+        <td>否，key-value 存储较为零散</td>
+    </tr>
+    <tr>
+        <td>是否有通用的 SQL</td>
+        <td>有，使用方便</td>
+        <td>无，无法提供WHERE字段查询</td>
+    </tr>
+    <tr>
+        <td>事务的一致性</td>
+        <td>强，ACID属性易于维护</td>
+        <td>弱，适宜面向网络/文档/高并发读写等场景</td>
+    </tr>
+    <tr>
+        <td>拓展能力</td>
+        <td>纵向，依赖处理能力提升</td>
+        <td>横向，天然分布式</td>
+    </tr>
+    <tr>
+        <td>存储数据</td>
+        <td>适宜结构化数据，例如账户、地址</td>
+        <td>适宜非结构化数据，例如文章、评论</td>
+    </tr>
+</tbody></table></div>
+<p>注：一般生产环境会使用 <code>RDB + NoSQL</code> 组合方案，互相取长补短；</p>
+<p>⚠ <strong>本文章仅讨论关系型数据库中的 标准 SQL</strong>；</p>
+</li>
+<li>
+<p>数据库管理系统（DBMS）：俗称数据库管理系统；<strong>数据库是通过 DBMS 创建和操纵的容器</strong>；</p>
+<blockquote>
+<p>MySQL、mariaDB、mongoDB、SQLite 等等都是 DBMS，而它们创建的数据库才是真正的 “数据库”；</p>
+</blockquote>
+</li>
+<li>
+<p>表（table）：某种特定类型数据的结构化清单；</p>
+<blockquote>
+<p><strong>根据定义，可以理解为：在数据库（相当于文件柜）中，存放文件需要放在特定的档案中，这个“文件柜”中的“档案”就是表；</strong></p>
+<p><strong>表存储的是同一种类型的数据或清单，便于归类和查找</strong></p>
+</blockquote>
+</li>
+<li>
+<p>表名：表的唯一标识符（ID），在一个数据库中唯一，但不同数据库的表之间名字可以相同；</p>
+</li>
+<li>
+<p>模式（schema）：关于数据库和表的布局及特性的信息；</p>
+<blockquote>
+<p><strong>描述数据库中特定的表，或者描述整个数据库及表的关系</strong>；</p>
+<p>包括：储存什么数据？数据如何分解（parse）？各部分信息如何命名？……</p>
+</blockquote>
+</li>
+<li>
+<p>列（column）：表中的一个字段，存储表的某一个部分/领域（field）的信息；</p>
+<blockquote>
+<p><strong>所有表都是由一个或多个列组成</strong>；</p>
+</blockquote>
+<blockquote>
+<p><strong>正确地按需求对数据列分解对于分类、过滤意义重大</strong>；例如，将国家和省市信息组合在一个列中，那么仅按省市查找的难度就比 “国家、省市信息分开在两列中” 的情况更大；</p>
+</blockquote>
+</li>
+<li>
+<p>数据类型：每一列需要有相应的数据类型，限制该列存储的数据（以方便分类和查找）；</p>
+<blockquote>
+<p>对表的各列设计数据类型也是重要的：正确地设计数据类型不仅可以帮助正确分类和查找，还可以优化磁盘容量；</p>
+</blockquote>
+<p>⚠ <strong>因为有些 DBMS 中同一个数据类型的名称不一样（数据类型兼容问题），即便名称相同，定义可能不一样，所以应该总是查阅文档、学习和应用时需要注意</strong>；</p>
+</li>
+<li>
+<p>行：表中的一个记录（从技术上说，行才是正确的术语）；</p>
+</li>
+<li>
+<p>主键（primary key）：表中的每一行都应该有一列（或几列）可以<strong>唯一标识自己（ID）</strong>；</p>
+<blockquote>
+<p><strong>没有主键，更新、删除数据库表的特定行就极其困难，不能保证没有误操作</strong>；</p>
+<p>所以规范来说，表应该总是定义主键；</p>
+</blockquote>
+<p><strong>主键的要求</strong>：</p>
+<ol>
+<li><strong>互异性</strong>：表的任意两行都不具有相同主键值；</li>
+<li><strong>非空性</strong>：每一行必须具有一个主键值（不允许为 NULL 空值）；</li>
+<li><strong>固定性</strong>：主键列中的值不允许修改和更新；</li>
+<li><strong>不可重用性</strong>：如果表的一行从表中被删除，那么它的主键不能赋给以后的新行；</li>
+</ol>
+</li>
+<li>
+<p>SQL：<code>Structured Query Language</code>，结构化查询语言（专门用来与数据库沟通的语言）；</p>
+<ol>
+<li>不是某个数据库厂商、某类 DBMS 特有的语言；</li>
+<li>关键字数量极少，但功能强大；</li>
+</ol>
+<blockquote>
+<p>本文章不考虑某些 DBMS 的 SQL 扩展（某个厂商独有、独自开发的），仅讨论标准 SQL（ANSI SQL）；</p>
+</blockquote>
+</li>
+<li>
+<p>SQL 的关键字：作为 SQL 组成部分的保留字，不能用作表 / 列的名字；会在以后章节中逐渐提及；</p>
+</li>
+<li>
+<p>SQL 语言注意事项</p>
+<ol>
+<li>
+<p>SQL 语句的结束：以分号结尾；</p>
+</li>
+<li>
+<p>SQL 语句不区分大小写，但习惯上约定俗成：关键字大写、列/表名小写；</p>
+</li>
+<li>
+<p>在一个 SQL 语句未结束时，可以在两个词间添加换行，不会有影响，一般是方便阅读；</p>
+</li>
+<li>
+<p>SQL 语言的索引<strong>从0开始</strong>，因此也是一种 <strong>0-index 语言</strong>；</p>
+</li>
+<li>
+<p>注释方式：行内注释 <code>--</code>（后面跟一个空格）、单行注释 <code>#</code> （某些 DBMS 不支持）、多行注释 <code>/* [contents] */</code>；</p>
+<blockquote>
+<p>好习惯：和 其他所有编程语言一样，必要时多加注释；</p>
+</blockquote>
+</li>
+</ol>
+</li>
+</ul>
+<h1 id="chapter-1-数据检索">Chapter 1 数据检索</h1>
+<h2 id="11-select-语句">1.1 SELECT 语句</h2>
+<ul>
+<li>
+<p>用途：从一个或多个表中检索信息；</p>
+</li>
+<li>
+<p>语法</p>
+<ul>
+<li>
+<p>检索某一个表的 <strong>某一个列</strong>：<code>SELECT &#x3C;column_name> FROM &#x3C;table_name>;</code></p>
+</li>
+<li>
+<p>同时检索 <strong>多个列</strong>：<code>SELECT &#x3C;col_name1, [col_name2, ...]> FORM &#x3C;table_name>;</code></p>
+</li>
+<li>
+<p>检索 <strong>所有的的列</strong>：<code>SELECT * FORM &#x3C;table_name>;</code></p>
+<blockquote>
+<p><strong>谨慎使用通配符（*），除非真的需要，或者不知道需要列的列名</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p>检索表中 <strong>某列不同的值</strong>（<code>DISTINCT</code> 关键字）：<code>SELECT DISTINCT &#x3C;col_name> FROM &#x3C;table_name>;</code></p>
+<p>⚠ <strong>不可以部分使用 <code>DISTINCT</code> 关键字，例如：<code>SELECT DISTINCT &#x3C;col_name1, col_name2> FROM &#x3C;table_name>;</code></strong></p>
+<p>因为 <code>DISTINCT</code> 作用于所有的列！部分使用会导致失去想要的结果（SQL 需要同时考虑其他列也有 <code>DISTINCT</code>，最后会出现组合的现象）；（而且这么做不符合逻辑）</p>
+<p>ℹ <strong>和 <code>DISTINCT</code>  相反的是 <code>ALL</code>，一般无需指定，因为这是默认行为</strong>；</p>
+</li>
+<li>
+<p>检索 <strong>结果限制</strong>（用来缩小范围找到想要的数据）</p>
+<ol>
+<li>
+<p>限制仅查询 N 行</p>
+<p>{% tabs LIMIT_SELECT %}</p>
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT &#x3C;col_name></span></span>
+<span class="line"><span>FROM &#x3C;table_name></span></span>
+<span class="line"><span>LIMIT N;</span></span></code></pre>
+<p>&#x3C;!— endtab —></p>
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT &#x3C;col_name></span></span>
+<span class="line"><span>FROM &#x3C;table_name></span></span>
+<span class="line"><span>WHERE ROWNUM &#x3C;= 5;	-- 行计数器</span></span></code></pre>
+
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#A0111F;--shiki-dark:#FF9492"> TOP</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 5</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">col_name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">table_name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT &#x3C;col_name></span></span>
+<span class="line"><span>FROM &#x3C;table_name></span></span>
+<span class="line"><span>FETCH FIRST 5 ROWS ONLY;</span></span></code></pre>
+
+<p>{% endtabs %}</p>
+<p><strong>以下仅以常见的 <code>MySQL</code>、<code>MariaDB</code>为例，不再赘述</strong>；</p>
+</li>
+<li>
+<p>限制指定行：<code>M ~ M+N</code></p>
+<p>⚠ <strong>SQL 语言 0-index</strong>；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT &#x3C;col_name></span></span>
+<span class="line"><span>FROM &#x3C;table_name></span></span>
+<span class="line"><span>LIMIT N OFFSET M; -- 即 0+M ~ 0+M+N</span></span>
+<span class="line"><span>-- 或者</span></span>
+<span class="line"><span>LIMIT M,N;</span></span></code></pre>
+</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p>习题</p>
+<ol>
+<li>
+<p>从 <code>customers</code> 表中检索所有的 <code>cust_id</code> 列的数据：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT cust_id</span></span>
+<span class="line"><span>FROM customers;</span></span></code></pre>
+</li>
+<li>
+<p>已知表 <code>OrderItems</code> （订单表）中存在一列 <code>prod_id</code>（产品 ID），问所有出现在订单中的产品 ID，要求每个产品 ID 仅显示一次：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT DISTINCT prod_id</span></span>
+<span class="line"><span>FROM OrderItems;</span></span></code></pre>
+</li>
+<li>
+<p>检索 <code>customers</code> 表中所有的列，再检索其中列 <code>cust_id</code>、<code>cust_name</code>、<code>cust_country</code> 的第 5~9 行：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT * FROM customers;</span></span>
+<span class="line"><span>SELECT cust_id, cust_name, cust_country</span></span>
+<span class="line"><span>FROM customers</span></span>
+<span class="line"><span>LIMIT 5 OFFSET 5;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span></code></pre>
+</li>
+</ol>
+</li>
+</ul>
+<h2 id="12-排序已检索数据">1.2 排序已检索数据</h2>
+<blockquote>
+<p>主要内容：<code>SELECT</code> 的 <code>ORDER BY</code> 子句；</p>
+</blockquote>
+<ul>
+<li>
+<p>子句（clause）的定义：SQL 语句由子句构成；</p>
+<blockquote>
+<ol>
+<li>有些子句是必需的，有些是可选的；</li>
+<li>一个子句通常是由一个关键字 + 所提供的数据组成；</li>
+</ol>
+</blockquote>
+<p>举例：SELECT 语句的 <code>FROM</code> 子句、<code>LIMIT</code> 子句、<code>ORDER BY</code> 子句等；</p>
+</li>
+<li>
+<p>语法</p>
+<ul>
+<li>
+<p>检索时 <strong>按某一列排序</strong>：<code>SELECT &#x3C;col_name1[, col_name2, ...]> FROM &#x3C;tb_name> ORDER BY &#x3C;col_nameN>;</code></p>
+<p>⚠ <strong>必须保证 <code>ORDER BY</code> 子句为 <code>SELECT</code> 语句的最后一句，否则会出错！</strong></p>
+<p>ℹ 排序依据的列可以不是选择列（即 <code>col_nameN</code> 可以不在 <code>col_name1, col_name2,...</code>中）；</p>
+</li>
+<li>
+<p>检索时 <strong>按多个列排序</strong>：<code>SELECT &#x3C;col_name1[, col_name2, ...]> FROM &#x3C;tb_name> ORDER BY &#x3C;col_nameN1, col_nameN2, ...>;</code></p>
+<blockquote>
+<p>含义：首先按 <code>col_nameN1</code> 排序，再按 <code>col_nameN2</code> 排序，有点像高考录取排序方法；</p>
+</blockquote>
+</li>
+<li>
+<p>检索时 <strong>使用已选择列的列号排序</strong>（仅仅是一种简化方法）：<code>SELECT &#x3C;col_Name1[, ...]> FROM &#x3C;tb_name> ORDER BY &#x3C;col_num1[, ...]>;</code></p>
+</li>
+<li>
+<p>检索时 <strong>指定排序方向</strong>：<code>SELECT &#x3C;col_name1[, ...]> FROM &#x3C;tb_name> ORDER BY &#x3C;col_nameN1[ASC/DESC][, ...]>;</code></p>
+<blockquote>
+<p>关键字 <code>ASC</code>（Ascending，<strong>默认升序</strong>）、<code>DESC</code>（Descending）；</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li>
+<p>习题</p>
+<ol>
+<li>
+<p>从 <code>Customers</code> 表中检索所有的顾客名称（<code>cust_names</code>），并按从 Z 到 A 的顺序显示结果：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT cust_names</span></span>
+<span class="line"><span>FROM Customers</span></span>
+<span class="line"><span>ORDER BY cust_names DESC;</span></span></code></pre>
+</li>
+<li>
+<p>从 <code>Orders</code> 表中检索顾客 ID（<code>cust_id</code>）和订单号（<code>order_num</code>），并先按顾客 ID 对结果进行排序，再按订单日期（<code>order_date</code>）倒序排列：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT cust_id, order_num</span></span>
+<span class="line"><span>FROM Orders</span></span>
+<span class="line"><span>ORDER BY cust_id ASC, order_ DESC;</span></span></code></pre>
+</li>
+</ol>
+</li>
+</ul>
+<h2 id="13-过滤已检索数据">1.3 过滤已检索数据</h2>
+<blockquote>
+<p>主要内容：<code>SELECT</code> 的 <code>WHERE</code> 子句、<code>SELECT</code> 的 <code>LIKE</code> 子句（模糊过滤）；</p>
+</blockquote>
+<ul>
+<li>
+<p><span id="user-content-principle">应用须知：<strong>对数据的过滤操作应该交给 SQL，而非上层的应用程序（开发语言）</strong>；</span></p>
+<blockquote>
+<p>原因：</p>
+<ol>
+<li>数据库 SQL 对于数据过滤优化力度远远大于你自己在外层写的，造成性能资源浪费；</li>
+<li>降低上层应用程序的可移植性、可读性、可维护性；</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p>过滤条件：也称“搜索条件”，用于根据特定操作提取表数据的子句；</p>
+<p>模糊过滤条件：使用类似正则式的方式确定过滤条件（仅适用于文本-string）；</p>
+</li>
+<li>
+<p>谓词（predicate）：某些关键字不是操作符，而是作为谓词使用，例如 <code>LIKE</code>；</p>
+</li>
+<li>
+<p>语法</p>
+<ul>
+<li>在检索时 <strong>过滤条件</strong>：<code>SELECT &#x3C;col_name[, ...]> FROM &#x3C;tb_name> WHERE &#x3C;cond>;</code></li>
+<li>在检索时 <strong>使用模糊过滤条件</strong>：<code>SELECT &#x3C;col_name[, ...]> FROM &#x3C;tb_name> WHERE &#x3C;col_str> LIKE &#x3C;pattern>;</code></li>
+</ul>
+</li>
+<li>
+<p><code>WHERE &#x3C;cond></code> 子句判断操作符：小于(等于)、大于(等于)（与普通编程语言相同），<strong>等于（<code>=</code>）</strong>，不等于（<code>!=</code> 或 <code>&#x3C;></code>），不小于（<code>!&#x3C;</code>），不大于（<code>!></code>）；</p>
+<blockquote>
+<p>另外：在指定两个值之间使用关键字操作符 <code>BETWEEN...AND...</code>，判断是否为 NULL <code>IS NULL</code>；</p>
+<p>以上操作符有冗余，有些 DBMS 不支持，请自行判断；</p>
+</blockquote>
+<p>⚠ <strong>注意1：NULL（空值）和字段包含0、空字符串、仅含空格的情况都不一样</strong>；</p>
+<p>⚠ <strong>注意2：只要使用了过滤条件，除了 <code>IS NULL</code> 操作符，其他的匹配无法选中匹配列记录为 NULL 的记录！</strong></p>
+<p>⚠ <strong>注意3：等于操作符和主流编程语言不一样，只有一个等号！</strong></p>
+</li>
+<li>
+<p><code>WHERE &#x3C;cond></code>  子句条件操作符：<code>AND</code>、<code>OR</code>、<code>NOT</code>、圆括号（改变运算顺序）；</p>
+<blockquote>
+<p>运算顺序同主流编程语言；</p>
+</blockquote>
+</li>
+<li>
+<p><code>WHERE &#x3C;cond></code> 子句包含操作符：<code>IN</code>、定元组（例如：<code>('DLL01', 'BRS01')</code>）；</p>
+<blockquote>
+<p>建议能用 <code>IN</code>，就用它：</p>
+<p>（例如：<code>SELECT prod_name FROM products WHERE prod_id == 'DLL01' OR prod_id == 'BRS01';</code> 不如 <code>SELECT prod_name FROM products WHERE prod_id in ('DLL01', 'BRS01');</code>）</p>
+<p>因为它有好处：</p>
+<ol>
+<li><code>IN</code> 操作符可读性更强；</li>
+<li>数据库底层优化 <code>IN</code> 可以使用一次 HASH 操作，效率高于 <code>OR</code> 连接的运算；</li>
+<li><code>IN</code> 操作符可以实现 <code>WHERE</code> 子句的嵌套（后面讨论）；</li>
+</ol>
+</blockquote>
+</li>
+<li>
+<p><code>WHERE</code> 子句的 <code>pattern</code>：</p>
+<div>表二 SQL pattern 和 正则式对比</div>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <td>SQL pattern</td>
+        <td>% (NULL excluded)</td>
+        <td>_</td>
+        <td>[char set]</td>
+        <td>[^char set]</td>
+    </tr>
+    <tr>
+        <td>Regex</td>
+        <td>.?</td>
+        <td>.</td>
+        <td>.[char set]</td>
+        <td>.[^char set]</td>
+    </tr>
+</tbody></table></div>
+<p>⚠ <strong>注意1：在 <code>LIKE</code> 匹配时，<code>pattern</code> 区分大小写！</strong></p>
+<p>⚠ <strong>注意2：在有些数据库的数据中，对于字符串数据类型按指定位存储时，不满位数的会填充以空格，因此 pattern 可能很难匹配到；正确做法是利用 SQL 自带函数去除字符串两边空格，后面讨论；</strong>、</p>
+<p>⚠ <strong>注意3：不宜过度使用通配符、不宜将通配符作为靠前的搜索条件；</strong></p>
+</li>
+<li>
+<p>习题</p>
+<ol>
+<li>
+<p>从Products 表中检索产品ID（<code>prod_id</code>）和产品名称（<code>prod_name</code>），只返回价格（<code>prod_price</code>）为 9 或更高的产品：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT prod_id, prod_name</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>WHERE prod_price >= 9;</span></span></code></pre>
+</li>
+<li>
+<p>从 <code>OrderItems</code> 表中检索出所有不同订单号（<code>order_num</code>），其中包含产品个数（<code>quantity</code>）在 100 个至 200 个之间：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT DISTINCT order_num</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>WHERE quantity BETWEEN 100 AND 200;</span></span>
+<span class="line"><span>-- 或者</span></span>
+<span class="line"><span>WHERE quantity >=100 AND quantity &#x3C;=200;</span></span></code></pre>
+</li>
+<li>
+<p>返回 <code>Products</code> 表中所有价格在 3 美元到 6 美元之间的产品的名称（<code>prod_name</code>）和价格（<code>prod_price</code>），然后先按价格、后按 ID （<code>prod_id</code>）对结果都进行降序排序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT prod_name, prod_price</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>WHERE prod_price BETWEEN 3 AND 6</span></span>
+<span class="line"><span>ORDER BY prod_name DESC, prod_id DESC;</span></span></code></pre>
+</li>
+<li>
+<p>查找所有至少订购了总量（<code>quantity</code>） 100 个的，ID 为 <code>BR01</code>、<code>BR02</code> 或 <code>BR03</code> 的订单。你需要返回<code>OrderItems</code> 表的订单号（<code>order_num</code>）、产品ID（<code>prod_id</code>）和数量，并按产品 ID 和数量进行升序排序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num, prod_id</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>WHERE quantity >= 100 AND prod_id IN ('BR01', 'BR02', 'BR03')</span></span>
+<span class="line"><span>ORDER BY prod_id, quantity;</span></span></code></pre>
+</li>
+<li>
+<p>从 <code>Products</code> 表中检索产品名称（<code>prod_name</code>）和描述（<code>prod_desc</code>），仅返回描述中未出现 <code>toy</code> 一词的产品。要求按产品名称对结果进行排序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT prod_name, prod_desc</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>WHERE NOT (prod_desc LIKE '%toy%')</span></span>
+<span class="line"><span>ORDER BY prod_name;</span></span></code></pre>
+</li>
+<li>
+<p>从 <code>Products</code> 表中检索产品名称（<code>prod_name</code>）和描述（<code>prod_desc</code>），仅返回在描述
+中以先后顺序同时出现 <code>toy</code> 和 <code>carrots</code> 的产品：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT prod_name, prod_desc</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>WHERE prod_desc LIKE '%toy%carrots%';</span></span></code></pre>
+</li>
+</ol>
+</li>
+</ul>
+<h1 id="chapter-2-字段格式化输出">Chapter 2 字段格式化输出</h1>
+<blockquote>
+<p>表中的列称为列，而在“计算字段”（格式化字段）中称为字段（field）；</p>
+<p><strong>格式化输出的思想也遵循<a href="#principle">本思想🔗</a></strong></p>
+</blockquote>
+<h2 id="21-字段拼接">2.1 字段拼接</h2>
+<p>{% tabs CONCAT %}</p>
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT Concat(col_name1/'string1'[, ...])</span></span>
+<span class="line"><span>FROM &#x3C;tb_name>;</span></span></code></pre>
+
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> col_name1</span><span style="color:#A0111F;--shiki-dark:#FF9492">/</span><span style="color:#032563;--shiki-dark:#ADDCFF">'string1'</span><span style="color:#A0111F;--shiki-dark:#FF9492"> +</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ... </span><span style="color:#A0111F;--shiki-dark:#FF9492">+</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> col_nameN</span><span style="color:#A0111F;--shiki-dark:#FF9492">/</span><span style="color:#032563;--shiki-dark:#ADDCFF">'stringN'</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#A0111F;--shiki-dark:#FF9492"> &#x3C;</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">tb_name</span><span style="color:#A0111F;--shiki-dark:#FF9492">></span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+
+
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT col_name1/'string1' || ... || col_nameN/'stringN'</span></span>
+<span class="line"><span>FROM &#x3C;tb_name>;</span></span></code></pre>
+
+<p>{% end tabs %}</p>
+<h2 id="22-简单算术运算和-strip">2.2 简单算术运算和 strip</h2>
+<p><code>+-*/</code> 和简单函数 <code>LTRIM(str)</code>（去左空格）、<code>RTRIM(str)</code>（去右空格）、<code>TRIM(str)</code>（去两边空格）；</p>
+<p>常见数学函数几乎都与主流编程语言相同（<code>SIN()</code>、<code>EXP()</code>、<code>ABS()</code> 等）；</p>
+<p>常量：<code>PI()</code>；</p>
+<p>⚠ <strong>以上描述都没有提及别名（alias，又称导出列，derived column），其实规范来说，对于所有的格式化输出（包括以后提及的），都应该设置别名，好处如下：</strong></p>
+<ol>
+<li>方便客户端引用。没有别名的格式化列无法被某些客户端使用，有些操作会变得困难；</li>
+<li>重命名包含不合法字符的原列名；</li>
+<li>提升可读性。在原来的列名含混、意义不清晰时扩充、具体化它；</li>
+</ol>
+<h2 id="23-普通函数处理">2.3 普通函数处理</h2>
+<p>⚠ <strong>本部分内容的可移植性会受到不同 DBMS 对函数名称和定义的影响</strong>；</p>
+<p>⚠ <strong>函数名称也不区分大小写</strong>；</p>
+<div>表三 SQL 普通函数对比</div>
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table>
+    <tbody><tr>
+        <th rowspan="2">函数用法</th>
+        <th colspan="5">函数语法</th>
+    </tr>
+    <tr>
+        <th>MySQL</th>
+        <th>SQL Server</th>
+        <th>DB2</th>
+        <th>SQLite</th>
+        <th>Oracle</th>
+    </tr>
+    <tr>
+        <td>字符串子串</td>
+        <td colspan="2">SUBSTRING()</td>
+        <td colspan="3">SUBSTR()</td>
+    </tr>
+    <tr>
+        <td>数据类型转换</td>
+        <td colspan="2">CONVERT()</td>
+        <td>CAST()</td>
+        <td colspan="2">因类型不同</td>
+    </tr>
+    <tr>
+        <td>取日期</td>
+        <td>CURDATE()</td>
+        <td>GETDATE()</td>
+        <td>CURRENT_DATE</td>
+        <td>DATE()</td>
+        <td>SYSDATE</td>
+    </tr>
+    <tr>
+        <td>格式化日期</td>
+        <td>YEAR()等</td>
+        <td>DATEPART(yy, DATE)</td>
+        <td>同 MySQL</td>
+        <td>strftime(strf, DATE)</td>
+        <td>EXTRACT(year FROM DATE)</td>
+    </tr>
+    <tr>
+        <td>去空格</td>
+        <td colspan="5">LTRIM()、RTRIM()、TRIM()</td>
+    </tr>
+    <tr>
+    	<td>求字符串长度</td>
+        <td>CHAR_LENGTH()</td>
+        <td>LEN()</td>
+        <td>STRING-LEGTH()</td>
+        <td colspan="2">LENGTH()</td>
+    </tr>
+    <tr>
+    	<td>求数据所占Byte</td>
+        <td>LENGTH()</td>
+        <td>DATALENGTH()</td>
+        <td>同 MySQL</td>
+        <td>TYPEOF()对应的Byte</td>
+        <td>LENGTHB()</td>
+    </tr>
+</tbody></table></div>
+tips 1. `SUBSTRING(str, start, end)`，其中 `end` 包含，且此处函数面向用户，是 **1-index**；
+<p><strong>tips 2. 还有些通用性比较好的函数：<code>UPPER()/LOWER()</code>（取大/小写）、<code>SOUNDEX()</code>（返回字符串的 <code>SOUNDEX</code> 值）</strong>;</p>
+<p><strong><code>SOUNDEX()</code> 适用于英文，实质是一种将单词转化为描述发音的字母数字算法，可以找出发音近似或相同的单词，在有一些误输入的查找中有用，比如顾客名 <code>Michael</code> 误输入为 <code>Michelle</code>，但二者的 <code>SOUNDEX()</code> 相同，因此可以匹配</strong>；</p>
+<h2 id="24-聚集函数">2.4 聚集函数</h2>
+<ul>
+<li>
+<p>定义：对表的<strong>某个列</strong>（某一行数据类型很可能不相同）运行的函数，仅计算返回一个值；</p>
+</li>
+<li>
+<p><code>AVG()</code> 平均值函数</p>
+<ol>
+<li>
+<p>**仅能针对单个列使用！！！**如果需要多个列，请依次书写；</p>
+<blockquote>
+<p>仅有一种特例（实质还是一个列——导出列）：<strong>列以算术运算符连接</strong>；</p>
+</blockquote>
+</li>
+<li>
+<p><strong>忽略值为 <code>NULL</code> 的行</strong>；</p>
+</li>
+</ol>
+</li>
+<li>
+<p><code>COUNT()</code> 计数函数</p>
+<ol>
+<li><code>COUNT(*)</code>：<strong>给表中的行计数，不忽略 <code>NULL</code></strong>；</li>
+<li><code>COUNT(column)</code>：<strong>给特定列的行计数，忽略 <code>NULL</code></strong>；</li>
+</ol>
+</li>
+<li>
+<p><code>MAX()/MIN()</code> 最值函数：<strong>返回升序 / 降序排序后的第一行</strong>；</p>
+</li>
+<li>
+<p><code>SUM()</code> 求和函数；</p>
+</li>
+<li>
+<p>注意事项</p>
+<ol>
+<li><strong>允许列结合算数运算符</strong>；</li>
+<li><strong>聚集不同值</strong>：如果对某列要按不同值进行聚集，应该在列名前指定 <code>DISTINCT</code>；</li>
+<li><strong>使用聚集函数时强烈建议取别名</strong>；</li>
+</ol>
+</li>
+</ul>
+<h2 id="25-数据分组">2.5 数据分组</h2>
+<blockquote>
+<p>主要内容：<code>SELECT</code> 的 <code>GROUP BY</code> 子句 和 <code>HAVING</code> 子句；</p>
+</blockquote>
+<ul>
+<li>
+<p>需求：在 2.4 中的聚集函数一般都是面向整个一列，或者一列的特定部分（如果使用了 <code>DISTINCT</code>、<code>WHERE</code> 约束）；但没法<strong>按照分类组来统计、聚集数据</strong>（例如按照 <code>date</code> 时间段分组求最大值），所以引入了<strong>数据分组</strong>；</p>
+</li>
+<li>
+<p>创建分组：<code>SELECT &#x3C;col_name-X, [AgFuctions]> FROM &#x3C;tb_name> GROUP BY &#x3C;col_name-X>;</code></p>
+<blockquote>
+<p>以上语句的含义指：将 <code>col_name-X</code> 先 <code>DISTINCT</code> 一下（<strong>所以上面的列名仅推荐使用 <code>col_name-X</code></strong>，即<strong>选择的列</strong>），再按 <code>col_name-X</code> 分组（内部完成），<strong>这时通配符 <code>*</code> 指代的对象会变成：当前选择列中 各自分好的组（意味着 <code>col_name-X</code> 只能有一个，否则不能使用通配符 <code>*</code>）</strong>！</p>
+<p>ℹ 你可以使用聚集函数的 <code>*</code> 来试一试上面的理论；</p>
+</blockquote>
+</li>
+<li>
+<p>分组的性质</p>
+<ol>
+<li>
+<p>数据列中 <code>NULL</code> 会被分为一组；</p>
+</li>
+<li>
+<p><strong><code>GROUP BY</code> 子句必须在 <code>WHERE</code> 子句后，在 <code>ORDER BY</code> 子句之后</strong>；</p>
+<blockquote>
+<p><code>GROUP BY</code> 必须在 <code>WHERE</code> 之后的原因：</p>
+<p><strong><code>GROUP BY</code> 产生内部分组，而 <code>WHERE</code> 只能对所有行筛选，完全没有分组的概念</strong>，所以 <code>WHERE</code> 不能筛选分组（否则造成意想不到的结果）！</p>
+<p>应该使用可以筛选分组的子句：<code>HAVING</code>（这个子句除了<strong>多了一个“可以筛选分组”的功能</strong>，其他使用与 <code>WHERE</code> 几乎一致、可以替代；但标准来说只有 <code>GROUP BY</code> + 需要筛选时才用到 <code>HAVING</code>）</p>
+</blockquote>
+</li>
+<li>
+<p><code>GROUP BY</code>  子句允许嵌套分组；</p>
+</li>
+</ol>
+</li>
+<li>
+<p>过滤分组：<code>SELECT &#x3C;col_name-X [AgFunctions]> FROM &#x3C;tb_name> GROUP BY &#x3C;col_name-X> HAVING &#x3C;cond>;</code></p>
+</li>
+<li>
+<p>排序分组：<code>SELECT &#x3C;col_name-X [AgFunctions]> FROM &#x3C;tb_name> GROUP BY &#x3C;col_name-X> ORDER BY &#x3C;col_name-X>;</code></p>
+<p>⚠ 虽然你可能发现 <code>GROUP BY</code> 本身就可以按分组后的结果排序，但这个行为不在 SQL 规范中，<strong>所以如果有需要对分组进行排序，仍需要 <code>ORDER BY</code> 子句</strong>，不能仅仅依赖 <code>GROUP BY</code>；</p>
+</li>
+</ul>
+<h2 id="26-本章习题">2.6 本章习题</h2>
+<ol>
+<li>
+<p>从 <code>Vendors</code> 表中检索 <code>vend_id</code>、<code>vend_name</code>、<code>vend_address</code> 和 <code>vend_city</code>，将 <code>vend_name</code> 重命名为 <code>vname</code>，将 <code>vend_city</code> 重命名为 <code>vcity</code>，将 <code>vend_address</code> 重命名为 <code>vaddress</code>。再按供应商名称对结果进行排序。注意所有的字符串变量的存储都有定长、记录前可能有空格：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT vend_id,</span></span>
+<span class="line"><span>	TRIM(vend_name) AS vname,</span></span>
+<span class="line"><span>	TRIM(vend_city) AS vcity,</span></span>
+<span class="line"><span>	TRIM(vend_address) AS vaddress</span></span>
+<span class="line"><span>FROM Vendors</span></span>
+<span class="line"><span>ORDER BY vname;</span></span></code></pre>
+</li>
+<li>
+<p>商店正在进行打折促销，所有产品均降价 10%. 编写 SQL 语句，从 <code>Products</code> 表中返回 <code>prod_id</code>、<code>prod_price</code> 和 <code>sale_price</code>，其中<code>sale_price</code> 是一个包含促销价格的计算字段：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT prod_id, prod_price,</span></span>
+<span class="line"><span>	prod_price*0.9 AS sale_price</span></span>
+<span class="line"><span>FROM Products;</span></span></code></pre>
+</li>
+<li>
+<p>假设商店已经上线了，正在创建顾客账户。所有用户都需要登录名，默认登录名是其名称和所在城市的组合。在表 <code>Customers</code> 中编写 SQL 语句，返回顾客 ID（<code>cust_id</code>）、顾客名称（<code>cust_name</code>）和登录名（<code>user_login</code>），其中登录名全部为大写字母，并由顾客联系人的前两个字符（<code>cust_contact</code>）和其所在城市的前三个字符（<code>cust_city</code>）组成。例如，我的登录名是 <code>BEOAK</code>（<code>Ben Forta</code>，居住在 <code>Oak Park</code>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT cust_id, cust_name,</span></span>
+<span class="line"><span>	UPPER(</span></span>
+<span class="line"><span>        CONCAT(</span></span>
+<span class="line"><span>            SUBSTRING(cust_contact, 1, 2),</span></span>
+<span class="line"><span>            SUBSTRING(cust_city, 1, 3)</span></span>
+<span class="line"><span>        )</span></span>
+<span class="line"><span>    ) AS user_login</span></span>
+<span class="line"><span>FROM Customers;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，返回 2020 年 1 月的所有订单（<code>Orders</code> 表）的订单号（<code>order_num</code>）和订单日期（<code>order_date</code>），并按订单日期排序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num, order_date</span></span>
+<span class="line"><span>FROM Orders</span></span>
+<span class="line"><span>WHERE date_format(order_date, '%Y-%m') = '2020-01'</span></span>
+<span class="line"><span>ORDER BY order_date;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，找出 <code>Products</code> 表中的 <code>num_items</code> 项的总个数（不包括 <code>NULL</code>）、值不同的个数、最小、最大、平均值，列在一个表格中：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT COUNT(num_items) AS total_cnt,</span></span>
+<span class="line"><span>	COUNT(DISTINCT num_items) AS dist_cnt,</span></span>
+<span class="line"><span>	MIN(num_items) AS min_items,</span></span>
+<span class="line"><span>	MAX(num_items) AS max_items,</span></span>
+<span class="line"><span>	AVG(num_items) AS avg_items</span></span>
+<span class="line"><span>FROM Products;</span></span></code></pre>
+</li>
+<li>
+<p>计算 <code>OrderItems</code> 表中各行所要花费的金钱总和（物品数量 <code>quantity</code> * 物品价格 <code>item_price</code> 再求和）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT SUM(quantity * item_price) AS total_cost FROM OrderItems;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，确定 <code>Products</code> 表中价格不超过 10 美元的最贵产品的价格（<code>prod_price</code>）。将计算所得的字段命名为 <code>max_price</code>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT MAX(prod_price) AS max_price</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>WHERE prod_price &#x3C;= 10;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，要求统计 <code>Products</code> 表的供应商 ID <code>vend_id</code> 各自提供的商品个数（即每个供应商在 <code>Product</code> 中含有的数据行数），按 “ID、个数（列名 <code>num_prods</code>）” 顺序输出：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT vend_id, COUNT(*) AS num_prods</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>GROUP BY vend_id;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，要求找出 <code>Orders</code> 表中订单数不少于 2 的顾客 ID（<code>cust_id</code>），即每个 <code>cust_id</code> 在表中含有的数据行数，按 “ID、订单数” 顺序输出：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT cust_id, COUNT(*) AS num_orders</span></span>
+<span class="line"><span>FROM Orders</span></span>
+<span class="line"><span>GROUP BY cust_id</span></span>
+<span class="line"><span>HAVING COUNT(*) >= 2;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，要求找出 <code>Products</code> 表中 “提供 2 个及以上的、价格（<code>prod_price</code>）不少于4 的产品” 的供应商，按 “供应商ID（<code>vend_id</code>）、满足条件的产品数（列名 <code>num_prods</code>）” 顺序输出：</p>
+</li>
+</ol>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT vend_id, COUNT(*) AS num_prods</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>WHERE prod_price >= 4	-- 注意：在这里非分组筛选需要在分组前进行</span></span>
+<span class="line"><span>GROUP BY vend_id</span></span>
+<span class="line"><span>HAVING COUNT(*) >= 2;</span></span></code></pre>
+<ol start="11">
+<li>
+<p><code>OrderItems</code> 表包含每个订单的每个产品。编写SQL 语句，返回每个订单号（<code>order_num</code>）各有多少行数（<code>order_lines</code>），并按 <code>order_lines</code> 对结果进行升序排序：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num, COUNT(*) AS order_lines</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>GROUP BY order_num</span></span>
+<span class="line"><span>ORDER BY order_lines;</span></span></code></pre>
+</li>
+<li>
+<p>编写 SQL 语句，返回名为 <code>cheapest_item</code> 的字段，该字段包含每个供应商（<code>vend_id</code>）成本最低的产品（使用 <code>Products</code> 表中的 <code>prod_price</code>），然后从最低成本到最高成本对结果进行排序（按 “供应商 ID、<code>cheapest_item</code>” 输出）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># 注意：此处是多选择列分组，</span></span>
+<span class="line"><span>SELECT vend_id, MIN(prod_price) AS cheapest_item</span></span>
+<span class="line"><span>FROM Products</span></span>
+<span class="line"><span>GROUP BY vend_id</span></span>
+<span class="line"><span>ORDER BY cheapeset_item;</span></span></code></pre>
+</li>
+<li>
+<p>商店经营中，确定最佳顾客非常重要。有一个店主想出 2 种方法来确定他的最佳顾客：</p>
+<p>Ⅰ. 找出满足 “所有订购产品的数量不少于 100” 的订单，至少持有一个这样订单的顾客是 “最佳顾客”；（注：在 <code>OrderItems</code> 表中特定的订单号 <code>order_num</code>、本订单订购商品名 <code>order_item</code>下的商品数量 <code>quantity</code>，是 “这个订单中 这个产品的数量”）</p>
+<blockquote>
+<p>所以请编写 SQL 语句，只需找出满足上述条件的这个订单，输出订单号即可；</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>GROUP BY order_num</span></span>
+<span class="line"><span>HAVING SUM(quantity) >= 100;</span></span></code></pre>
+<p>Ⅱ. 找出满足 “总价（包含不同的商品）至少为 1000” 的订单，至少持有一个这样订单的顾客是 “最佳顾客”；（注：对于一个订单中的一个商品而言，需要在 <code>OrderItems</code> 表中计算 <code>item_price * quantity</code> 来获得订单中一类商品的总价格）</p>
+<blockquote>
+<p>所以请编写 SQL 语句，找出满足上述条件的订单，以降序输出订单号（<code>order_num</code>），按 “订单号、总价（列名 <code>total_price</code>）” 输出；</p>
+</blockquote>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num, SUM(item_price * quantity) AS total_price</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>GROUP BY order_num</span></span>
+<span class="line"><span>HAVING total_price >= 1000</span></span>
+<span class="line"><span>ORDER BY order_num DESC;</span></span></code></pre>
+</li>
+<li>
+<p>在不运行下列语句的前提下，指出下列语句的错误：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num, COUNT(*) AS items</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>GROUP BY items</span></span>
+<span class="line"><span>HAVING COUNT(*) >= 3</span></span>
+<span class="line"><span>ORDER BY items, order_num;</span></span></code></pre>
+<p>**Answer：<code>GROUP BY</code> 语句不能对聚合函数分组！**从分组聚合的含义上来说，<code>COUNT(*)</code> 是对分组后的组进行计数，这样是循环指代，从逻辑上行不通；</p>
+<p><strong>改正方案：将 <code>GROUP BY items</code> 分组依据改成 <code>GROUP BY order_num</code> 就正确了，如下：</strong></p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT order_num, COUNT(*) AS items</span></span>
+<span class="line"><span>FROM OrderItems</span></span>
+<span class="line"><span>GROUP BY order_num</span></span>
+<span class="line"><span>HAVING COUNT(*) >= 3</span></span>
+<span class="line"><span>ORDER BY items, order_num;</span></span></code></pre>
+<p><strong>这段语句的含义是：找出所有满足 “包含不少于 3 种商品” 的订单，并按 “订单所含商品种类数、订单号” 输出（最后按种类数，再按订单号升序排序）；</strong></p>
+</li>
+</ol>
+<h1 id="ex-1-第一部分语法总结">EX-1 第一部分语法总结</h1>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>SELECT &#x3C;col_name1[, ...]> [AS new_name]</span></span>
+<span class="line"><span>[FROM &#x3C;tb_name>]</span></span>
+<span class="line"><span>[WHERE &#x3C;cond>]</span></span>
+<span class="line"><span>[GROUP BY &#x3C;col_name1>]</span></span>
+<span class="line"><span>[HAVING &#x3C;cond>]</span></span>
+<span class="line"><span>[ORDER BY &#x3C;col_name-N>];</span></span></code></pre>
+<h1 id="chapter-3-子查询">Chapter 3 子查询</h1>
+<h2 id="31-基本概念">3.1 基本概念</h2>
+<ul>
+<li>查询：任何 SQL 语句都是查询；在特定上下文种也可特指 <code>SELECT</code> 语句；</li>
+<li>子查询（subquery）：区别于“简单查询”、嵌套在其他查询中的查询；</li>
+<li>子查询的前提和需求：由于 SQL 数据库都是关系表，在数据库的各表间，想要关联查询不同表、不共享列（即：<strong>将一个查询的结果作为另一个查询的数据</strong>），那么不可避免地需要使用到子查询；</li>
+</ul>
+<h2 id="32-子查询过滤">3.2 子查询过滤</h2>
+<blockquote>
+<p>例子引入：假设现在需要列出订购物品 <code>RGAN01</code> 的所有顾客；</p>
+<p>可以将这个要求拆分为如下步骤：</p>
+<ol>
+<li>检索包含商品 <code>RGAN01</code> （商品名 <code>prod_id</code> 在表 <code>OrderItems</code> 中）的所有订单的编号 <code>order_num</code>（在表 <code>OrderItems</code> 和 <code>Orders</code> 中）；</li>
+<li>检索具有前一步骤列出订单编号的所有顾客 ID <code>cust_id</code>（在 <code>Orders</code> 和 <code>Customers</code> 表中）；</li>
+<li>检索前一步骤返回的所有顾客 ID 的顾客信息（在 <code>Customers</code> 表中）；</li>
+</ol>
+<p>解决方案一（以前几章的方法）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'RGAN01'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 得到结果，假设有两个：</span><span style="color:#023B95;--shiki-dark:#91CBFF">20007</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">、</span><span style="color:#023B95;--shiki-dark:#91CBFF">20008</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#032563;--shiki-dark:#ADDCFF">'20007'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">'20008'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 得到结果，假设有两个：</span><span style="color:#023B95;--shiki-dark:#91CBFF">1000000004</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">、</span><span style="color:#023B95;--shiki-dark:#91CBFF">1000000005</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#A0111F;--shiki-dark:#FF9492"> FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span><span style="color:#032563;--shiki-dark:#ADDCFF">'1000000004'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, </span><span style="color:#032563;--shiki-dark:#ADDCFF">'1000000005'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<p>解决方案二：子查询</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#A0111F;--shiki-dark:#FF9492"> *</span><span style="color:#A0111F;--shiki-dark:#FF9492"> FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'RGAN01'</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    )</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+</blockquote>
+<ul>
+<li>子查询过滤的基本原则：依照上面的例子，再结合实际的语法，可以总结出如下几条规则：
+<ol>
+<li>子查询的 <code>SELECT</code> 语句嵌套在之前提到的“元组型”的结构中，即：<strong><code>In</code> 关键字里面</strong>；</li>
+<li><strong>子查询的 <code>SELECT</code> 语句只能返回一个列</strong>，否则报错（不然你也没办法嵌套）；</li>
+<li><strong>不能滥用子查询，有时嵌套过多会降低性能；正确使用方法是结合下一章“联结查询”的方法评估应该使用谁</strong>；</li>
+</ol>
+</li>
+</ul>
+<h2 id="33-子查询定义计算字段">3.3 子查询定义计算字段</h2>
+<blockquote>
+<p>例子引入：考虑一个需求，在存储客户信息的表 <code>Customers</code> 中，想要了解其中所有顾客各自的订单总数（在订单表 <code>Orders</code> 中与 <code>Customers</code> 共用 <code>cust_id</code> 列）；</p>
+<p>这时需要对每个顾客的 ID 在 <code>Orders</code> 中筛选计算，在返回到 <code>Customers</code> 表中，这是<strong>子查询定义计算字段</strong>的典型场景；解决方案如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, cust_id, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">		SELECT</span><span style="color:#023B95;--shiki-dark:#91CBFF"> COUNT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    		# 多表之间创建计算字段时，如果列名相同，需要指定表名，以防混淆、歧义</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    		WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> orders_cnt</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers;</span></span></code></pre>
+</blockquote>
+<p>⚠ <strong>不光在子查询中，在以后的 “联结查询” 中也有主要多表间查询的同名问题，需要指定表名，防止歧义</strong>；</p>
+<h2 id="34-习题">3.4 习题</h2>
+<h3 id="341-习题列举">3.4.1 习题列举</h3>
+<ol>
+<li>
+<p>使用子查询，返回购买价格为 10 单位或以上产品的顾客列表（<code>cust_id</code>、<code>cust_name</code>）。已知 <code>OrderItems</code> 表含有订单号（<code>order_num</code>，和 <code>Orders</code> 表共用列），也含有 <code>item_price</code> 商品价格列； <code>Orders</code> 表含有顾客ID（<code>cust_id</code>）；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id, cust_name</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item_price </span><span style="color:#A0111F;--shiki-dark:#FF9492">>=</span><span style="color:#023B95;--shiki-dark:#91CBFF"> 10</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    )</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+</li>
+<li>
+<p><span id="user-content-C3P2">现在供应商想要了解所有订购 <code>BR01</code> 产品的日期，以便安排发货。</span>编写 SQL 语句，使用子查询来确定哪些订单（在 <code>OrderItems</code> 中）购买了 <code>prod_id</code> 为 <code>BR01</code> 的产品，然后从 <code>Orders</code> 表中返回每个产品对应的顾客 ID（<code>cust_id</code>）、顾客邮箱（<code>cust_email</code>，位于 <code>Customers</code> 表）和订单日期（<code>order_date</code>）。按订购日期对结果进行排序（提示：表 <code>Orders</code> 和 <code>OrderItems</code> 共用 <code>order_num</code> 列）：</p>
+<p><strong>正确方法</strong>：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_email</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_email, order_date</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'BR01'</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">ORDER BY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_date;</span></span></code></pre>
+<p><strong>错误方法</strong>（看似可以，但是问题出在 <code>order_date</code> 的筛选上，这里对于一个 <code>cust_id</code> 返回了多个 <code>order_date</code>，没有筛选 <code>BR01</code>；<strong>想要改正这个方法，见代码中的注释</strong>）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id, cust_email, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">		SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_date</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    	/* 正确的查询需要将上面这句改为：</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    	WHERE Customers.cust_id = Orders.cust_id</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    		AND order_num IN (</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">				SELECT order_num</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    			FROM OrderItems</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    			WHERE prod_id = 'BR01'</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">			)</span></span>
+<span class="line"><span style="color:#66707B;--shiki-dark:#BDC4CC">    	这样显然没有第一种方法好 */</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_date</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'BR01'</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    )</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">ORDER BY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_date;</span></span></code></pre>
+</li>
+<li>
+<p>用子查询完成之前第二章的 “最佳顾客”任务：这次需要返回要一个顾客 ID 列表，其中包含他们已订购的总金额。编写 SQL 语句，返回顾客 ID（<code>Orders</code>、<code>Customers</code> 表中的 <code>cust_id</code>）。将结果按金额从大到小排序，按 “顾客 ID、<code>total_ordered</code>、<code>total_cost</code>（总金额）” 输出：</p>
+<p>⚠ <strong>易错点：一个顾客可能没有订单，也可能有多个订单</strong>；</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">		SELECT</span><span style="color:#023B95;--shiki-dark:#91CBFF"> COUNT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(</span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">) </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> total_ordered, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	SELECT</span><span style="color:#023B95;--shiki-dark:#91CBFF"> SUM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(item_price </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> quantity)</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">            WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">        )</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> total_cost</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ORDER BY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> total_cost </span><span style="color:#A0111F;--shiki-dark:#FF9492">DESC</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+</li>
+<li>
+<p>编写SQL 语句，从 <code>Products</code> 表中检索所有的产品名称（<code>prod_name</code>），以及名为 <code>quant_sold</code> 的计算列，其中包含所售产品的总数：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_name, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">		SELECT</span><span style="color:#023B95;--shiki-dark:#91CBFF"> SUM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(quantity) </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Products</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">prod_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> OrderItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">prod_id</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> quant_sold</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Products;</span></span></code></pre>
+</li>
+</ol>
+<h3 id="342-习题总结">3.4.2 习题总结</h3>
+<div class="conclusion-3"><p>做完本章习题后，你应该发现一件事实，尤其目前进入 “多表联查” 的学习：<b>一定要明确要查询的 “主表” 是什么</b>，因为到目前为止，所有多表联查关系复杂，想要组织好正确的语句，必须确定主句的 `FROM` 什么表，<b>一般把主表确定为要求的表的 “主语” 最方便</b>；例如上面第一题：确定的主语是 “顾客表格”，所以主表应该是 `Customers`（因为还要有顾客名字）；第二题是 “哪些订单”，所以主表是 `Orders`，这样最简单；</p>
+    <p>第三题是 “顾客 ID 列表”，可以是 `Customers`，也可以是 `Orders`，但是注意<b>每个顾客都要列出、有些顾客没订单、有些顾客多个订单</b>，所以最方便一定选 `Customers`，不然可能会出现：不方便去重、统计、可能遗漏等问题；</p>
+    <p>除了上面的 “确定主表” 的问题，还要一个重要的问题是 <b>辨认特殊情况</b>，就像第三题的易错点；</p></div>
+div.conclusion-3 p {font-size: 15px;line-height: 30px;margin: 0 0 25px;text-indent: 2em;}
+<h1 id="chapter-4-联结">Chapter 4 联结</h1>
+<blockquote>
+<p><strong>毫不夸张地说，联结是 SQL 最强大的功能，也是 <code>SELECT</code> 所能执行的最重要的操作</strong>；</p>
+<p>想要学习联结，至少需要了解一些在 Chapter0 提到的 “RDBMS 关系表” 的基础知识（皮毛）；</p>
+<p>以下默认读者<strong>已经完成离散数学的学习</strong>；</p>
+</blockquote>
+<h2 id="41-重讲-rdbms-的关系表">4.1 重讲 RDBMS 的关系表</h2>
+<ul>
+<li>
+<p>关系表的直观印象：将信息分解在不同的二维表中，<strong>各表通过某种共同的值（列）相互关联</strong>；</p>
+<blockquote>
+<p>举例：<code>Vendors</code> 表记录了供应商的信息，包括 <code>vend_id</code>、<code>vend_address</code>、<code>vend_name</code> 等等；<code>Products</code> 表记录了商品信息，包括 <code>vend_id</code>、<code>prod_id</code>、<code>prod_name</code> 等；</p>
+<p>我们会发现，一个表具有至少一个列是数据的唯一标识，这个标识（这一列）被称为<strong>主键</strong>；例如上面 <code>Vendors</code> 中的 <code>vend_id</code> 和 <code>Products</code> 中的 <code>prod_id</code> 都是主键；</p>
+<p>更重要的是，<code>Vendors</code> 中的主键 <code>vend_id</code> 与 <code>Products</code> <strong>相互关联</strong>，这样体现了关系表的重要特性；</p>
+</blockquote>
+</li>
+<li>
+<p>关系表的优点</p>
+<ol>
+<li>减少重复数据、节约存储空间；</li>
+<li>减少数据库改动时的工作量，使得关系数据库的<strong>可伸缩性</strong>强于非关系型数据库（<code>scale well</code>）；</li>
+<li>利用关系表的关联、联结查询、组合查询（下章的内容），可以方便高效地查找相关数据；</li>
+</ol>
+</li>
+<li>
+<p>联结概念辨析：联结不是物理实体，是在查询过程中建立的关系，在查询执行期间一直存在；</p>
+</li>
+</ul>
+<h2 id="42-等值联结叉联结的使用">4.2 等值联结、叉联结的使用</h2>
+<p><strong>等值联结（equijoin）也就是内联结（inner join）：① 使用 <code>FROM</code> 指定多个表、② 使用 <code>WHERE</code> 的相等条件（通常是两个表关联、共用的列）限制联结（匹配）条件</strong>；举个栗子：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 等值联结的 </span><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 简写形式</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> vend_name, prod_name, prod_price</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Vendors, Products	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">-- 指定联结的表</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Vendors</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">vend_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Products</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">vend_id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;	</span><span style="color:#66707B;--shiki-dark:#BDC4CC">-- 指定联结的限制条件</span></span></code></pre>
+<p>或者：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 等值联结的标准形式 </span><span style="color:#A0111F;--shiki-dark:#FF9492">INNER JOIN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ... </span><span style="color:#A0111F;--shiki-dark:#FF9492">ON</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> ...</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> vend_name, prod_name, prod_price</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Vendors</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INNER JOIN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Products </span><span style="color:#A0111F;--shiki-dark:#FF9492">ON</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Vendors</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">vend_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Products</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">vend_id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+<blockquote>
+<p>两种写法看个人习惯，一般主流看法下面的标准形式 “更正宗”；</p>
+</blockquote>
+<p><strong>Q：这里如果没有 <code>WHERE</code> 限制条件呢？</strong></p>
+<p><strong>A：会输出两个表的 笛卡尔积（cartesian product，概念见离散数学）</strong>；因为会将<strong>第一个表中的每一行与第二个表中的每一行配对</strong>，而不管它们逻辑上是否能配在一起；</p>
+<p>这样的联结称为<strong>叉联结（cross join）</strong>，使用如下：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> vend_name, prod_name, prod_price</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Vendors, Products;</span></span></code></pre>
+<h2 id="43-多个表的联结">4.3 多个表的联结</h2>
+<blockquote>
+<p>需求很自然，如果想查找的数据分布在几个表里，那么很可能需要用到多表联结；</p>
+</blockquote>
+<p><strong>读者可能已经会想起前一章的内容——子查询</strong>；没错，多表联结也是完成子查询一样工作的手段；</p>
+<p>⚠ <strong>和子查询一样，多表联结也不可滥用</strong>，联结过多的表会使性能大幅度下降；<strong>应该多做实验、多观察，看看哪种方法有效、效率高，就选谁</strong>；</p>
+<p>以下三种写法相互等价：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 子查询</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, cust_contact</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">IN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'RGAN01'</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    )</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">);</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 简化写法的等值联结</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, cust_contact</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers, Orders, OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	AND</span><span style="color:#023B95;--shiki-dark:#91CBFF"> OrderItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	AND</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'RGAN01'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 标准写法的等值联结</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, cust_contact</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INNER JOIN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders </span><span style="color:#A0111F;--shiki-dark:#FF9492">ON</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INNER JOIN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems </span><span style="color:#A0111F;--shiki-dark:#FF9492">ON</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	OrderItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> AND</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> prod_id </span><span style="color:#A0111F;--shiki-dark:#FF9492">=</span><span style="color:#032563;--shiki-dark:#ADDCFF"> 'RGAN01'</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">;</span></span></code></pre>
+<p>本例中，后面两种的方法可能效率略高，因为第一种的嵌套层数较多（一般情况下也是联结快于子查询，不过得看语句的设计，所以将语句应用在生产环境前应该试试两种谁更快）；</p>
+<h2 id="44-高级联结">4.4 高级联结</h2>
+<h2 id="4x-习题">4.X 习题</h2>
+<ol>
+<li>
+<p>编写 SQL 语句，返回 <code>Customers</code> 表中的顾客名称（<code>cust_name</code>）和 <code>Orders</code> 表中的相关订单号（<code>order_num</code>），并 先按顾客名称，再按订单号对结果进行排序，请使用 3 种方法完成（提示：请忽略没有订单的顾客，按 “顾客名称、订单号、每个订单的总价 <code>order_total</code>” 输出）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 方法 </span><span style="color:#023B95;--shiki-dark:#91CBFF">1</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, 子查询法</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">		SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">	) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, order_num, (</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">    	SELECT</span><span style="color:#023B95;--shiki-dark:#91CBFF"> SUM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(quantity </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> item_price) </span><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">        WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> OrderItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6">    ) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_total</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ORDER BY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, order_num;</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 方法 </span><span style="color:#023B95;--shiki-dark:#91CBFF">2</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, 简单写法的等值联结</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name,</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num,</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	SUM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(item_price </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> quantity) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_total</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders, Customers, OrderItems</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">WHERE</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">	AND</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> OrderItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 上面建立了 </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> 个表之间的联结关系</span></span>
+<span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 下面对两列数据进行分组，以便找出每个 order_num 的总价 和 顾客名</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">GROUP BY</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, order_num </span><span style="color:#66707B;--shiki-dark:#BDC4CC">-- 提示：这里 cust_id 也可以换成 cust_name，</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ORDER BY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, order_num;</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#0E1116;--shiki-dark:#F0F3F6"># 方法 </span><span style="color:#023B95;--shiki-dark:#91CBFF">3</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, 标准写法的等值联结</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name,</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_num,</span></span>
+<span class="line"><span style="color:#023B95;--shiki-dark:#91CBFF">	SUM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">(item_price </span><span style="color:#A0111F;--shiki-dark:#FF9492">*</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> quantity) </span><span style="color:#A0111F;--shiki-dark:#FF9492">AS</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> order_total</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">FROM</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Orders</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INNER JOIN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> Customers </span><span style="color:#A0111F;--shiki-dark:#FF9492">ON</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">INNER JOIN</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> OrderItems </span><span style="color:#A0111F;--shiki-dark:#FF9492">ON</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Orders</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span><span style="color:#A0111F;--shiki-dark:#FF9492"> =</span><span style="color:#023B95;--shiki-dark:#91CBFF"> OrderItems</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">GROUP BY</span><span style="color:#023B95;--shiki-dark:#91CBFF"> Customers</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">.</span><span style="color:#023B95;--shiki-dark:#91CBFF">cust_id</span><span style="color:#0E1116;--shiki-dark:#F0F3F6">, order_num</span></span>
+<span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">ORDER BY</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> cust_name, order_num;</span></span></code></pre>
+</li>
+<li>
+<p>回想 <a href="#C3P2">上一章的第 2 题🔗</a>，不使用子查询的方法，完成任务；</p>
+<p>现在供应商想要了解所有订购 <code>BR01</code> 产品的日期，以便安排发货。编写 SQL 语句，使用子查询来确定哪些订单（在 <code>OrderItems</code> 中）购买了 <code>prod_id</code> 为 <code>BR01</code> 的产品，然后从 <code>Orders</code> 表中返回每个产品对应的顾客 ID（<code>cust_id</code>）、顾客邮箱（<code>cust_email</code>，位于 <code>Customers</code> 表）和订单日期（<code>order_date</code>）。按订购日期对结果进行排序（提示：表 <code>Orders</code> 和 <code>OrderItems</code> 共用 <code>order_num</code> 列）：</p>
+<pre class="astro-code astro-code-themes github-light-high-contrast github-dark-high-contrast" style="background-color:#ffffff;--shiki-dark-bg:#0a0c10;color:#0e1116;--shiki-dark:#f0f3f6; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#A0111F;--shiki-dark:#FF9492">SELECT</span><span style="color:#0E1116;--shiki-dark:#F0F3F6"> </span></span></code></pre>
+</li>
+<li></li>
+</ol></div></div><aside class="living-margin" aria-label="Connected notes"><h2>Living margin</h2><p>No published connections yet.</p></aside></div><section class="reaction-zone" aria-label="Reader reactions"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="ZMGkrX" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;knowledge-50c0f6d5-2266-4811-9999-9b7c93c17702&quot;],&quot;comments&quot;:[0,false],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;en&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone reaction-only"><div></div><p class="reaction-fallback" role="status">Loading reader reactions…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>

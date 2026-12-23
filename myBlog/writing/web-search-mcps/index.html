@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="cn" style="--seed-light:#F8F7F2;--seed-dark:#191A18;--seed-accent:#8E3F32;"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.4.2"><meta name="description" content="调查收集了一些给 agent 使用的网络搜索和爬取的 MCP 工具"><meta name="keywords" content="MCP, mcp, agent, 网络搜索, 智能体, AI, 人工智能, 大模型"><meta property="article:published_time" content="2025-08-28T23:56:12.000Z"><link rel="canonical" href="https://blog.sjtuxhw.top/writing/web-search-mcps/"><link rel="alternate" type="application/rss+xml" title="SSRVodka's Blog RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Survey: 有哪些好用的用于网络搜索的 MCP Servers? · SSRVodka's Blog"><meta property="og:description" content="调查收集了一些给 agent 使用的网络搜索和爬取的 MCP 工具"><meta property="og:url" content="https://blog.sjtuxhw.top/writing/web-search-mcps/"><meta property="og:image" content="https://cdn.sjtuxhw.top/images/3083add1cca5a43cb8b627a384ecabaa224634a7f394ba75b12fc6333f55cca0.jpg"><meta name="twitter:card" content="summary_large_image"><script>
+      (() => {
+        const saved = localStorage.getItem('quiet-index-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"Survey: 有哪些好用的用于网络搜索的 MCP Servers?","headline":"Survey: 有哪些好用的用于网络搜索的 MCP Servers?","description":"调查收集了一些给 agent 使用的网络搜索和爬取的 MCP 工具","url":"https://blog.sjtuxhw.top/writing/web-search-mcps/","image":"https://cdn.sjtuxhw.top/images/3083add1cca5a43cb8b627a384ecabaa224634a7f394ba75b12fc6333f55cca0.jpg","author":{"@type":"Person","name":"SSRVodka"},"inLanguage":"cn","keywords":"MCP, mcp, agent, 网络搜索, 智能体, AI, 人工智能, 大模型","datePublished":"2025-08-28T23:56:12.000Z"}</script><title>Survey: 有哪些好用的用于网络搜索的 MCP Servers? · SSRVodka&#39;s Blog</title><noscript><style>img[data-progressive][data-src] { display: none !important; }</style></noscript><link rel="stylesheet" href="/_astro/ContentStatistics.e6t0asiP.css"><link rel="stylesheet" href="/_astro/BaseLayout.BuBRm035.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><a class="site-mark" href="/" aria-label="SSRVodka's Blog home">SSRVodka&#39;s Blog</a><nav class="desktop-nav" aria-label="Primary navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav><div class="header-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button><details class="mobile-menu"><summary class="icon-button" aria-label="Open site index"><span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a class="site-link" href="/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Home</span></a><a class="site-link" href="/writing/" aria-current="page" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Writing</span></a><a class="site-link" href="/knowledge/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Knowledge</span></a><a class="site-link" href="/ideas/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Ideas</span></a><a class="site-link" href="/search/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Search</span></a><a class="site-link" href="https://www.travellings.cn/go.html" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>Travelling</span></a><a class="site-link" href="/about/" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>About</span></a></nav></details></div></header><script type="module">document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement.dataset.theme===`dark`?`light`:`dark`;document.documentElement.dataset.theme=e,localStorage.setItem(`quiet-index-theme`,e),document.dispatchEvent(new CustomEvent(`quiet-index-theme`,{detail:e}))});</script><main id="main-content"><article class="article-page" data-pagefind-body data-pagefind-filter="kind:writing"><figure class="article-frontispiece"><img fetchpriority="high" src="https://cdn.sjtuxhw.top/images/3083add1cca5a43cb8b627a384ecabaa224634a7f394ba75b12fc6333f55cca0.jpg" data-progressive decoding="async" style="background-image:url('data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBQCdASogABMAPt1cpEyopSMiMBgMARAbiUATpmmIGDe+XOWwLIZglVdsFKwXpaNQAOjFyfv4pORtJqagl+7Nvszh7uWofXGYechyZmMTOXO69t9EszUMJdrXF53yUa/PtLR6FWXAPAy9l55PgAAA');background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:3000/1800;--image-width:3000px;--image-ratio:1.6666666666666667" alt="Web search MCP" width="3000" height="1800"></figure><header class="article-header"><div class="article-meta"><span data-pagefind-meta="kind:writing">writing</span><time datetime="2025-08-28T23:56:12.000Z">Aug 28, 2025</time></div><h1>Survey: 有哪些好用的用于网络搜索的 MCP Servers?</h1><p class="page-intro">调查收集了一些给 agent 使用的网络搜索和爬取的 MCP 工具</p><div class="article-metadata-row"><ul class="article-tags" id="article-tags" aria-label="Tags"><li><a href="/tags/AI/">AI</a></li><li><a href="/tags/Agent/">Agent</a></li><li><a href="/tags/MCP/">MCP</a></li></ul><span class="content-statistics" data-statistics-id="post-292f9718-ba1d-40c3-b4a8-2891fcb93312" data-statistics-provider="waline" data-statistics-server="https://waline.sjtuxhw.top" data-view-trigger="page" data-positive-only="false" data-pagefind-ignore data-astro-cid-vjduhnch><span class="content-statistic" data-metric="views" role="img" aria-label="Views unavailable" title="Views unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="reactions" role="img" aria-label="Reactions unavailable" title="Reactions unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M20 5c-3-3-7-1-8 1-1-2-5-4-8-1-5 5 3 11 8 15 5-4 13-10 8-15Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span><span class="content-statistic" data-metric="comments" role="img" aria-label="Comments unavailable" title="Comments unavailable" data-astro-cid-vjduhnch><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-astro-cid-vjduhnch><path d="M4 4h16v13H9l-5 4V4Z" data-astro-cid-vjduhnch></path></svg><span data-value aria-hidden="true" data-astro-cid-vjduhnch>—</span></span></span><script type="module" src="/_astro/ContentStatistics.astro_astro_type_script_index_0_lang.BrQwTF5Z.js"></script></div></header><div class="article-shell"><div class="prose"><p>网络搜索的 MCP servers 由两个部分组成：一个是网页搜索服务，另一个是包装成符合 MCP 规范的 MCP server（供 Agent 使用）。</p>
+<p>考虑到现在 MCP servers 相当繁多，而且大多生命短暂（无人维护），因此想让 AI 用上网络搜索的 MCP 工具，首先考虑的是有公司维护的、性价比高的产品，一般搜索质量会好一点，然后再考虑开发者个人搭建的那些 MCP servers（一般它们就是将一个或多个网页搜索服务包装起来，当然也有很多是“巧用”传统搜索引擎的）。</p>
+<h2 id="tl-dr">TL; DR</h2>
+<p>下面的表格先对目前 survey 到的进行总结：</p>
+<h3 id="表-i-公司维护的网页搜索产品及配套-mcp-server">表 I: 公司维护的网页搜索产品及配套 MCP Server</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>名称</th><th>主要功能</th><th>免费额度/限制</th><th>搜索服务 私有部署支持</th><th>MCP Server</th><th>使用体验</th></tr></thead><tbody><tr><td>Brave Search</td><td>网页搜索、新闻聚合、视频/图像聚合</td><td>1 请求/秒，2000 请求/月，free plan 也需要绑定银行卡</td><td>不支持</td><td><a href="https://brave.com/search/api/guides/use-with-claude-desktop-with-mcp/">@modelcontextprotocol/server-brave-search</a></td><td>信用卡问题没能尝试到</td></tr><tr><td>Exa.ai</td><td>网页搜索、网页爬虫、AI 生成问答、Agent Research、Websets 表格整理</td><td>仅 1000 credits（价值 $10），后续需购买，信用卡订阅制</td><td>不支持</td><td><a href="https://github.com/exa-labs/exa-mcp-server">Exa MCP Server</a></td><td>牛的，只能说质量确实超过了其他几种方案，但是免费额度太少了</td></tr><tr><td>Firecrawl</td><td>网页抓取和爬取（转 Markdown 等）、映射、网页搜索、AI提取</td><td>500 credits（每页面 1 credit），2并发请求，低速率限制，后续需购买，信用卡订阅制</td><td>支持（开源）</td><td><a href="https://docs.firecrawl.dev/mcp-server">Firecrawl MCP Server</a></td><td>只要是自己使用，它的scrape 功能足够了（不会被封 IP 的话），但playwright 实例太耗费计算资源了</td></tr><tr><td>Tavily</td><td>语义 Web 搜索、Web 访问、Research、Extract</td><td>每月 1000 次搜索（学生认证免费），信用卡订阅制</td><td>不支持</td><td><a href="https://docs.tavily.com/documentation/mcp">Tavily MCP Server</a></td><td>中规中矩，免费版限速肯定没法商用部署，自己用马马虎虎，搜索结果有些杂</td></tr><tr><td>Jina</td><td>Reader（爬取 URL）、Web/学术搜索、SERP、Embedding、Reranker 等</td><td>无 API Key 时仅 Reader 功能（20 RPM）；免费计划 1000 万 tokens，后续需购买，信用卡订阅制</td><td>不支持</td><td><a href="https://github.com/jina-ai/MCP">Jina MCP Server</a></td><td>仅次于 exa</td></tr><tr><td>SearXNG</td><td>元搜索引擎（整合多个传统搜索引擎）</td><td>无账户/API Key，依赖实例承受能力</td><td>支持（开源）</td><td>社区维护</td><td>这个看似是 meta search engine，实际上能用的比较少，可能是各大搜索引擎反爬措施越来越好了</td></tr><tr><td>Bright Data</td><td>网页搜索、网页爬虫、突破网页机器人检查、Websets</td><td>5000 次请求，后续需购买，免费版限制仅 web search，<strong>国内不需要信用卡，可用支付宝</strong></td><td>不支持</td><td><a href="https://docs.brightdata.com/mcp-server/overview">Bright Data MCP Server</a></td><td>这个免费版不能用？返回结果全是空值（可能是测试时账户审核没下来），没敢尝试付费版</td></tr></tbody></table></div>
+<h3 id="表-ii--开发者维护的-mcp-servers">表 II:  开发者维护的 MCP Servers</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-scroll" role="group" aria-label="Table (scroll horizontally if needed)" tabindex="0"><table><thead><tr><th>名称</th><th>支持的搜索引擎</th><th>API Key需求</th><th>使用体验</th></tr></thead><tbody><tr><td><a href="https://github.com/mrkrsl/web-search-mcp">web-search-mcp</a></td><td>Bing（浏览器模拟）、Brave Search（浏览器模拟）、DuckDuckGo</td><td>不需要</td><td>嗯，比较一般，可用性不佳</td></tr><tr><td><a href="https://github.com/Aas-ee/open-webSearch">Open-WebSearch MCP Server</a></td><td>Bing、Baidu、CSDN、DuckDuckGo、Exa、Brave、Juejin、GitHub READMEs</td><td>不需要</td><td>bing 几乎用不了，duckduckgo 调用次数一多就返回空值了</td></tr><tr><td><a href="https://github.com/yokingma/one-search-mcp">one-search-mcp</a></td><td>Web search: SearXNG、Firecrawl、Tavily、DuckDuckGo、Bing;  Local Browser: Bing, Google, Baidu, Sogou</td><td>SearXNG/Tavily/Firecrawl 需可选 API Key，其他不需要</td><td>SearXNG 配置有些问题，部署脚本对着 firecrawl 改的，总体一般，和 firecrawl + open-websearch 很像</td></tr><tr><td><a href="https://github.com/unclecode/crawl4ai">craw4ai</a></td><td>允许自行配置</td><td>自部署不需要，官方服务需要</td><td>自部署体验目前是最强的，能跑通搜索、爬取全流程，只是 <code>playwright</code> 资源占用大了点</td></tr></tbody></table></div>
+<p>总而言之，单从 “想要给 Agent 加入 web search 能力” 这个需求来说，如果是个人使用（优先 free plan），不考虑部署难度的话，建议：</p>
+<p><strong>craw4ai > one-search-mcp (多个 API Key)   >   tavily 官方 MCP servers > craw4ai 官方服务   >   自部署 SearXNG/Firecrawl 搜索服务 + 社区 MCP server  >   不需要 API Key 的社区 MCP servers   >   Jina/Exa/Firecrawl 官方 MCP + 对应的官方搜索服务 (个人使用性价比不高)</strong>；</p>
+<p>如果考虑商用和可靠性，建议 <strong>Bright Data (国内充值方便)    >   Exa.ai (有点贵)   >   Tavily (搜索引擎内容有点杂)</strong>；</p>
+<p>下面是详细介绍。</p>
+<h2 id="公司维护的网页搜索产品--配套的-mcp-server">公司维护的网页搜索产品 &#x26; 配套的 MCP server</h2>
+<h3 id="1-brave-search">1. Brave Search</h3>
+<p>可以进行的功能：</p>
+<ul>
+<li>
+<p>基本的网页搜索 Web search</p>
+</li>
+<li>
+<p>新闻聚合 News cluster</p>
+</li>
+<li>
+<p>视频/图像聚合 Videos/Images</p>
+</li>
+</ul>
+<p>建议注册 API 获得更稳定的体验。到目前为止（2025/08/26），free plan 的限额：</p>
+<ul>
+<li>1 request per second（限速每秒 1 个请求）；</li>
+<li>2,000 requests per month（限量每个月 2000 请求）；</li>
+</ul>
+<img src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASogABUAPt1kqk8opaOiKAqpEBuJZwDDcBWEpfiM5/AAAP7vjYu/DY6SW61dj9+r1a/qcB/FHC3db3YAAAA=" alt="" width="1215" height="808" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/c77607cbf49d75fa4b203c495506f6e7219b22f62c57077ed58aa39326a25962.png" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASogABUAPt1kqk8opaOiKAqpEBuJZwDDcBWEpfiM5/AAAP7vjYu/DY6SW61dj9+r1a/qcB/FHC3db3YAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1215/808"><noscript><img src="https://cdn.sjtuxhw.top/images/c77607cbf49d75fa4b203c495506f6e7219b22f62c57077ed58aa39326a25962.png" alt="" width="1215" height="808" loading="lazy"></noscript>
+<p>不支持私有部署网络搜索服务，MCP server 只能使用 API Key + proxy（<code>@modelcontextprotocol/server-brave-search</code>）连接官网的服务使用：<a href="https://brave.com/search/api/guides/use-with-claude-desktop-with-mcp/">brave search - guide: use with claude desktop with MCP</a>；</p>
+<h3 id="2-exaai-web-search-for-llms">2. Exa.ai: Web search for LLMs</h3>
+<p>它自称为为 AI 构建的搜索引擎，而不是为人类构建的，类似于 AI 版的Google。创始人 Jeff Wang 和 Will Bryk 认为，Google 为人类提供的服务，他们希望通过 Exa 为 AI 提供类似的功能。</p>
+<p>因此，与 Perplexity 相比，Exa 更像是面向 B 端企业和开发者的 AI 研究工具，而非传统搜索引擎。</p>
+<p>可以进行的功能：</p>
+<ul>
+<li>网页搜索</li>
+<li>网页爬虫</li>
+<li>AI 生成问答、Agent Research；</li>
+<li>Websets 表格整理总结</li>
+</ul>
+<p>必须注册才能使用功能。比较尴尬的是 Exa 免费限额非常少：</p>
+<ul>
+<li>仅 1000 credits（价值 10 美刀），后面不会免费补充，需要手动购买；</li>
+<li>每 1000 次请求消耗 5 ~ 25 美刀不等；</li>
+<li>限制 Websets 结果 25 条；</li>
+</ul>
+<p>果然是面向 B 端的，价格土豪随意~</p>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACQAwCdASogABMAPt1iqk+xJSOiKAqqIBuJaQAAOockw5XseHYAAP7wfPueDdI4ytySLTBjlOI0m0AAAAA=" alt="" width="1066" height="618" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/7fb89330caefa0455a2db70e5db102820ae40bb0934551ed0aa8138f77ac92b2.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACQAwCdASogABMAPt1iqk+xJSOiKAqqIBuJaQAAOockw5XseHYAAP7wfPueDdI4ytySLTBjlOI0m0AAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1066/618"><noscript><img src="https://cdn.sjtuxhw.top/images/7fb89330caefa0455a2db70e5db102820ae40bb0934551ed0aa8138f77ac92b2.webp" alt="" width="1066" height="618" loading="lazy"></noscript>
+<p>不支持私有部署搜索服务，MCP server 使用类似 brave search：<a href="https://github.com/exa-labs/exa-mcp-server">Exa MCP server</a>；</p>
+<h3 id="3-firecrawl">3. Firecrawl</h3>
+<p>开源的 web data API，可以将爬取的网页转为 markdown 方便 AI 使用。</p>
+<p>除了开源版，该公司提供了 cloud 版，具有比开源版更多的服务支持：</p>
+<img src="data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAoAPt1cpkyopSOiMAgBEBuJaQAAetEagbgAAP7w9bNDaLH1nvbUbWEAAA==" alt="" width="2808" height="856" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/f30c53ddd499af1ecefea0881055feda8da86d858f301f24d24bdccc1e854ebe.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAwAwCdASogAAoAPt1cpkyopSOiMAgBEBuJaQAAetEagbgAAP7w9bNDaLH1nvbUbWEAAA==&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:2808/856"><noscript><img src="https://cdn.sjtuxhw.top/images/f30c53ddd499af1ecefea0881055feda8da86d858f301f24d24bdccc1e854ebe.webp" alt="" width="2808" height="856" loading="lazy"></noscript>
+<p>可以进行的功能：</p>
+<ul>
+<li>网页抓取和爬取 Scrape &#x26; Crawl：抓取一个 URL 并以 LLM 可读格式获取其内容（Markdown、通过 <a href="https://github.com/firecrawl/firecrawl#llm-extraction-beta">LLM Extract</a> 提取的结构化数据、截图、HTML）；</li>
+<li>映射 Map：输入网站地址即可获取该网站的所有 URL，速度极快；</li>
+<li>网页搜索 Web Search：搜索网络并从结果中获取完整内容；</li>
+<li>AI 提取 LLM Extract：使用 AI 从单个页面、多个页面或整个网站中获取结构化数据。</li>
+</ul>
+<p>free plan 也比较少：</p>
+<ul>
+<li>500 credits，每次爬取/处理 1 个页面消耗一个 credit，后面不会免费补充；</li>
+<li>支持 2 个并发请求；</li>
+<li>较低的 rate limit；</li>
+</ul>
+<img src="data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogABUAPt1kp0+opagiKAqpEBuJaQAAO4oPxAD+79DmDf+kFA13gAAA" alt="" width="1156" height="744" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/6fb0258dfa9125e13bbdba337837c3d493e5fbac1d10fb020168a7f42a03ee08.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASogABUAPt1kp0+opagiKAqpEBuJaQAAO4oPxAD+79DmDf+kFA13gAAA&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1156/744"><noscript><img src="https://cdn.sjtuxhw.top/images/6fb0258dfa9125e13bbdba337837c3d493e5fbac1d10fb020168a7f42a03ee08.webp" alt="" width="1156" height="744" loading="lazy"></noscript>
+<p>不过好在是<a href="https://github.com/firecrawl/firecrawl">开源</a>的，因此允许私有部署搜索服务：<a href="https://docs.firecrawl.dev/contributing/self-host">self-hosting</a>，你可能需要自己准备 redis、supabase 数据库。</p>
+<p>和上面的几个方案一样，有配套的 <a href="https://docs.firecrawl.dev/mcp-server">MCP Server</a>；</p>
+<h3 id="4-travily">4. Travily</h3>
+<p>定位和上述几款都很像，号称 “Connect Your Agent to the Web”。</p>
+<p>主要功能就是有语义的 web search、一般的 web access、research、extract；</p>
+<p>学生认证免费（不过麻烦），free plan 的限额：每月 1000 次搜索机会；</p>
+<img src="data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASogABYAPsVQn0yvJSKiN+gB4BiJQBfnB+lvfjHiaakH3AAA/u+VdGxW1+7WWFAr/63ToKKYnviHSZkS8kgo5EONCFD4bUUJgAA=" alt="" width="1203" height="835" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/20ac6fef030b4a839f7167f99de00cb205baeda212e891139a68abb2659dcc34.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASogABYAPsVQn0yvJSKiN+gB4BiJQBfnB+lvfjHiaakH3AAA/u+VdGxW1+7WWFAr/63ToKKYnviHSZkS8kgo5EONCFD4bUUJgAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1203/835"><noscript><img src="https://cdn.sjtuxhw.top/images/20ac6fef030b4a839f7167f99de00cb205baeda212e891139a68abb2659dcc34.webp" alt="" width="1203" height="835" loading="lazy"></noscript>
+<p>不支持私有部署搜索服务，有配套的 <a href="https://docs.tavily.com/documentation/mcp">MCP Server</a>；</p>
+<h3 id="5-jina">5. Jina</h3>
+<p>定位是 Agent Search Foundation，支持功能：</p>
+<ul>
+<li>Reader 爬取和处理 URL 指向页面的内容、Web Search 网络搜索、SERP；</li>
+<li>Embedding 嵌入向量计算；</li>
+<li>Reranker 网页/数据相关性排序；</li>
+<li>DeepSearch、Classifier…</li>
+</ul>
+<p>允许不使用 API Key，一个 IP 限额：</p>
+<ul>
+<li>仅能使用 Reader 爬取指定 URL 页面信息，转成 LLM 易读的数据；</li>
+<li>限速 20 RPM；</li>
+</ul>
+<p>free plan 限额：</p>
+<ul>
+<li>一千万 tokens，后面不会免费补充；</li>
+<li>全功能开放，限速个人够用；</li>
+</ul>
+<img src="data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogABUAPt1mq1EopSOiqAgBEBuJaQDH5BdzEYAA/u5538Q+xCCkSUufc8Ns/wSCvlv4iDgAAAA=" alt="" width="1370" height="881" data-progressive="" data-src="https://cdn.sjtuxhw.top/images/06f3a53b78ee8d360bea0ae44da64e6083d52dc6a313b8a2c94d2b0e70f46962.webp" decoding="async" style="background-image:url(&#x27;data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASogABUAPt1mq1EopSOiqAgBEBuJaQDH5BdzEYAA/u5538Q+xCCkSUufc8Ns/wSCvlv4iDgAAAA=&#x27;);background-size:100% 100%;background-repeat:no-repeat;aspect-ratio:1370/881"><noscript><img src="https://cdn.sjtuxhw.top/images/06f3a53b78ee8d360bea0ae44da64e6083d52dc6a313b8a2c94d2b0e70f46962.webp" alt="" width="1370" height="881" loading="lazy"></noscript>
+<p>不支持私有部署搜索服务，有配套的 <a href="https://github.com/jina-ai/MCP">MCP Server</a>，亮点是支持学术搜索，例如爬取 Arxiv 上的文献。</p>
+<h3 id="6-searxng">6. SearXNG</h3>
+<p>开源，定位是一个 <a href="https://en.wikipedia.org/wiki/Metasearch_engine">Metasearch engine</a>，综合各个搜索引擎信息的搜索引擎。</p>
+<p>主要功能就只是对传统搜索引擎（bing/duckduckgo/google 等）做整合搜索。团队提供了很多个<a href="https://searx.space/">实例</a>可以免费使用，只要被请求方能够承受就行。</p>
+<p>不提供账户/ API Key；</p>
+<p>开源因此允许私有部署 <a href="https://docs.searxng.org/admin/installation.html#installation">self-hosting</a> 搜索服务，MCP server 是社区维护的。</p>
+<h3 id="7-bright-data">7. Bright Data</h3>
+<p>这家公司专门做反反爬措施的，号称能破除互联网上任何检测 AI 机器人的选项卡。主要业务是爬虫、网页数据收集，包括了 web search 和 scrape。</p>
+<p>免费额度：</p>
+<ul>
+<li>5000 次请求（价值 $7.5），后面不会补充；</li>
+<li>仅限 Web unlocker, browser API；</li>
+</ul>
+<p>注册时需要写不少于 50 词的小作文，以及各种信息。尝试了免费版的发现搜索结果都返回空值？之后再试试。</p>
+<p>有配套 <a href="https://docs.brightdata.com/mcp-server/overview">MCP server</a>；</p>
+<h2 id="开发者维护的-mcp-servers">开发者维护的 MCP servers</h2>
+<ul>
+<li>
+<p><a href="https://github.com/mrkrsl/web-search-mcp">mrkrsl - web-search-mcp</a>：提供 3 个工具：browser-based <strong>bing</strong>、browser-based <strong>brave search</strong>、duckduckgo；</p>
+<ul>
+<li>前两个是用浏览器自动化工具 <code>playwright</code> 模拟用户访问 bing / 使用 brave search（需要已经安装 firefox/chromium 内核），因此不需要 API Key；</li>
+<li>duckduckgo API 本身不需要 API Key，但搜索结果有限；</li>
+</ul>
+</li>
+<li>
+<p><a href="https://github.com/Aas-ee/open-webSearch">Aas-ee - Open-WebSearch MCP Server</a>：偏向国内用户搜索喜好，支持 bing、baidu、CSDN、duckduckgo、exa、brave、juejin、github READMEs，不需要 API Key；</p>
+<ul>
+<li>实际测试下来感受一般，搜索结果很少，并且大多是 duckduckgo 贡献的，其他的经常请求错误/返回空数据；</li>
+</ul>
+</li>
+<li>
+<p><a href="https://github.com/yokingma/one-search-mcp">yokingma - one-search-mcp</a>：</p>
+<ul>
+<li>支持 SearXNG, Firecrawl, Tavily, DuckDuckGo, Bing：可以选择给 SearchXNG / Tavily / Firecrawl 访问时使用 API Key。其他引擎不需要 API Key；</li>
+<li>支持本地浏览器模拟访问：<strong>Bing</strong>, <strong>Google</strong>, <strong>Baidu</strong>, <strong>Sogou</strong>，需要已安装 chromium 内核；</li>
+</ul>
+</li>
+<li>
+<p><a href="https://github.com/unclecode/crawl4ai">craw4ai</a>：开源星数无需多言，自定制化程度高；</p>
+<ul>
+<li>很牛的是包圆了 firecrawl 大部分功能：从网页提取 markdown，搜索、爬取和解析等一系列流程全部都开放是很稀有的；</li>
+<li>唯一需要注意的是如果要给很多人使用（生产环境），可能需要考虑 IP 轮换、各网站的反爬机制（虽然内置有些能力）等；</li>
+</ul>
+</li>
+</ul>
+<p>其他测试的 MCP servers 质量一般，就不放上来了。有新的/好用的欢迎补充。</p></div></div><section class="reaction-zone" aria-label="Reader reactions and comments"><p class="reaction-fallback">Comments are powered by Waline, an external service.</p><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(function(){let e=(e,t,n)=>{let r=async()=>{await(await e())()},i=typeof t.value==`object`?t.value:void 0,a={rootMargin:i==null?void 0:i.rootMargin},o=new IntersectionObserver(e=>{for(let t of e)if(t.isIntersecting){o.disconnect(),r();break}},a);for(let e of n.children)o.observe(e)};(self.Astro||(self.Astro={})).visible=e,window.dispatchEvent(new Event(`astro:visible`))})();</script><script>(function(){function e(t){"@babel/helpers - typeof";return e=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},e(t)}function t(t,n){if(e(t)!=`object`||!t)return t;var r=t[Symbol.toPrimitive];if(r!==void 0){var i=r.call(t,n||`default`);if(e(i)!=`object`)return i;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(n===`string`?String:Number)(t)}function n(n){var r=t(n,`string`);return e(r)==`symbol`?r:r+``}function r(e,t,r){return(t=n(t))in e?Object.defineProperty(e,t,{value:r,enumerable:!0,configurable:!0,writable:!0}):e[t]=r,e}let i=/* @__PURE__ */ new Set([`__proto__`,`constructor`,`prototype`]);{let e={0:e=>a(e),1:e=>n(e),2:e=>new RegExp(e),3:e=>new Date(e),4:e=>new Map(n(e)),5:e=>new Set(n(e)),6:e=>BigInt(e),7:e=>new URL(e),8:e=>new Uint8Array(e),9:e=>new Uint16Array(e),10:e=>new Uint32Array(e),11:e=>1/0*e},t=t=>{let[n,r]=t;return n in e?e[n](r):void 0},n=e=>e.map(t),a=e=>typeof e!=`object`||!e?e:Object.fromEntries(Object.entries(e).map(([e,n])=>[e,t(n)]));class o extends HTMLElement{constructor(...e){super(...e),r(this,`Component`,void 0),r(this,`hydrator`,void 0),r(this,`hydrate`,async()=>{var e;if(!this.hydrator||!this.isConnected)return;let t=(e=this.parentElement)==null?void 0:e.closest(`astro-island[ssr]`);if(t){t.addEventListener(`astro:hydrate`,this.hydrate,{once:!0});return}let n=this.querySelectorAll(`astro-slot`),r={},i=this.querySelectorAll(`template[data-astro-template]`);for(let e of i){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`data-astro-template`)||`default`]=e.innerHTML,e.remove())}for(let e of n){let t=e.closest(this.tagName);t!=null&&t.isSameNode(this)&&(r[e.getAttribute(`name`)||`default`]=e.innerHTML)}let o;try{o=this.hasAttribute(`props`)?a(JSON.parse(this.getAttribute(`props`))):{}}catch(e){let t=this.getAttribute(`component-url`)||`<unknown>`,n=this.getAttribute(`component-export`);throw n&&(t+=` (export ${n})`),console.error(`[hydrate] Error parsing props for component ${t}`,this.getAttribute(`props`),e),e}await this.hydrator(this)(this.Component,o,r,{client:this.getAttribute(`client`)}),this.removeAttribute(`ssr`),this.dispatchEvent(new CustomEvent(`astro:hydrate`))}),r(this,`unmount`,()=>{this.isConnected||this.dispatchEvent(new CustomEvent(`astro:unmount`))})}disconnectedCallback(){document.removeEventListener(`astro:after-swap`,this.unmount),document.addEventListener(`astro:after-swap`,this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute(`await-children`)||document.readyState===`interactive`||document.readyState===`complete`)this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener(`DOMContentLoaded`,e),t.disconnect(),this.childrenConnectedCallback()},t=new MutationObserver(()=>{var t;((t=this.lastChild)==null?void 0:t.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue===`astro:end`&&(this.lastChild.remove(),e())});t.observe(this,{childList:!0}),document.addEventListener(`DOMContentLoaded`,e)}}async childrenConnectedCallback(){let e=this.getAttribute(`before-hydration-url`);e&&await import(e),this.start()}getRetryImportUrl(e){let t=new URL(e,document.baseURI);return t.searchParams.set(`astro-retry`,Date.now().toString()),t.toString()}async importWithRetry(e){try{return await import(e)}catch(t){return await new Promise(e=>setTimeout(e,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let t=this.getAttribute(`component-url`),n=new CustomEvent(`astro:hydration-error`,{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:t}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${t}`,e)}async start(){let e=JSON.parse(this.getAttribute(`opts`)),t=this.getAttribute(`client`);if(Astro[t]===void 0)window.addEventListener(`astro:${t}`,()=>this.start(),{once:!0});else try{await Astro[t](async()=>{let e=this.getAttribute(`renderer-url`);try{let[t,{default:n}]=await Promise.all([this.importWithRetry(this.getAttribute(`component-url`)),e?this.importWithRetry(e):Promise.resolve({default:()=>()=>{}})]),r=this.getAttribute(`component-export`)||`default`;if(r.includes(`.`)){this.Component=t;for(let e of r.split(`.`)){if(i.has(e)||!this.Component||typeof this.Component!=`object`&&typeof this.Component!=`function`||!Object.hasOwn(this.Component,e))throw Error(`Invalid component export path: ${r}`);this.Component=this.Component[e]}}else{if(i.has(r))throw Error(`Invalid component export path: ${r}`);this.Component=t[r]}return this.hydrator=n,this.hydrate}catch(e){return this.handleHydrationError(e),()=>{}}},e,this)}catch(e){this.handleHydrationError(e)}}attributeChangedCallback(){this.hydrate()}}r(o,`observedAttributes`,[`props`]),customElements.get(`astro-island`)||customElements.define(`astro-island`,o)}})();</script><astro-island uid="f6a4g" prefix="r1" component-url="/_astro/WalineInteraction.Ga26avYT.js" component-export="WalineInteraction" renderer-url="/_astro/client.BXx7h2pV.js" props="{&quot;serverUrl&quot;:[0,&quot;https://waline.sjtuxhw.top&quot;],&quot;contentId&quot;:[0,&quot;post-292f9718-ba1d-40c3-b4a8-2891fcb93312&quot;],&quot;comments&quot;:[0,true],&quot;reactions&quot;:[0,true],&quot;language&quot;:[0,&quot;cn&quot;],&quot;settings&quot;:[0,{&quot;serverUrlFromEnv&quot;:[0,&quot;PUBLIC_WALINE_URL&quot;],&quot;config&quot;:[0,{&quot;noCopyright&quot;:[0,true],&quot;noRss&quot;:[0,false]}],&quot;reactions&quot;:[0,{&quot;reactionTitle&quot;:[0,&quot;&quot;],&quot;items&quot;:[1,[[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsup.BKvxI4aP.gif&quot;],&quot;label&quot;:[0,&quot;Like&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_cool.CyNETMvY.gif&quot;],&quot;label&quot;:[0,&quot;Cool&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_antic.BpZBhPrW.gif&quot;],&quot;label&quot;:[0,&quot;Playful&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_emm.CcebnLmZ.gif&quot;],&quot;label&quot;:[0,&quot;Thinking&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_sleepy.BXZMkWcf.gif&quot;],&quot;label&quot;:[0,&quot;Sleepy&quot;]}],[0,{&quot;src&quot;:[0,&quot;/_astro/qq_thumbsdown.B7QKuEKK.gif&quot;],&quot;label&quot;:[0,&quot;Disagree&quot;]}]]]}],&quot;comments&quot;:[0,{&quot;placeholder&quot;:[0,&quot;Leave a thought…&quot;],&quot;emoji&quot;:[1,[[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tw-emoji&quot;],[0,&quot;https://unpkg.com/@waline/emojis@1.2.0/tieba&quot;]]]}]}]}" ssr client="visible" opts="{&quot;name&quot;:&quot;WalineInteraction&quot;,&quot;value&quot;:true}" await-children><div class="waline-zone"><div></div><p class="reaction-fallback" role="status">Loading reader comments…</p></div><!--astro:end--></astro-island></section></article></main><footer class="site-footer" data-layout="split" data-astro-cid-jo6i4kqk><span class="footer-copyright" data-astro-cid-jo6i4kqk>© 2026 SSRVodka</span><div class="footer-content" data-astro-cid-jo6i4kqk><a href="https://beian.miit.gov.cn">ICP备案：沪ICP备2023012264-1号</a>
+</div><nav aria-label="Footer navigation" data-astro-cid-jo6i4kqk><a class="site-link" href="/rss.xml" data-astro-cid-2z6bgzg5><span data-astro-cid-2z6bgzg5>RSS</span></a></nav></footer><script type="module">function e(e){return/(^localhost$|\.localhost$|^127\.|^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^0\.0\.0\.0$|^\[::1\]$)/i.test(e)}function t(e){return{async recordPageView(t,n){let r=new URL(e);r.searchParams.set(`p`,t.path),t.automated&&r.searchParams.set(`b`,`153`),r.searchParams.set(`rnd`,String(Math.random())),await fetch(r,{method:`GET`,mode:`no-cors`,credentials:`omit`,referrerPolicy:`no-referrer`,cache:`no-store`,signal:n})}}}function n(e,n){if(e===`goatcounter`)return t(n);throw Error(`Unsupported analytics provider`)}function r(){let t=document.querySelector(`[data-analytics-endpoint]`);if(!t||t.dataset.analyticsStarted)return()=>{};let r=t.dataset.analyticsEndpoint;if(!r)return()=>{};let i;try{i=n(t.dataset.analyticsProvider??`goatcounter`,r)}catch{return()=>{}}let a=new AbortController,o=!1;function s(){if(!(o||a.signal.aborted||document.visibilityState!==`visible`)&&window.self===window.top&&!(t.dataset.analyticsAllowLocal!==`true`&&e(location.hostname))){try{if(localStorage.getItem(`skipgc`)===`t`)return}catch{}o=!0,t.dataset.analyticsStarted=`true`,i.recordPageView({path:location.pathname,automated:navigator.webdriver},a.signal).catch(()=>{})}}return document.addEventListener(`visibilitychange`,s,{signal:a.signal}),s(),()=>a.abort()}var i=r();window.addEventListener(`pagehide`,i,{once:!0});</script><script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.DxKrRou2.js"></script></body></html>
